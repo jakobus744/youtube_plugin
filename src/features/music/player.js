@@ -135,8 +135,11 @@ export const smartQueueFeature = {
         el.setAttribute('data-ytx-skip', d.kind)
         if (old && old.textContent === label) continue
         old?.remove()
-        const host = el.querySelector('.song-info .byline-wrapper, .song-info, .title-wrapper, .song-title') || el
-        host.append(h('span', { class: 'ytx-m-mark', 'data-kind': d.kind, 'data-ytx-own': '', title: d.label, text: label }))
+        // vor den kuenstler wie das e abzeichen von youtube, als eigene zeile ragte es in den naechsten eintrag
+        const mark = h('span', { class: 'ytx-m-mark', 'data-kind': d.kind, 'data-ytx-own': '', title: d.label, text: label })
+        const byline = el.querySelector('.song-info .byline')
+        if (byline) byline.prepend(mark)
+        else (el.querySelector('.song-info, .title-wrapper, .song-title') || el).append(mark)
       }
       stats.marked = n
     }

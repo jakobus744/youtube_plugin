@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261130.2228
+// @version      0.4.2.20261130.2247
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -4886,14 +4886,14 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
 
   // src/features/ui.js
   var CSS = `
-.ytx-btn { all: initial; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; cursor: pointer; white-space: nowrap; user-select: none;
+.ytx-btn { all: initial; visibility: inherit; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; cursor: pointer; white-space: nowrap; user-select: none;
   font: 500 14px/36px Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--tonal-background, rgba(255,255,255,.1)); }
 .ytx-btn:hover { background: var(--yt-sys-color-baseline--mono-tonal-hover, rgba(255,255,255,.2)); }
 .ytx-btn:focus-visible { outline: 2px solid var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
 .ytx-btn[disabled] { opacity: .5; cursor: default; }
 .ytx-btn .ytx-ico { font-size: 16px; line-height: 1; }
 .ytx-btn, .ytx-split { flex: none !important; }
-.ytx-split { all: initial; display: inline-flex; align-items: stretch; margin-left: 8px; vertical-align: middle; }
+.ytx-split { all: initial; visibility: inherit; display: inline-flex; align-items: stretch; margin-left: 8px; vertical-align: middle; }
 .ytx-modal { position: fixed; z-index: 2500; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.5); }
 .ytx-modal > div { width: min(720px, 92vw); max-height: 80vh; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px;
   font: 400 14px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--menu-background, #282828); }
@@ -4904,9 +4904,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
 .ytx-split > .ytx-btn:last-child { border-radius: 0 18px 18px 0; padding: 0 10px; border-left: 1px solid var(--yt-sys-color-baseline--outline, rgba(255,255,255,.2)); }
 .ytx-small { height: 28px; line-height: 28px; font-size: 12px; padding: 0 10px; border-radius: 14px; }
 .ytx-inline { all: initial; font: inherit; color: inherit; visibility: inherit; }
-.ytx-note { all: initial; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 400 12px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
+.ytx-note { all: initial; visibility: inherit; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 400 12px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
 .ytx-note b { font-weight: 500; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); }
-.ytx-link { all: initial; cursor: pointer; font: 500 12px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
+.ytx-link { all: initial; visibility: inherit; cursor: pointer; font: 500 12px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
 .ytx-link:hover { text-decoration: underline; }
 .ytx-menu { position: fixed; z-index: 2300; min-width: 240px; max-width: 340px; max-height: 70vh; overflow: auto; padding: 8px 0; border-radius: 12px; box-sizing: border-box;
   font: 400 14px/1.35 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--menu-background, #282828);
@@ -5106,12 +5106,12 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       let active = s2.rememberGroup ? ctx.state.get("subs.activeGroup", null) : null;
       const stats2 = { checked: 0, hidden: 0 };
       ctx.css(`[${ATTR}] { display: none !important; }
-.ytx-sg-bar { all: initial; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; font: 500 14px Roboto, Arial, sans-serif; }
-.ytx-sg-chip { all: initial; cursor: pointer; padding: 6px 12px; border-radius: 8px; font: 500 14px/20px Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.1)); }
+.ytx-sg-bar { all: initial; visibility: inherit; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; font: 500 14px Roboto, Arial, sans-serif; }
+.ytx-sg-chip { all: initial; visibility: inherit; cursor: pointer; padding: 6px 12px; border-radius: 8px; font: 500 14px/20px Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.1)); }
 .ytx-sg-chip:hover { background: var(--yt-sys-color-baseline--mono-tonal-hover, rgba(255,255,255,.2)); }
 .ytx-sg-chip[aria-pressed="true"] { color: var(--yt-sys-color-baseline--text-primary-inverse, #0f0f0f); background: var(--yt-sys-color-baseline--text-primary, #f1f1f1); }
 .ytx-sg-chip small { opacity: .65; margin-left: 4px; font-size: 12px; }
-.ytx-sg-edit { all: initial; cursor: pointer; font: 500 13px Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); margin-left: 4px; }
+.ytx-sg-edit { all: initial; visibility: inherit; cursor: pointer; font: 500 13px Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); margin-left: 4px; }
 .ytx-sg-info { font: 400 12px Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-secondary, #aaa); margin-left: auto; }`);
       function apply() {
         const data2 = groupsData();
@@ -11249,12 +11249,12 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
 
   // src/features/music/ui.js
   var PAGE_CSS = `
-.ytx-m-iconbtn { all: initial; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 18px; cursor: pointer; user-select: none;
+.ytx-m-iconbtn { all: initial; visibility: inherit; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 18px; cursor: pointer; user-select: none;
   font: 500 18px/1 Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: transparent; flex: none; }
 .ytx-m-iconbtn:hover { color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.1); }
 .ytx-m-iconbtn[aria-pressed="true"] { color: #ffc83d; }
 .ytx-m-iconbtn .ytx-m-lbl { font-size: 13px; margin-left: 6px; }
-.ytx-m-pill { all: initial; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; cursor: pointer; user-select: none; white-space: nowrap;
+.ytx-m-pill { all: initial; visibility: inherit; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; cursor: pointer; user-select: none; white-space: nowrap;
   font: 500 14px/36px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.1); }
 .ytx-m-pill:hover { background: rgba(255,255,255,.2); }
 .ytx-m-pill[data-badge]:after { content: attr(data-badge); margin-left: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; box-sizing: border-box; font-size: 11px; line-height: 18px; text-align: center; color: #fff; background: #e53935; }
@@ -11262,7 +11262,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
 .ytx-m-shelf { box-sizing: border-box; width: 100%; max-width: var(--ytmusic-content-width, 100%); margin-left: auto !important; margin-right: auto !important; }
 .ytx-m-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 14px; scrollbar-width: none; }
 .ytx-m-chips::-webkit-scrollbar { display: none; }
-.ytx-m-chip { all: initial; box-sizing: border-box; flex: none; height: 32px; padding: 0 12px; border-radius: 8px; cursor: pointer; user-select: none; white-space: nowrap;
+.ytx-m-chip { all: initial; visibility: inherit; box-sizing: border-box; flex: none; height: 32px; padding: 0 12px; border-radius: 8px; cursor: pointer; user-select: none; white-space: nowrap;
   font: 500 14px/32px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.1); }
 .ytx-m-chip:hover { background: rgba(255,255,255,.2); }
 .ytx-m-chip[aria-pressed="true"] { color: #000; background: var(--ytmusic-text-primary, #fff); }
@@ -11271,18 +11271,18 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
 html[data-ytx-page="library"] ytmusic-tabs { position: relative !important; top: auto !important; }
 .ytx-m-pick { margin: -6px 0 8px; padding: 12px 12px 0; border-radius: 12px; background: rgba(255,255,255,.05); }
 .ytx-m-pick .ytx-m-chips { align-items: center; padding-bottom: 12px; }
-.ytx-m-pick-label { all: initial; flex: none; min-width: 96px; font: 400 13px/32px Roboto, Arial, sans-serif; color: var(--ytmusic-text-secondary, #aaa); }
-.ytx-m-input { all: initial; box-sizing: border-box; flex: none; width: 200px; height: 32px; padding: 0 12px; border-radius: 8px; font: 400 14px/32px Roboto, Arial, sans-serif;
+.ytx-m-pick-label { all: initial; visibility: inherit; flex: none; min-width: 96px; font: 400 13px/32px Roboto, Arial, sans-serif; color: var(--ytmusic-text-secondary, #aaa); }
+.ytx-m-input { all: initial; visibility: inherit; box-sizing: border-box; flex: none; width: 200px; height: 32px; padding: 0 12px; border-radius: 8px; font: 400 14px/32px Roboto, Arial, sans-serif;
   color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.1); }
 .ytx-m-input:focus { box-shadow: inset 0 0 0 1px var(--ytmusic-text-primary, #fff); }
 .ytx-m-spin > span:first-child { display: inline-block; animation: ytx-m-spin 1s linear infinite; }
 @keyframes ytx-m-spin { to { transform: rotate(360deg); } }
 html[data-ytx-mchips-off][data-ytx-page="home"] ytmusic-browse-response:not([hidden]) ytmusic-section-list-renderer > #header ytmusic-chip-cloud-renderer { display: none !important; }
-.ytx-m-info { all: initial; display: block; padding: 6px 16px; font: 400 12px/1.4 Roboto, Arial, sans-serif; color: var(--ytmusic-text-secondary, #aaa); }
+.ytx-m-info { all: initial; visibility: inherit; display: block; padding: 6px 16px; font: 400 12px/1.4 Roboto, Arial, sans-serif; color: var(--ytmusic-text-secondary, #aaa); }
 .ytx-m-info b { font-weight: 500; color: var(--ytmusic-text-primary, #fff); }
 /* markierung in der warteschlange: eine farbe fuer alle gruende, nur so breit wie der text, auch wenn youtube die zeile als raster baut */
-.ytx-m-mark { all: initial; display: inline-block; width: max-content; max-width: 100%; justify-self: start; align-self: flex-start; flex: none; margin: 2px 0 0 6px; padding: 0 6px; border-radius: 4px;
-  font: 500 10px/15px Roboto, Arial, sans-serif; color: var(--ytmusic-text-secondary, #aaa); border: 1px solid currentColor; opacity: .8; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ytx-m-mark { all: initial; display: inline-block; width: max-content; max-width: 100%; justify-self: start; align-self: flex-start; flex: none; margin: 0 6px 0 0; padding: 0 5px; border-radius: 4px; visibility: inherit;
+  font: 500 10px/13px Roboto, Arial, sans-serif; color: var(--ytmusic-text-secondary, #aaa); border: 1px solid currentColor; opacity: .8; vertical-align: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 ytmusic-player-queue-item[data-ytx-skip] { opacity: .55; }
 ytmusic-player-queue-item[data-ytx-skip]:hover { opacity: 1; }
 .ytx-m-bar-btns { display: inline-flex; align-items: center; gap: 2px; margin: 0 4px; }
@@ -13215,9 +13215,9 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
 .ytx-m-recap li { margin: 2px 0; }
 .ytx-m-recap .muted { color: var(--ytmusic-text-secondary, #aaa); }
 .ytx-m-recap .new { display: flex; flex-wrap: wrap; gap: 6px; }
-.ytx-m-recap .new button { all: initial; cursor: pointer; padding: 3px 9px; border-radius: 12px; font: 500 12px Roboto, Arial, sans-serif; color: #000; background: #ffc83d; }
+.ytx-m-recap .new button { all: initial; visibility: inherit; cursor: pointer; padding: 3px 9px; border-radius: 12px; font: 500 12px Roboto, Arial, sans-serif; color: #000; background: #ffc83d; }
 .ytx-m-recap .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-.ytx-m-recap .acts button { all: initial; cursor: pointer; padding: 6px 12px; border-radius: 16px; font: 500 12px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.12); }
+.ytx-m-recap .acts button { all: initial; visibility: inherit; cursor: pointer; padding: 6px 12px; border-radius: 16px; font: 500 12px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.12); }
 .ytx-m-recap .acts button.primary { color: #000; background: #fff; }
 `;
   function closeRecap() {
@@ -13572,8 +13572,10 @@ ${data2.source}` : ""].join("\n").trim();
           el.setAttribute("data-ytx-skip", d.kind);
           if (old && old.textContent === label) continue;
           old?.remove();
-          const host2 = el.querySelector(".song-info .byline-wrapper, .song-info, .title-wrapper, .song-title") || el;
-          host2.append(h("span", { class: "ytx-m-mark", "data-kind": d.kind, "data-ytx-own": "", title: d.label, text: label }));
+          const mark = h("span", { class: "ytx-m-mark", "data-kind": d.kind, "data-ytx-own": "", title: d.label, text: label });
+          const byline = el.querySelector(".song-info .byline");
+          if (byline) byline.prepend(mark);
+          else (el.querySelector(".song-info, .title-wrapper, .song-title") || el).append(mark);
         }
         stats2.marked = n;
       };
@@ -15761,7 +15763,7 @@ html[data-ytx-mini] #player-container-id { position: fixed !important; top: 0 !i
 html[data-ytx-mini] #player, html[data-ytx-mini] #movie_player { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; }
 html[data-ytx-mini] .player-controls-top, html[data-ytx-mini] .player-controls-bottom, html[data-ytx-mini] yt-progress-bar, html[data-ytx-mini] .ytmA11yStylesHiddenButton { display: none !important; }
 html[data-ytx-mini] #movie_player .html5-video-container, html[data-ytx-mini] #movie_player video { width: 100% !important; height: 100% !important; left: 0 !important; top: 0 !important; }
-.ytx-mini-btn { all: initial; position: fixed; top: 6px; z-index: 2147483600; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,0,0,.6); color: var(--ytx-accent, #fff); font: 700 16px/36px sans-serif; text-align: center; cursor: pointer; }
+.ytx-mini-btn { all: initial; visibility: inherit; position: fixed; top: 6px; z-index: 2147483600; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,0,0,.6); color: var(--ytx-accent, #fff); font: 700 16px/36px sans-serif; text-align: center; cursor: pointer; }
 #ytx-mini-ui { right: 6px; }
 #ytx-mini-expand { left: 6px; }`;
   var native = (a) => window.__ytxNative?.({ a });
@@ -15868,7 +15870,7 @@ html[data-ytx-acc] .ytProgressBarPlayheadProgressBarPlayheadDot { background: va
 html[data-ytx-acc] ytm-custom-control svg path:not([fill="none"]), html[data-ytx-acc] .player-controls-content svg path:not([fill="none"]), html[data-ytx-acc] #movie_player svg path:not([fill="none"]) { fill: var(--ytx-accent) !important; }
 html[data-ytx-acc] ytm-custom-control, html[data-ytx-acc] .player-controls-content, html[data-ytx-acc] .player-controls-content * { color: var(--ytx-accent) !important; }
 /* Knopf Bild fuellen im Vollbild */
-#ytx-fill-btn { all: initial; box-sizing: border-box; position: absolute; right: 48px; top: 0; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.45); color: var(--ytx-accent, #fff); display: none; align-items: center; justify-content: center; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+#ytx-fill-btn { all: initial; visibility: inherit; box-sizing: border-box; position: absolute; right: 48px; top: 0; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.45); color: var(--ytx-accent, #fff); display: none; align-items: center; justify-content: center; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
 .player-controls-bottom-right #ytx-fill-btn { display: flex; }
 #ytx-fill-btn.on { background: rgba(255,255,255,.25); }
 #ytx-fill-btn svg { width: 24px; height: 24px; fill: currentColor; }
@@ -16166,7 +16168,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       }
     }
     out.push(`
-.ytx-collapse-bar { all: initial; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 8px 12px; border-radius: 10px; cursor: pointer; user-select: none;
+.ytx-collapse-bar { all: initial; visibility: inherit; display: flex; align-items: center; gap: 8px; box-sizing: border-box; width: 100%; margin: 8px 0; padding: 8px 12px; border-radius: 10px; cursor: pointer; user-select: none;
   font: 500 13px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-secondary, #aaa); background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.08)); }
 .ytx-collapse-bar:hover { color: var(--yt-sys-color-baseline--text-primary, #fff); background: var(--yt-sys-color-baseline--tonal-background, rgba(255,255,255,.12)); }
 .ytx-collapse-bar .ytx-arrow { display: inline-block; transition: transform .15s ease; }
@@ -16509,7 +16511,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
 [${ATTR4}="dim"]:not([data-ytx-f-open]):hover { opacity: 1 !important; }
 [${ATTR4}="collapse"]:not([data-ytx-f-open]) > :not(.ytx-fbar) { display: none !important; }
 [${ATTR4}="collapse"]:not([data-ytx-f-open]) { min-height: 0 !important; height: auto !important; }
-.ytx-fbar { all: initial; display: none; box-sizing: border-box; width: 100%; padding: 6px 10px; margin: 2px 0 6px; border-radius: 8px; cursor: pointer;
+.ytx-fbar { all: initial; visibility: inherit; display: none; box-sizing: border-box; width: 100%; padding: 6px 10px; margin: 2px 0 6px; border-radius: 8px; cursor: pointer;
   font: 12px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-secondary, #aaa); background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.06)); }
 [${ATTR4}="collapse"] > .ytx-fbar { display: block; }
 [${ATTR4}="collapse"][data-ytx-f-open] > .ytx-fbar { opacity: .6; }

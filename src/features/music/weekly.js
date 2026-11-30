@@ -21,9 +21,9 @@ const CSS = `
 .ytx-m-recap li { margin: 2px 0; }
 .ytx-m-recap .muted { color: var(--ytmusic-text-secondary, #aaa); }
 .ytx-m-recap .new { display: flex; flex-wrap: wrap; gap: 6px; }
-.ytx-m-recap .new button { all: initial; cursor: pointer; padding: 3px 9px; border-radius: 12px; font: 500 12px Roboto, Arial, sans-serif; color: #000; background: #ffc83d; }
+.ytx-m-recap .new button { all: initial; visibility: inherit; cursor: pointer; padding: 3px 9px; border-radius: 12px; font: 500 12px Roboto, Arial, sans-serif; color: #000; background: #ffc83d; }
 .ytx-m-recap .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-.ytx-m-recap .acts button { all: initial; cursor: pointer; padding: 6px 12px; border-radius: 16px; font: 500 12px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.12); }
+.ytx-m-recap .acts button { all: initial; visibility: inherit; cursor: pointer; padding: 6px 12px; border-radius: 16px; font: 500 12px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.12); }
 .ytx-m-recap .acts button.primary { color: #000; background: #fff; }
 `
 

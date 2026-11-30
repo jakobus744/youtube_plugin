@@ -22,7 +22,7 @@ const CSS = `
 [${ATTR}="dim"]:not([data-ytx-f-open]):hover { opacity: 1 !important; }
 [${ATTR}="collapse"]:not([data-ytx-f-open]) > :not(.ytx-fbar) { display: none !important; }
 [${ATTR}="collapse"]:not([data-ytx-f-open]) { min-height: 0 !important; height: auto !important; }
-.ytx-fbar { all: initial; display: none; box-sizing: border-box; width: 100%; padding: 6px 10px; margin: 2px 0 6px; border-radius: 8px; cursor: pointer;
+.ytx-fbar { all: initial; visibility: inherit; display: none; box-sizing: border-box; width: 100%; padding: 6px 10px; margin: 2px 0 6px; border-radius: 8px; cursor: pointer;
   font: 12px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-secondary, #aaa); background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.06)); }
 [${ATTR}="collapse"] > .ytx-fbar { display: block; }
 [${ATTR}="collapse"][data-ytx-f-open] > .ytx-fbar { opacity: .6; }

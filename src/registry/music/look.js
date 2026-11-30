@@ -204,5 +204,20 @@ export function extraCss(colors) {
   const text = colors.text
   // runde knoepfe wie teilen oder download haben die farbe fest im css von youtube
   if (text) out.push(`.ytSpecButtonShapeNextMono:is(.ytSpecButtonShapeNextText, .ytSpecButtonShapeNextOutline, .ytSpecButtonShapeNextTonal), .yt-spec-button-shape-next--mono:is(.yt-spec-button-shape-next--text, .yt-spec-button-shape-next--outline, .yt-spec-button-shape-next--tonal) { color: ${text} !important; }`)
+  if (text) {
+    // ohne eigene gedimmte farbe bliebe gedimmtes halbweiss, dann die textfarbe abgeschwaecht
+    const dim = colors.textSecondary || `color-mix(in srgb, ${text} 70%, transparent)`
+    if (!colors.textSecondary) {
+      const tokens = colorControls.find((c) => c.id === 'textSecondary').tokens
+      out.push(`${TOKEN_SCOPE} { ${tokens.map((t) => `${t}: ${dim} !important;`).join(' ')} --yt-sys-color-baseline--text-secondary: ${dim}; }`)
+    }
+    // reiter, zeiten und kuenstler im player haben ihre farbe fest im css
+    out.push(`ytmusic-player-page tp-yt-paper-tab .tab-content, ytmusic-player-page .byline, ytmusic-player-page .subtitle, ytmusic-player-page .current-time, ytmusic-player-page .total-time, ytmusic-player-bar .byline, ytmusic-player-bar .time-info { color: ${dim} !important; }
+ytmusic-player-page tp-yt-paper-tab.iron-selected .tab-content { color: ${text} !important; }
+ytmusic-player-page tp-yt-paper-tabs #selectionBar { border-color: ${text} !important; }`)
+    // icons der link eintraege im drei punkte menue, menueknopf oben und das e abzeichen bleiben sonst weiss
+    out.push(`ytmusic-menu-popup-renderer yt-icon, ytmusic-nav-bar #guide-icon { color: ${text} !important; }
+ytmusic-inline-badge-renderer yt-icon { color: ${dim} !important; }`)
+  }
   return out.join('\n')
 }

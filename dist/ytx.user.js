@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261127.1847
+// @version      0.4.2.20261130.2228
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -9674,6 +9674,18 @@ ${chaptersText(true)}
     if (decl.length) out.push(`html:root:root { ${decl.join(" ")} }`);
     const text = colors.text;
     if (text) out.push(`.ytSpecButtonShapeNextMono:is(.ytSpecButtonShapeNextText, .ytSpecButtonShapeNextOutline, .ytSpecButtonShapeNextTonal), .yt-spec-button-shape-next--mono:is(.yt-spec-button-shape-next--text, .yt-spec-button-shape-next--outline, .yt-spec-button-shape-next--tonal) { color: ${text} !important; }`);
+    if (text) {
+      const dim = colors.textSecondary || `color-mix(in srgb, ${text} 70%, transparent)`;
+      if (!colors.textSecondary) {
+        const tokens = colorControls2.find((c) => c.id === "textSecondary").tokens;
+        out.push(`${TOKEN_SCOPE2} { ${tokens.map((t) => `${t}: ${dim} !important;`).join(" ")} --yt-sys-color-baseline--text-secondary: ${dim}; }`);
+      }
+      out.push(`ytmusic-player-page tp-yt-paper-tab .tab-content, ytmusic-player-page .byline, ytmusic-player-page .subtitle, ytmusic-player-page .current-time, ytmusic-player-page .total-time, ytmusic-player-bar .byline, ytmusic-player-bar .time-info { color: ${dim} !important; }
+ytmusic-player-page tp-yt-paper-tab.iron-selected .tab-content { color: ${text} !important; }
+ytmusic-player-page tp-yt-paper-tabs #selectionBar { border-color: ${text} !important; }`);
+      out.push(`ytmusic-menu-popup-renderer yt-icon, ytmusic-nav-bar #guide-icon { color: ${text} !important; }
+ytmusic-inline-badge-renderer yt-icon { color: ${dim} !important; }`);
+    }
     return out.join("\n");
   }
 

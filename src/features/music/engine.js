@@ -193,6 +193,20 @@ async function longAgo(ctx) {
   return { candidates: cands.filter(Boolean), overrides: { discovery: 0.1, maxPerArtist: 3 } }
 }
 
+// song mixe: songs die du magst als startpunkt, die karte startet das radio dazu
+// ohne netz, das neu mischen zieht jedes mal andere startsongs
+async function songMixes(ctx) {
+  const p = ctx.profile
+  const cands = p
+    .topSongs(250)
+    .filter((s) => (s.completes > 0 || s.liked) && !p.isHighSkip(s.videoId))
+    .map((s) => toCandidate(s, { kind: 'history' }))
+  for (const s of await music.favorites.byType('song')) cands.push(toCandidate({ videoId: s.id, title: s.name, artists: s.artists }, { kind: 'seed', via: 'deinen Lieblingssongs', weight: 1.2 }))
+  // 16:9 ohne balken, quadratisch zugeschnitten bleibt das cover in der mitte
+  const thumb = (c) => ({ ...c, thumbnail: c.thumbnail || `https://i.ytimg.com/vi/${c.videoId}/hq720.jpg` })
+  return { candidates: cands.filter(Boolean).map(thumb), overrides: { discovery: 0, maxPerArtist: 3, limit: 200 } }
+}
+
 async function neverHeard(ctx) {
   const base = await forYou(ctx)
   const p = ctx.profile
@@ -285,7 +299,7 @@ export function spreadArtists(list) {
   return out
 }
 
-const BUILDERS = { forYou, releases: releasesMix, genre: genreMix, longAgo, neverHeard, similar: similarMix, moreFrom, radio, mood: moodMix }
+const BUILDERS = { forYou, releases: releasesMix, genre: genreMix, longAgo, neverHeard, songMixes, similar: similarMix, moreFrom, radio, mood: moodMix }
 
 export async function buildMix(kind, args = {}, { maxRequests = 12, onProgress, limit = 40 } = {}) {
   const fn = BUILDERS[kind]

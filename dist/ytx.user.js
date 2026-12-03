@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261130.2247
+// @version      0.4.2.20261203.1907
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -12175,6 +12175,13 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     const cands = ctx.profile.topSongs(300).filter((s2) => s2.lastPlayed && s2.lastPlayed < old && s2.completes > 0).map((s2) => toCandidate(s2, { kind: "history" }));
     return { candidates: cands.filter(Boolean), overrides: { discovery: 0.1, maxPerArtist: 3 } };
   }
+  async function songMixes(ctx) {
+    const p = ctx.profile;
+    const cands = p.topSongs(250).filter((s2) => (s2.completes > 0 || s2.liked) && !p.isHighSkip(s2.videoId)).map((s2) => toCandidate(s2, { kind: "history" }));
+    for (const s2 of await music.favorites.byType("song")) cands.push(toCandidate({ videoId: s2.id, title: s2.name, artists: s2.artists }, { kind: "seed", via: "deinen Lieblingssongs", weight: 1.2 }));
+    const thumb = (c) => ({ ...c, thumbnail: c.thumbnail || `https://i.ytimg.com/vi/${c.videoId}/hq720.jpg` });
+    return { candidates: cands.filter(Boolean).map(thumb), overrides: { discovery: 0, maxPerArtist: 3, limit: 200 } };
+  }
   async function neverHeard(ctx) {
     const base2 = await forYou(ctx);
     const p = ctx.profile;
@@ -12259,7 +12266,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     }
     return out;
   }
-  var BUILDERS = { forYou, releases: releasesMix, genre: genreMix, longAgo, neverHeard, similar: similarMix, moreFrom, radio, mood: moodMix };
+  var BUILDERS = { forYou, releases: releasesMix, genre: genreMix, longAgo, neverHeard, songMixes, similar: similarMix, moreFrom, radio, mood: moodMix };
   async function buildMix(kind, args = {}, { maxRequests = 12, onProgress, limit = 40 } = {}) {
     const fn = BUILDERS[kind];
     if (!fn) throw new Error(`unbekannter Mix ${kind}`);
@@ -12768,6 +12775,10 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           h("div", { text: title2, style: { marginTop: "6px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: highlight ? "#ffc83d" : "inherit" } }),
           h("div", { text: sub, title: sub, style: { color: T2.secondary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } })
         );
+        const im = card2.querySelector("img");
+        im?.addEventListener("error", () => {
+          if (im.src.includes("/hq720.jpg")) im.src = im.src.replace("/hq720.jpg", "/mqdefault.jpg");
+        }, { once: true });
         card2.addEventListener("click", (e) => {
           e.preventDefault();
           onClick();
@@ -12788,6 +12799,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       const home = { pool: null, poolAt: 0, step: 0, turns: 0, picked: [], loading: false, picking: false, note: "", mode: ctx.state.get("m.hub.homeMode", "forYou") };
       const HOME_MODES = [
         ["forYou", "Für dich", "Für dich"],
+        ["songMixes", "Song-Mixe", "Deine Song-Mixe"],
         ["neverHeard", "Noch nie gehört", "Noch nie gehört"],
         ["longAgo", "Lange nicht gehört", "Lange nicht gehört"],
         ["releases", "Neu", "Neu von deinen Künstlern"]
@@ -12819,7 +12831,8 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         const mode = homeModes().some(([m]) => m === home.mode) ? home.mode : "forYou";
         home.note = "";
         let res;
-        if (mode.startsWith("genre:")) res = await buildMix("genre", { genre: mode.slice(6), discovery: discovery2 }, { maxRequests: 8, limit: 60 });
+        if (mode === "songMixes") res = await buildMix("songMixes", {}, { maxRequests: 0, limit: 200 });
+        else if (mode.startsWith("genre:")) res = await buildMix("genre", { genre: mode.slice(6), discovery: discovery2 }, { maxRequests: 8, limit: 60 });
         else res = await buildMix(mode, { discovery: discovery2 }, { maxRequests: 8, limit: 120 });
         if (res.error) home.note = res.error;
         home.poolMode = home.mode;
@@ -12980,7 +12993,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         );
         const row2 = shelfRow();
         for (const it of home.picked) {
-          row2.append(shelfCard({ img: it.thumbnail, title: it.title, sub: `${it.artists.map((a) => a.name).join(", ")}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ""}`, onClick: async () => {
+          row2.append(shelfCard({ img: it.thumbnail, title: it.title, sub: home.mode === "songMixes" ? `Mix · ${it.artists.map((a) => a.name).join(", ")}` : `${it.artists.map((a) => a.name).join(", ")}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ""}`, onClick: async () => {
             const before = location.href;
             const ok = await navigateEndpoint(endpoints.radio(it.videoId));
             if (ok) await new Promise((r) => setTimeout(r, 1500));

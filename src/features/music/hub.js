@@ -419,6 +419,11 @@ export const hubFeature = {
         h('div', { text: title, style: { marginTop: '6px', fontWeight: '500', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: highlight ? '#ffc83d' : 'inherit' } }),
         h('div', { text: sub, title: sub, style: { color: T.secondary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } })
       )
+      // hq720 fehlt bei manchen videos, dann das kleinere bild ohne balken
+      const im = card.querySelector('img')
+      im?.addEventListener('error', () => {
+        if (im.src.includes('/hq720.jpg')) im.src = im.src.replace('/hq720.jpg', '/mqdefault.jpg')
+      }, { once: true })
       card.addEventListener('click', (e) => {
         e.preventDefault()
         onClick()
@@ -447,6 +452,7 @@ export const hubFeature = {
     // neue mixe hier eintragen, engine.js baut sie
     const HOME_MODES = [
       ['forYou', 'Für dich', 'Für dich'],
+      ['songMixes', 'Song-Mixe', 'Deine Song-Mixe'],
       ['neverHeard', 'Noch nie gehört', 'Noch nie gehört'],
       ['longAgo', 'Lange nicht gehört', 'Lange nicht gehört'],
       ['releases', 'Neu', 'Neu von deinen Künstlern']
@@ -481,7 +487,9 @@ export const hubFeature = {
       const mode = homeModes().some(([m]) => m === home.mode) ? home.mode : 'forYou'
       home.note = ''
       let res
-      if (mode.startsWith('genre:')) res = await buildMix('genre', { genre: mode.slice(6), discovery }, { maxRequests: 8, limit: 60 })
+      // song mixe kommen nur aus deinem verlauf, entdecken wuerde bekannte songs nach hinten schieben
+      if (mode === 'songMixes') res = await buildMix('songMixes', {}, { maxRequests: 0, limit: 200 })
+      else if (mode.startsWith('genre:')) res = await buildMix('genre', { genre: mode.slice(6), discovery }, { maxRequests: 8, limit: 60 })
       else res = await buildMix(mode, { discovery }, { maxRequests: 8, limit: 120 })
       if (res.error) home.note = res.error
       home.poolMode = home.mode
@@ -644,7 +652,7 @@ export const hubFeature = {
         mix, play, more)
       const row = shelfRow()
       for (const it of home.picked) {
-        row.append(shelfCard({ img: it.thumbnail, title: it.title, sub: `${it.artists.map((a) => a.name).join(', ')}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ''}`, onClick: async () => {
+        row.append(shelfCard({ img: it.thumbnail, title: it.title, sub: home.mode === 'songMixes' ? `Mix · ${it.artists.map((a) => a.name).join(', ')}` : `${it.artists.map((a) => a.name).join(', ')}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ''}`, onClick: async () => {
           // auf dem handy reagiert der interne weg manchmal nicht, dann geht es ueber die adresse
           const before = location.href
           const ok = await navigateEndpoint(endpoints.radio(it.videoId))

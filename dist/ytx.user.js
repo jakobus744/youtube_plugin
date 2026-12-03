@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261203.1907
+// @version      0.4.2.20261203.2318
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -4913,6 +4913,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   box-shadow: 0 4px 32px rgba(0,0,0,.4); }
 .ytx-menu-title { padding: 8px 16px 4px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
 .ytx-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 16px; box-sizing: border-box; cursor: pointer; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+.ytx-menu-item:focus { outline: none; box-shadow: none; }
 .ytx-menu-item:hover, .ytx-menu-item:focus-visible { outline: none; background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.1)); }
 .ytx-menu-item[disabled] { opacity: .45; cursor: default; background: none; }
 .ytx-menu-item .ytx-check { width: 14px; text-align: center; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
@@ -4988,7 +4989,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     menu.style.left = `${Math.max(8, left)}px`;
     menu.style.top = `${top2}px`;
     openMenu = menu;
-    menu.querySelector(".ytx-menu-item:not([disabled])")?.focus({ preventScroll: true });
+    if (matchMedia("(pointer: fine)").matches) menu.querySelector(".ytx-menu-item:not([disabled])")?.focus({ preventScroll: true });
   }
   var toastEl = null;
   var toastTimer = null;
@@ -12113,7 +12114,10 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     const genres = ctx.prefs.genres.inForYou ? shuffled(ctx.prefs.genres.favorites).slice(0, 2) : [];
     for (const genre of genres) {
       const res = await b.get((o) => catalog.search(genre, o));
-      for (const t of res?.songs.slice(0, 8) || []) cands.push(toCandidate(t, { kind: "genre", genre, weight: 0.8 }));
+      for (const t of res?.songs.slice(0, 15) || []) cands.push(toCandidate(t, { kind: "genre", genre }));
+      const pl = shuffled((res?.playlists || []).filter((p) => p.editorial !== false).slice(0, 3))[0];
+      const col = pl && await b.get((o) => catalog.playlist(pl.id, o));
+      for (const t of col?.tracks.slice(0, 20) || []) cands.push(toCandidate(t, { kind: "genre", genre }));
     }
     const seeds = await seedArtists(profile, 8);
     const similarSeen = new Set(seeds.map((s2) => s2.id));
@@ -12825,6 +12829,16 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         ctx.state.set(SHOWN, [...shown, ...out.map((x) => x.videoId)].slice(-400));
         return out;
       }
+      const isGenre = (x) => x.sources?.some((s3) => s3.kind === "genre");
+      function pickMixed(items, n) {
+        const favs = music.prefs().genres;
+        if (home.mode !== "forYou" || !favs.inForYou || !favs.favorites.length) return pickFresh(items, n);
+        const genre = pickFresh(items.filter(isGenre), Math.round(n / 3));
+        const rest = pickFresh(items.filter((x) => !isGenre(x)), n - genre.length);
+        const out = rest.slice();
+        genre.forEach((g, i) => out.splice(Math.min(out.length, 1 + i * 3), 0, g));
+        return out;
+      }
       async function loadPool() {
         const base2 = music.effective().discovery;
         const discovery2 = Math.min(1, base2 + [0, 0.25, 0.5][home.step % 3]);
@@ -12859,27 +12873,13 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
             if (rebuild) home.step++;
             await Promise.race([loadPool(), new Promise((_, rej) => setTimeout(() => rej(new Error("Zeitüberschreitung, Netz zu langsam")), 25e3))]);
           }
-          home.picked = pickFresh(home.pool, 12);
+          home.picked = pickMixed(home.pool, 12);
         } catch (e) {
           home.note = `Fehler: ${e.message}`;
         } finally {
           home.loading = false;
           drawForYou(target, true);
         }
-      }
-      function switchYouTube() {
-        const chips2 = [...document.querySelectorAll("ytmusic-browse-response:not([hidden]) ytmusic-section-list-renderer > #header ytmusic-chip-cloud-chip-renderer")].filter((c) => c.getAttribute("data-ytx-mchip") !== "podcasts");
-        if (!chips2.length) {
-          navigateEndpoint(endpoints.browse("FEmusic_home"));
-          toast("YouTube-Startseite neu geladen");
-          return;
-        }
-        const turn = ctx.state.get("m.hub.chipTurn", 0);
-        const chip = chips2[turn % chips2.length];
-        ctx.state.set("m.hub.chipTurn", turn + 1);
-        const target = chip.querySelector("a, button") || chip;
-        target.click();
-        toast(`YouTube-Vorschläge darunter: ${chip.textContent.trim()}`);
       }
       function openInDrawer(mode) {
         if (mode?.startsWith("genre:")) {
@@ -12921,15 +12921,21 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         const setFavs = (fn) => music.updatePrefs((p) => p.genres.favorites = fn(p.genres.favorites));
         const add2 = (g) => {
           g = g.trim();
-          if (g && !favs.some((x) => x.toLowerCase() === g.toLowerCase())) setFavs((list) => [...list, g]);
+          if (!g || favs.some((x) => x.toLowerCase() === g.toLowerCase())) return;
+          setFavs((list) => [...list, g]);
+          reload();
+        };
+        const reload = () => {
+          home.pool = null;
+          shuffle(target);
         };
         const remove2 = (g) => {
           setFavs((list) => list.filter((x) => x !== g));
           if (home.mode === `genre:${g}`) {
             home.mode = "forYou";
             ctx.state.set("m.hub.homeMode", "forYou");
-            shuffle(target);
           }
+          reload();
         };
         const chip = (text, title2, run2, ghost = false) => {
           const c = h("button", { type: "button", class: ghost ? "ytx-m-chip ghost" : "ytx-m-chip", text, title: title2 });
@@ -12955,11 +12961,8 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       }
       function moreMenu(anchor, target) {
         showMenu(anchor, [
-          { label: "Mehr Neues", sub: "neu holen, stärker Richtung Entdecken", run: () => shuffle(target, true) },
-          { label: "YouTube-Vorschläge darunter wechseln", run: switchYouTube },
-          { sep: true },
-          { label: "Im Mix-Fenster öffnen", sub: "ganze Liste", run: () => openInDrawer(home.mode) },
-          { label: "Alle Mixe", sub: "Smart Radio, Ähnlich, Mehr von · Alt+M", run: () => openInDrawer(null) },
+          { label: "Mehr Neues", run: () => shuffle(target, true) },
+          { label: "Ganze Liste im Mix-Fenster", run: () => openInDrawer(home.mode) },
           { label: "Einstellungen", run: () => {
             const panel = pageWindow.__ytx?.panel;
             panel?.open();

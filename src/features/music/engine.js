@@ -118,10 +118,14 @@ async function forYou(ctx) {
   const { profile, b } = ctx
   const cands = []
   // lieblingsgenres zuerst, sonst ist das abrufbudget schon weg
+  // die startseite reserviert einen teil der karten fuer genre titel, deshalb genug davon holen
   const genres = ctx.prefs.genres.inForYou ? shuffled(ctx.prefs.genres.favorites).slice(0, 2) : []
   for (const genre of genres) {
     const res = await b.get((o) => catalog.search(genre, o))
-    for (const t of res?.songs.slice(0, 8) || []) cands.push(toCandidate(t, { kind: 'genre', genre, weight: 0.8 }))
+    for (const t of res?.songs.slice(0, 15) || []) cands.push(toCandidate(t, { kind: 'genre', genre }))
+    const pl = shuffled((res?.playlists || []).filter((p) => p.editorial !== false).slice(0, 3))[0]
+    const col = pl && (await b.get((o) => catalog.playlist(pl.id, o)))
+    for (const t of col?.tracks.slice(0, 20) || []) cands.push(toCandidate(t, { kind: 'genre', genre }))
   }
   const seeds = await seedArtists(profile, 8)
   const similarSeen = new Set(seeds.map((s) => s.id))

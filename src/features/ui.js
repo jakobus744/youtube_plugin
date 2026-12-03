@@ -33,6 +33,7 @@ const CSS = `
   box-shadow: 0 4px 32px rgba(0,0,0,.4); }
 .ytx-menu-title { padding: 8px 16px 4px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
 .ytx-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 16px; box-sizing: border-box; cursor: pointer; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+.ytx-menu-item:focus { outline: none; box-shadow: none; }
 .ytx-menu-item:hover, .ytx-menu-item:focus-visible { outline: none; background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.1)); }
 .ytx-menu-item[disabled] { opacity: .45; cursor: default; background: none; }
 .ytx-menu-item .ytx-check { width: 14px; text-align: center; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
@@ -115,7 +116,8 @@ export function showMenu(anchorEl, items) {
   menu.style.left = `${Math.max(8, left)}px`
   menu.style.top = `${top}px`
   openMenu = menu
-  menu.querySelector('.ytx-menu-item:not([disabled])')?.focus({ preventScroll: true })
+  // nur mit maus und tastatur, auf dem handy wirkt der erste eintrag sonst angetippt
+  if (matchMedia('(pointer: fine)').matches) menu.querySelector('.ytx-menu-item:not([disabled])')?.focus({ preventScroll: true })
 }
 
 let toastEl = null

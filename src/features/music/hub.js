@@ -481,6 +481,18 @@ export const hubFeature = {
       return out
     }
 
+    // fuer dich mit lieblingsgenres: ein drittel der karten aus den genres, sonst gingen sie hinten unter
+    const isGenre = (x) => x.sources?.some((s) => s.kind === 'genre')
+    function pickMixed(items, n) {
+      const favs = music.prefs().genres
+      if (home.mode !== 'forYou' || !favs.inForYou || !favs.favorites.length) return pickFresh(items, n)
+      const genre = pickFresh(items.filter(isGenre), Math.round(n / 3))
+      const rest = pickFresh(items.filter((x) => !isGenre(x)), n - genre.length)
+      const out = rest.slice()
+      genre.forEach((g, i) => out.splice(Math.min(out.length, 1 + i * 3), 0, g))
+      return out
+    }
+
     async function loadPool() {
       const base = music.effective().discovery
       const discovery = Math.min(1, base + [0, 0.25, 0.5][home.step % 3])
@@ -519,28 +531,13 @@ export const hubFeature = {
           // haengt das netz, nach 25 s aufgeben statt dauerhaft zu laden
           await Promise.race([loadPool(), new Promise((_, rej) => setTimeout(() => rej(new Error('Zeitüberschreitung, Netz zu langsam')), 25000))])
         }
-        home.picked = pickFresh(home.pool, 12)
+        home.picked = pickMixed(home.pool, 12)
       } catch (e) {
         home.note = `Fehler: ${e.message}`
       } finally {
         home.loading = false
         drawForYou(target, true)
       }
-    }
-
-    function switchYouTube() {
-      const chips = [...document.querySelectorAll('ytmusic-browse-response:not([hidden]) ytmusic-section-list-renderer > #header ytmusic-chip-cloud-chip-renderer')].filter((c) => c.getAttribute('data-ytx-mchip') !== 'podcasts')
-      if (!chips.length) {
-        navigateEndpoint(endpoints.browse('FEmusic_home'))
-        toast('YouTube-Startseite neu geladen')
-        return
-      }
-      const turn = ctx.state.get('m.hub.chipTurn', 0)
-      const chip = chips[turn % chips.length]
-      ctx.state.set('m.hub.chipTurn', turn + 1)
-      const target = chip.querySelector('a, button') || chip
-      target.click()
-      toast(`YouTube-Vorschläge darunter: ${chip.textContent.trim()}`)
     }
 
     // mix fenster auf dem passenden tab oeffnen
@@ -587,15 +584,22 @@ export const hubFeature = {
       const setFavs = (fn) => music.updatePrefs((p) => (p.genres.favorites = fn(p.genres.favorites)))
       const add = (g) => {
         g = g.trim()
-        if (g && !favs.some((x) => x.toLowerCase() === g.toLowerCase())) setFavs((list) => [...list, g])
+        if (!g || favs.some((x) => x.toLowerCase() === g.toLowerCase())) return
+        setFavs((list) => [...list, g])
+        reload()
+      }
+      // geaenderte genres sofort in der auswahl sehen
+      const reload = () => {
+        home.pool = null
+        shuffle(target)
       }
       const remove = (g) => {
         setFavs((list) => list.filter((x) => x !== g))
         if (home.mode === `genre:${g}`) {
           home.mode = 'forYou'
           ctx.state.set('m.hub.homeMode', 'forYou')
-          shuffle(target)
         }
+        reload()
       }
       const chip = (text, title, run, ghost = false) => {
         const c = h('button', { type: 'button', class: ghost ? 'ytx-m-chip ghost' : 'ytx-m-chip', text, title })
@@ -618,11 +622,8 @@ export const hubFeature = {
 
     function moreMenu(anchor, target) {
       showMenu(anchor, [
-        { label: 'Mehr Neues', sub: 'neu holen, stärker Richtung Entdecken', run: () => shuffle(target, true) },
-        { label: 'YouTube-Vorschläge darunter wechseln', run: switchYouTube },
-        { sep: true },
-        { label: 'Im Mix-Fenster öffnen', sub: 'ganze Liste', run: () => openInDrawer(home.mode) },
-        { label: 'Alle Mixe', sub: 'Smart Radio, Ähnlich, Mehr von · Alt+M', run: () => openInDrawer(null) },
+        { label: 'Mehr Neues', run: () => shuffle(target, true) },
+        { label: 'Ganze Liste im Mix-Fenster', run: () => openInDrawer(home.mode) },
         { label: 'Einstellungen', run: () => {
           const panel = pageWindow.__ytx?.panel
           panel?.open()

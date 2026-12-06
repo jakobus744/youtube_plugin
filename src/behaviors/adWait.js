@@ -61,6 +61,12 @@ export function secondsLeft(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000))
 }
 
+// mit premium gibt es keine wartezeit wegen werbung, laengere fristen kommen dann aus anderen gruenden (etwa ein neuer ladeversuch)
+// das logo oben heisst dann etwa YouTube Premium-Startseite
+export function isPremiumLabel(label) {
+  return /premium/i.test(String(label || ''))
+}
+
 // fuer den pruefmodus: wie oft der lader erkannt wurde und die letzte wartezeit
 export const adWaitSeen = { count: 0, lastMs: null }
 
@@ -79,7 +85,7 @@ const CSS = `
 export const adWait = {
   id: 'adWait',
   label: 'Countdown statt Schwarzbild bei geblockter Werbung',
-  description: 'Ohne Premium hält YouTube das Video nach geblockter Werbung einige Sekunden zurück. ytx zeigt in dieser Zeit an, wie lange es noch dauert',
+  description: 'Ohne Premium hält YouTube das Video nach geblockter Werbung einige Sekunden zurück. ytx zeigt in dieser Zeit an, wie lange es noch dauert. Mit Premium-Konto erscheint der Hinweis nie',
   type: 'toggle',
   default: true,
   start() {
@@ -103,6 +109,7 @@ export const adWait = {
     }
     const show = () => {
       if (pageFromUrl(location.href) !== 'watch') return
+      if (isPremiumLabel(document.querySelector('ytm-home-logo [aria-label]')?.getAttribute('aria-label'))) return
       const v = document.querySelector('#movie_player video, .html5-video-player video')
       const host = document.querySelector('#movie_player') || v?.closest('.html5-video-player')
       if (!host || (v && v.readyState >= 2)) return

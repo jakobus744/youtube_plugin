@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261203.2318
+// @version      0.4.2.20261206.1228
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -10401,6 +10401,9 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   function secondsLeft(deadline, now) {
     return Math.max(0, Math.ceil((deadline - now) / 1e3));
   }
+  function isPremiumLabel(label) {
+    return /premium/i.test(String(label || ""));
+  }
   var adWaitSeen = { count: 0, lastMs: null };
   var MIN_WAIT_MS = 1500;
   var CSS2 = `
@@ -10414,7 +10417,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   var adWait = {
     id: "adWait",
     label: "Countdown statt Schwarzbild bei geblockter Werbung",
-    description: "Ohne Premium hält YouTube das Video nach geblockter Werbung einige Sekunden zurück. ytx zeigt in dieser Zeit an, wie lange es noch dauert",
+    description: "Ohne Premium hält YouTube das Video nach geblockter Werbung einige Sekunden zurück. ytx zeigt in dieser Zeit an, wie lange es noch dauert. Mit Premium-Konto erscheint der Hinweis nie",
     type: "toggle",
     default: true,
     start() {
@@ -10438,6 +10441,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       };
       const show = () => {
         if (pageFromUrl(location.href) !== "watch") return;
+        if (isPremiumLabel(document.querySelector("ytm-home-logo [aria-label]")?.getAttribute("aria-label"))) return;
         const v = document.querySelector("#movie_player video, .html5-video-player video");
         const host2 = document.querySelector("#movie_player") || v?.closest(".html5-video-player");
         if (!host2 || v && v.readyState >= 2) return;

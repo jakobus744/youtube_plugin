@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { watchDeadline, secondsLeft, isLoader } from '../src/behaviors/adWait.js'
+import { watchDeadline, secondsLeft, isLoader, isPremiumLabel } from '../src/behaviors/adWait.js'
 
 const loader = (proto) => Object.assign(Object.create(proto), { loader: {}, policy: {}, audioTrack: {}, videoTrack: {} })
 
@@ -38,4 +38,11 @@ test('Restzeit und Lader-Erkennung', () => {
   assert.equal(isLoader({ loader: 1, policy: 1, audioTrack: {}, videoTrack: {} }), true)
   assert.equal(isLoader({ loader: 1, policy: 1, audioTrack: {} }), false)
   assert.equal(isLoader({ loader: 1, policy: 1 }), false)
+})
+
+test('Premium am Logo erkannt', () => {
+  assert.equal(isPremiumLabel('YouTube Premium-Startseite'), true)
+  assert.equal(isPremiumLabel('YouTube Premium Home'), true)
+  assert.equal(isPremiumLabel('YouTube-Startseite'), false)
+  assert.equal(isPremiumLabel(null), false)
 })

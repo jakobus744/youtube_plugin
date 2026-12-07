@@ -1,4 +1,4 @@
-import { pageWindow } from '../core/bridge.js'
+import { pageWindow, player, ytcfg } from '../core/bridge.js'
 import { listen } from '../core/lifecycle.js'
 import { pageFromUrl } from '../registry/youtube/pages.js'
 
@@ -61,10 +61,34 @@ export function secondsLeft(deadline, now) {
   return Math.max(0, Math.ceil((deadline - now) / 1000))
 }
 
-// mit premium gibt es keine wartezeit wegen werbung, laengere fristen kommen dann aus anderen gruenden (etwa ein neuer ladeversuch)
-// das logo oben heisst dann etwa YouTube Premium-Startseite
-export function isPremiumLabel(label) {
-  return /premium/i.test(String(label || ''))
+// mit premium gibt es keine wartezeit wegen werbung, laengere fristen kommen dann vom normalen laden
+// true = premium, false = kein premium, null = noch unklar (beim kaltstart fehlt das logo anfangs)
+// backgroundable kommt vom youtube server, der hintergrund player von ytx aendert es nicht
+export function premiumState({ loggedIn, logoType, backgroundable, label }) {
+  if (loggedIn === false) return false
+  if (/PREMIUM/.test(logoType || '') || /premium/i.test(label || '')) return true
+  if (loggedIn === true && backgroundable === true) return true
+  return logoType || label ? false : null
+}
+
+// art des logos aus den seitendaten, unabhaengig von sprache und kopfleiste
+export function logoTypeOf(data) {
+  try {
+    return JSON.stringify(data?.topbar || null).match(/"iconType":"(YOUTUBE_(?:[A-Z]+_)*LOGO)"/)?.[1] || ''
+  } catch {
+    return ''
+  }
+}
+
+function readPremium() {
+  let pr = null
+  try { pr = player()?.getPlayerResponse() || pageWindow.ytInitialPlayerResponse } catch {}
+  return premiumState({
+    loggedIn: ytcfg('LOGGED_IN'),
+    logoType: logoTypeOf(pageWindow.ytInitialData),
+    backgroundable: pr?.playabilityStatus?.backgroundability?.backgroundabilityRenderer?.backgroundable,
+    label: document.querySelector('ytm-home-logo [aria-label]')?.getAttribute('aria-label')
+  })
 }
 
 // fuer den pruefmodus: wie oft der lader erkannt wurde und die letzte wartezeit
@@ -93,6 +117,8 @@ export const adWait = {
     let deadline = 0
     let box = null
     let timer = 0
+    // ein kontowechsel laedt die seite neu
+    let premium = null
     const style = document.createElement('style')
     style.textContent = CSS
     document.head.append(style)
@@ -107,12 +133,10 @@ export const adWait = {
       const s = secondsLeft(deadline, Date.now())
       box.querySelector('b').textContent = s > 0 ? `${s} s` : 'gleich'
     }
-    const show = () => {
-      if (pageFromUrl(location.href) !== 'watch') return
-      if (isPremiumLabel(document.querySelector('ytm-home-logo [aria-label]')?.getAttribute('aria-label'))) return
+    const mount = () => {
       const v = document.querySelector('#movie_player video, .html5-video-player video')
       const host = document.querySelector('#movie_player') || v?.closest('.html5-video-player')
-      if (!host || (v && v.readyState >= 2)) return
+      if (!host || (v && v.readyState >= 2)) return false
       if (!box) {
         box = document.createElement('div')
         box.className = 'ytx-adwait'
@@ -128,12 +152,20 @@ export const adWait = {
         box.append(top, bottom)
         host.append(box)
       }
+      return true
+    }
+    const tick = () => {
+      if (pageFromUrl(location.href) !== 'watch') return hide()
+      if (premium !== true) premium = readPremium()
+      if (premium) return hide()
+      if (premium === null) return Date.now() > deadline ? hide() : undefined
+      if (box ? !box.isConnected : !mount()) return hide()
       draw()
+    }
+    const show = () => {
       clearInterval(timer)
-      timer = setInterval(() => {
-        if (!box?.isConnected || pageFromUrl(location.href) !== 'watch') return hide()
-        draw()
-      }, 250)
+      timer = setInterval(tick, 250)
+      tick()
     }
     let off = () => {}
     try {
@@ -147,7 +179,7 @@ export const adWait = {
       })
     } catch {}
     const done = (e) => {
-      if (e.target?.tagName === 'VIDEO' && box) hide()
+      if (e.target?.tagName === 'VIDEO' && timer) hide()
     }
     const offs = [
       listen(document, 'playing', done, true),

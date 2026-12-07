@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261206.1228
+// @version      0.4.2.20261207.0722
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -10401,8 +10401,31 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   function secondsLeft(deadline, now) {
     return Math.max(0, Math.ceil((deadline - now) / 1e3));
   }
-  function isPremiumLabel(label) {
-    return /premium/i.test(String(label || ""));
+  function premiumState({ loggedIn, logoType, backgroundable, label }) {
+    if (loggedIn === false) return false;
+    if (/PREMIUM/.test(logoType || "") || /premium/i.test(label || "")) return true;
+    if (loggedIn === true && backgroundable === true) return true;
+    return logoType || label ? false : null;
+  }
+  function logoTypeOf(data2) {
+    try {
+      return JSON.stringify(data2?.topbar || null).match(/"iconType":"(YOUTUBE_(?:[A-Z]+_)*LOGO)"/)?.[1] || "";
+    } catch {
+      return "";
+    }
+  }
+  function readPremium() {
+    let pr = null;
+    try {
+      pr = player()?.getPlayerResponse() || pageWindow.ytInitialPlayerResponse;
+    } catch {
+    }
+    return premiumState({
+      loggedIn: ytcfg("LOGGED_IN"),
+      logoType: logoTypeOf(pageWindow.ytInitialData),
+      backgroundable: pr?.playabilityStatus?.backgroundability?.backgroundabilityRenderer?.backgroundable,
+      label: document.querySelector("ytm-home-logo [aria-label]")?.getAttribute("aria-label")
+    });
   }
   var adWaitSeen = { count: 0, lastMs: null };
   var MIN_WAIT_MS = 1500;
@@ -10425,6 +10448,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       let deadline = 0;
       let box2 = null;
       let timer3 = 0;
+      let premium = null;
       const style = document.createElement("style");
       style.textContent = CSS2;
       document.head.append(style);
@@ -10439,12 +10463,10 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
         const s2 = secondsLeft(deadline, Date.now());
         box2.querySelector("b").textContent = s2 > 0 ? `${s2} s` : "gleich";
       };
-      const show = () => {
-        if (pageFromUrl(location.href) !== "watch") return;
-        if (isPremiumLabel(document.querySelector("ytm-home-logo [aria-label]")?.getAttribute("aria-label"))) return;
+      const mount2 = () => {
         const v = document.querySelector("#movie_player video, .html5-video-player video");
         const host2 = document.querySelector("#movie_player") || v?.closest(".html5-video-player");
-        if (!host2 || v && v.readyState >= 2) return;
+        if (!host2 || v && v.readyState >= 2) return false;
         if (!box2) {
           box2 = document.createElement("div");
           box2.className = "ytx-adwait";
@@ -10459,12 +10481,20 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
           box2.append(top2, bottom);
           host2.append(box2);
         }
+        return true;
+      };
+      const tick2 = () => {
+        if (pageFromUrl(location.href) !== "watch") return hide();
+        if (premium !== true) premium = readPremium();
+        if (premium) return hide();
+        if (premium === null) return Date.now() > deadline ? hide() : void 0;
+        if (box2 ? !box2.isConnected : !mount2()) return hide();
         draw();
+      };
+      const show = () => {
         clearInterval(timer3);
-        timer3 = setInterval(() => {
-          if (!box2?.isConnected || pageFromUrl(location.href) !== "watch") return hide();
-          draw();
-        }, 250);
+        timer3 = setInterval(tick2, 250);
+        tick2();
       };
       let off = () => {
       };
@@ -10479,7 +10509,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       } catch {
       }
       const done2 = (e) => {
-        if (e.target?.tagName === "VIDEO" && box2) hide();
+        if (e.target?.tagName === "VIDEO" && timer3) hide();
       };
       const offs = [
         listen(document, "playing", done2, true),

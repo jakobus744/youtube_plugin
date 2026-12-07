@@ -41,6 +41,9 @@ const textOf = (row) => {
   return [...els].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 2)
 }
 
+// in alben stehen bild und kuenstler nur im kopf der seite
+const pageHeader = () => [...document.querySelectorAll('ytmusic-responsive-header-renderer')].find((x) => x.getBoundingClientRect().width)
+
 const barTitle = () => document.querySelector('ytmusic-player-bar .title')?.textContent.trim() || ''
 
 function barPreview(row, src) {
@@ -54,7 +57,10 @@ function barPreview(row, src) {
   if (b.top >= innerHeight) return null
   const [title, all = ''] = textOf(row)
   // nur der kuenstler, ohne begruendung, album und laenge
-  const sub = all.replace(/^(Mix|Titel|Song|Video) [·•] /, '').split(/[·•]/)[0].trim()
+  let sub = all.replace(/^(Mix|Titel|Song|Video) [·•] /, '').split(/[·•]/)[0].trim()
+  // manche zeilen nennen statt des kuenstlers nur die wiedergaben oder die laenge, in alben steht er im kopf
+  if (/^\d+:\d\d|Wiedergaben|Aufrufe/.test(sub)) sub = ''
+  if (!src) sub = pageHeader()?.querySelector('.strapline-text')?.textContent.trim() || ''
   if (!title) return null
   // bis zum ersten knopf rechts vom text
   const btns = [...bar.querySelectorAll('button')].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.left > t.left)
@@ -64,7 +70,10 @@ function barPreview(row, src) {
   el.style.background = /rgba\(.*, 0\)|transparent/.test(bg) ? '#111' : bg
   const im = document.createElement('img')
   im.style.cssText = `width:${p.width}px;height:${p.height}px;margin-right:${Math.max(8, t.left - p.right)}px`
+  // das groesste ist das cover, das kleine der kuenstler
+  src ||= [...(pageHeader()?.querySelectorAll('img') || [])].sort((x, y) => y.getBoundingClientRect().width - x.getBoundingClientRect().width)[0]?.src
   if (src) im.src = src
+  else im.style.visibility = 'hidden'
   const box = document.createElement('div')
   for (const x of [title, sub]) {
     const line = document.createElement('p')
@@ -88,11 +97,20 @@ export const musicTap = {
     const show = (row) => {
       stop()
       const im = [...row.querySelectorAll('img')].find((x) => x.getBoundingClientRect().width > 30)
-      const r = (im || row).getBoundingClientRect()
+      // albumzeilen haben statt des bilds nur die nummer
+      const r = (im || row.querySelector('.left-items') || row).getBoundingClientRect()
       const song = isSong(row)
-      const spin = im ? make('ytx-tap-load', r) : null
+      const spin = im || row.querySelector('.left-items') ? make('ytx-tap-load', r) : null
       const bar = song ? barPreview(row, im?.currentSrc || im?.src) : null
-      for (const x of [spin, bar]) if (x) document.body.append(x)
+      // der kreis haengt an der zeile, so verschwindet er zusammen mit der alten seite
+      if (spin) {
+        row.append(spin)
+        // verschobene eltern verschieben auch feste elemente, das ausgleichen
+        const s = spin.getBoundingClientRect()
+        spin.style.left = `${2 * r.left - s.left}px`
+        spin.style.top = `${2 * r.top - s.top}px`
+      }
+      if (bar) document.body.append(bar)
       const started = Date.now()
       const href = location.href
       const before = barTitle()

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261207.1927
+// @version      0.4.2.20261207.2120
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -10176,6 +10176,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     const els = row2.dataset.ytxCard ? row2.querySelectorAll(":scope > div") : row2.querySelectorAll(".title-column .title, .secondary-flex-columns, .details .title, .details .subtitle");
     return [...els].map((x) => x.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 2);
   };
+  var pageHeader = () => [...document.querySelectorAll("ytmusic-responsive-header-renderer")].find((x) => x.getBoundingClientRect().width);
   var barTitle = () => document.querySelector("ytmusic-player-bar .title")?.textContent.trim() || "";
   function barPreview(row2, src2) {
     const bar = document.querySelector("ytmusic-player-bar");
@@ -10187,7 +10188,9 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     const b = bar.getBoundingClientRect();
     if (b.top >= innerHeight) return null;
     const [title2, all = ""] = textOf(row2);
-    const sub = all.replace(/^(Mix|Titel|Song|Video) [·•] /, "").split(/[·•]/)[0].trim();
+    let sub = all.replace(/^(Mix|Titel|Song|Video) [·•] /, "").split(/[·•]/)[0].trim();
+    if (/^\d+:\d\d|Wiedergaben|Aufrufe/.test(sub)) sub = "";
+    if (!src2) sub = pageHeader()?.querySelector(".strapline-text")?.textContent.trim() || "";
     if (!title2) return null;
     const btns = [...bar.querySelectorAll("button")].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.left > t.left);
     const right = Math.min(b.right, ...btns.map((r) => r.left));
@@ -10196,7 +10199,9 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     el.style.background = /rgba\(.*, 0\)|transparent/.test(bg) ? "#111" : bg;
     const im = document.createElement("img");
     im.style.cssText = `width:${p.width}px;height:${p.height}px;margin-right:${Math.max(8, t.left - p.right)}px`;
+    src2 ||= [...pageHeader()?.querySelectorAll("img") || []].sort((x, y) => y.getBoundingClientRect().width - x.getBoundingClientRect().width)[0]?.src;
     if (src2) im.src = src2;
+    else im.style.visibility = "hidden";
     const box2 = document.createElement("div");
     for (const x of [title2, sub]) {
       const line = document.createElement("p");
@@ -10221,11 +10226,17 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       const show = (row2) => {
         stop();
         const im = [...row2.querySelectorAll("img")].find((x) => x.getBoundingClientRect().width > 30);
-        const r = (im || row2).getBoundingClientRect();
+        const r = (im || row2.querySelector(".left-items") || row2).getBoundingClientRect();
         const song = isSong(row2);
-        const spin = im ? make("ytx-tap-load", r) : null;
+        const spin = im || row2.querySelector(".left-items") ? make("ytx-tap-load", r) : null;
         const bar = song ? barPreview(row2, im?.currentSrc || im?.src) : null;
-        for (const x of [spin, bar]) if (x) document.body.append(x);
+        if (spin) {
+          row2.append(spin);
+          const s2 = spin.getBoundingClientRect();
+          spin.style.left = `${2 * r.left - s2.left}px`;
+          spin.style.top = `${2 * r.top - s2.top}px`;
+        }
+        if (bar) document.body.append(bar);
         const started = Date.now();
         const href = location.href;
         const before = barTitle();
@@ -10272,6 +10283,95 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
         window.removeEventListener("tap", onTap, true);
         stop();
         removeCss("music.tap");
+      };
+    }
+  };
+
+  // src/behaviors/musicQueue.js
+  var FN = "rendererStamperApplyChangeRecord_";
+  var LISTS = ["contents", "automix-contents"];
+  var FIRST_MS = 300;
+  var STEP_MS = 60;
+  var STEP = 2;
+  var closed = () => !document.querySelector("ytmusic-app-layout")?.hasAttribute("player-page-open");
+  var dataOf2 = (el) => el?.polymerController?.data ?? el?.data;
+  var idOf = (d) => d?.videoId || d?.primaryRenderer?.playlistPanelVideoRenderer?.videoId;
+  var itemId = (it) => idOf(it?.playlistPanelVideoRenderer || it?.playlistPanelVideoWrapperRenderer);
+  function sameStart(have, want) {
+    let n = 0;
+    while (n < have.length && n < want.length && want[n] && have[n] === want[n]) n++;
+    return n;
+  }
+  function hook2(el) {
+    const c = el.polymerController;
+    const host2 = [c?.ytRendererstamperBehavior, c, el].find((x) => typeof x?.[FN] === "function");
+    if (!host2) return null;
+    const orig = host2[FN];
+    const own = Object.prototype.hasOwnProperty.call(host2, FN);
+    const jobs = /* @__PURE__ */ new Map();
+    const finish = (id) => {
+      const j = jobs.get(id);
+      if (!j) return;
+      clearTimeout(j.timer);
+      jobs.delete(id);
+      orig.apply(host2, j.args);
+    };
+    const patched = function(prop, id, change2) {
+      const list = change2?.value;
+      const whole = change2?.path === prop && Array.isArray(list);
+      if (!LISTS.includes(id)) return orig.apply(this, arguments);
+      if (!whole) {
+        if (change2?.path === prop) clearTimeout(jobs.get(id)?.timer), jobs.delete(id);
+        else finish(id);
+        return orig.apply(this, arguments);
+      }
+      const was = jobs.get(id);
+      clearTimeout(was?.timer);
+      jobs.delete(id);
+      const box2 = el.querySelector(`#${id}`);
+      const done2 = sameStart([...box2?.children || []].map((x) => idOf(dataOf2(x))), list.map(itemId));
+      if (!box2 || list.length - done2 <= STEP || !closed() && !was) return orig.apply(this, arguments);
+      const job = { args: [prop, id, change2], n: done2, timer: 0 };
+      const step = () => {
+        job.n += STEP;
+        if (job.n >= list.length) return finish(id);
+        job.timer = setTimeout(step, STEP_MS);
+        orig.call(host2, prop, id, { ...change2, value: list.slice(0, job.n) });
+      };
+      job.timer = setTimeout(step, FIRST_MS);
+      jobs.set(id, job);
+    };
+    host2[FN] = patched;
+    return () => {
+      for (const id of [...jobs.keys()]) finish(id);
+      if (host2[FN] !== patched) return;
+      if (own) host2[FN] = orig;
+      else delete host2[FN];
+    };
+  }
+  var musicQueue = {
+    id: "m.lazyQueue",
+    label: "Titel schneller anzeigen (App)",
+    description: "Beim Start eines Titels baut Music die Warteschlange in kleinen Schritten auf statt am Stück. Titel und Bild erscheinen früher, die Seite bleibt bedienbar",
+    type: "toggle",
+    default: true,
+    start() {
+      if (!window.__ytxNative) return () => {
+      };
+      const hooked2 = /* @__PURE__ */ new Map();
+      const look = () => {
+        for (const el of hooked2.keys()) if (!el.isConnected) hooked2.get(el)(), hooked2.delete(el);
+        for (const el of document.querySelectorAll("ytmusic-player-queue")) {
+          if (hooked2.has(el)) continue;
+          const off = hook2(el);
+          if (off) hooked2.set(el, off);
+        }
+      };
+      look();
+      const timer3 = setInterval(look, 1500);
+      return () => {
+        clearInterval(timer3);
+        for (const off of hooked2.values()) off();
       };
     }
   };
@@ -10982,6 +11082,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     musicByline,
     musicRows,
     musicTap,
+    musicQueue,
     typeRadar,
     statsSync,
     appCheck
@@ -15255,7 +15356,7 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
       let checkedAt = 0;
       let dwell = { link: null, since: 0 };
       let live = null;
-      const idOf = (a) => (a?.getAttribute("href") || "").match(/[?&]v=([A-Za-z0-9_-]{11})/)?.[1] || "";
+      const idOf2 = (a) => (a?.getAttribute("href") || "").match(/[?&]v=([A-Za-z0-9_-]{11})/)?.[1] || "";
       const thumbLink = (el) => {
         const a = el?.closest?.('a[href*="/watch?v="]');
         if (!a || !a.querySelector("img")) return null;
@@ -15300,7 +15401,7 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
         }
       };
       const begin = (link, how) => {
-        const id = idOf(link);
+        const id = idOf2(link);
         if (!id) return;
         const t0 = press ? press.t0 : Date.now();
         stopLive();
@@ -16806,12 +16907,12 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   function onPage2(m) {
     return !m.pages || m.pages.includes(nav.page);
   }
-  function call(inst, hook2, ...args) {
-    if (!inst?.[hook2]) return;
+  function call(inst, hook3, ...args) {
+    if (!inst?.[hook3]) return;
     try {
-      inst[hook2](...args);
+      inst[hook3](...args);
     } catch (e) {
-      log.error(`feature ${inst.__id} ${hook2}`, e);
+      log.error(`feature ${inst.__id} ${hook3}`, e);
     }
   }
   function initFeatures(list, ctxFactory) {

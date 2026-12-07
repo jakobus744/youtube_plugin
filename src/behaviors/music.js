@@ -3,6 +3,7 @@ import { shareClean } from './shareClean.js'
 import { musicBack, musicByline } from './musicBack.js'
 import { musicRows } from './musicRows.js'
 import { musicTap } from './musicTap.js'
+import { musicQueue } from './musicQueue.js'
 import { setCss } from '../core/css.js'
 import { listen } from '../core/lifecycle.js'
 import { audioFocus } from './appAudio.js'
@@ -237,6 +238,7 @@ export const behaviors = [
   musicByline,
   musicRows,
   musicTap,
+  musicQueue,
   typeRadar,
   statsSync,
   appCheck

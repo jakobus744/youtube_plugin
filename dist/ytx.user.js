@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261207.0722
+// @version      0.4.2.20261207.1927
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -2013,11 +2013,11 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     default: true,
     start() {
       const undo = [];
-      const wrap = (obj, key2, make) => {
+      const wrap = (obj, key2, make2) => {
         if (!obj || typeof obj[key2] !== "function") return;
         const orig = obj[key2];
         const own = Object.prototype.hasOwnProperty.call(obj, key2);
-        const fn = make(orig);
+        const fn = make2(orig);
         try {
           Object.defineProperty(obj, key2, { value: fn, configurable: true, writable: true });
           undo.push(() => {
@@ -10137,10 +10137,142 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
         last3 = now;
         e.stopPropagation();
         e.preventDefault();
-        navigateEndpoint(ep);
+        setTimeout(() => navigateEndpoint(ep), 30);
       };
       document.addEventListener("click", onClick, true);
       return () => document.removeEventListener("click", onClick, true);
+    }
+  };
+
+  // src/behaviors/musicTap.js
+  var CARDS = "[data-ytx-card], ytmusic-responsive-list-item-renderer, ytmusic-two-row-item-renderer";
+  var SKIP = "ytmusic-menu-renderer, ytmusic-like-button-renderer, ytmusic-toggle-button-renderer, tp-yt-paper-checkbox, input";
+  var TEXT_LINK = "yt-formatted-string a";
+  var MAX_MS = 8e3;
+  var CSS2 = `
+.ytx-tap-load { position: fixed; z-index: 2; pointer-events: none; border-radius: 4px; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; }
+.ytx-tap-load::after { content: ''; width: 40%; max-width: 36px; aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; animation: ytx-tap-spin .7s linear infinite; will-change: transform; }
+@keyframes ytx-tap-spin { to { transform: rotate(360deg); } }
+.ytx-tap-bar { position: fixed; z-index: 1000; pointer-events: none; display: flex; align-items: center; overflow: hidden; }
+.ytx-tap-bar img { flex: none; object-fit: cover; border-radius: 4px; }
+.ytx-tap-bar div { min-width: 0; font: 400 14px/1.4 Roboto, Arial, sans-serif; }
+.ytx-tap-bar p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ytmusic-text-primary, #fff); }
+.ytx-tap-bar p + p { color: var(--ytmusic-text-secondary, #aaa); }
+`;
+  var make = (cls, r) => {
+    const el = document.createElement("div");
+    el.className = cls;
+    el.setAttribute("data-ytx-own", "");
+    el.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    return el;
+  };
+  var isSong = (row2) => {
+    if (row2.dataset.ytxCard) return row2.dataset.ytxCard === "song";
+    const d = row2.data || row2.__data?.data;
+    if (d?.navigationEndpoint) return !!d.navigationEndpoint.watchEndpoint;
+    return !!d?.playlistItemData?.videoId;
+  };
+  var textOf = (row2) => {
+    const els = row2.dataset.ytxCard ? row2.querySelectorAll(":scope > div") : row2.querySelectorAll(".title-column .title, .secondary-flex-columns, .details .title, .details .subtitle");
+    return [...els].map((x) => x.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 2);
+  };
+  var barTitle = () => document.querySelector("ytmusic-player-bar .title")?.textContent.trim() || "";
+  function barPreview(row2, src2) {
+    const bar = document.querySelector("ytmusic-player-bar");
+    const pic = [...bar?.querySelectorAll(".mweb-thumbnail-image-wrapper, .thumbnail-image-wrapper, img.image") || []].find((x) => x.getBoundingClientRect().width);
+    const info2 = bar?.querySelector(".content-info-wrapper");
+    const p = pic?.getBoundingClientRect();
+    const t = info2?.getBoundingClientRect();
+    if (!p?.width || !t?.left) return null;
+    const b = bar.getBoundingClientRect();
+    if (b.top >= innerHeight) return null;
+    const [title2, all = ""] = textOf(row2);
+    const sub = all.replace(/^(Mix|Titel|Song|Video) [·•] /, "").split(/[·•]/)[0].trim();
+    if (!title2) return null;
+    const btns = [...bar.querySelectorAll("button")].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.left > t.left);
+    const right = Math.min(b.right, ...btns.map((r) => r.left));
+    const el = make("ytx-tap-bar", { left: p.left, top: b.top + 3, width: right - p.left, height: b.height - 4 });
+    const bg = getComputedStyle(bar).backgroundColor;
+    el.style.background = /rgba\(.*, 0\)|transparent/.test(bg) ? "#111" : bg;
+    const im = document.createElement("img");
+    im.style.cssText = `width:${p.width}px;height:${p.height}px;margin-right:${Math.max(8, t.left - p.right)}px`;
+    if (src2) im.src = src2;
+    const box2 = document.createElement("div");
+    for (const x of [title2, sub]) {
+      const line = document.createElement("p");
+      line.textContent = x;
+      box2.append(line);
+    }
+    el.append(im, box2);
+    return el;
+  }
+  var musicTap = {
+    id: "m.tapFeedback",
+    label: "Sofort-Anzeige beim Antippen (App)",
+    description: "Ein Tipp auf einen Titel zeigt sofort einen Ladekreis auf dem Bild und den neuen Titel in der Leiste unten, statt erst nach ein paar Sekunden",
+    type: "toggle",
+    default: true,
+    start() {
+      if (!window.__ytxNative) return () => {
+      };
+      setCss("music.tap", CSS2);
+      let stop = () => {
+      };
+      const show = (row2) => {
+        stop();
+        const im = [...row2.querySelectorAll("img")].find((x) => x.getBoundingClientRect().width > 30);
+        const r = (im || row2).getBoundingClientRect();
+        const song = isSong(row2);
+        const spin = im ? make("ytx-tap-load", r) : null;
+        const bar = song ? barPreview(row2, im?.currentSrc || im?.src) : null;
+        for (const x of [spin, bar]) if (x) document.body.append(x);
+        const started = Date.now();
+        const href = location.href;
+        const before = barTitle();
+        let blank = false;
+        const offSpin = () => {
+          spin?.remove();
+          document.removeEventListener("scroll", offSpin, true);
+        };
+        const onPlaying = (e) => e.target === mediaEl() && offSpin();
+        const timer3 = setInterval(() => {
+          const now = barTitle();
+          if (!now) blank = true;
+          const ready = song ? now && (blank || now !== before) : location.href !== href;
+          if (ready || Date.now() - started > MAX_MS) stop();
+        }, 100);
+        document.addEventListener("playing", onPlaying, true);
+        document.addEventListener("scroll", offSpin, true);
+        stop = () => {
+          clearInterval(timer3);
+          document.removeEventListener("playing", onPlaying, true);
+          offSpin();
+          bar?.remove();
+          stop = () => {
+          };
+        };
+      };
+      let lastRow = null;
+      let lastAt = 0;
+      const onTap = (e) => {
+        if (e.type === "click" && !e.isTrusted || !e.target?.closest || e.target.closest(SKIP)) return;
+        const row2 = e.target.closest(CARDS);
+        if (!row2) return;
+        const link = e.target.closest(TEXT_LINK);
+        if (link && !link.href.includes("watch")) return;
+        if (row2 === lastRow && Date.now() - lastAt < 800) return;
+        lastRow = row2;
+        lastAt = Date.now();
+        show(row2);
+      };
+      window.addEventListener("click", onTap, true);
+      window.addEventListener("tap", onTap, true);
+      return () => {
+        window.removeEventListener("click", onTap, true);
+        window.removeEventListener("tap", onTap, true);
+        stop();
+        removeCss("music.tap");
+      };
     }
   };
 
@@ -10429,7 +10561,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   }
   var adWaitSeen = { count: 0, lastMs: null };
   var MIN_WAIT_MS = 1500;
-  var CSS2 = `
+  var CSS3 = `
 .ytx-adwait{position:absolute;inset:0;z-index:60;display:grid;grid-template-rows:1fr 70px 1fr;justify-items:center;pointer-events:none;color:#fff;font:500 15px/1.3 Roboto,Arial,sans-serif;text-align:center;background:rgba(0,0,0,.55)}
 .ytx-adwait>div{display:flex;flex-direction:column;align-items:center;gap:4px}
 .ytx-adwait>div:first-child{grid-row:1;align-self:end}
@@ -10450,7 +10582,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       let timer3 = 0;
       let premium = null;
       const style = document.createElement("style");
-      style.textContent = CSS2;
+      style.textContent = CSS3;
       document.head.append(style);
       const hide = () => {
         clearInterval(timer3);
@@ -10849,6 +10981,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     musicBack,
     musicByline,
     musicRows,
+    musicTap,
     typeRadar,
     statsSync,
     appCheck
@@ -12798,17 +12931,17 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       const offQueue = ytxQueue.on(() => drawer.isOpen && ui.tab === "queue" && drawQueue());
       const T2 = { primary: "var(--ytmusic-text-primary, #fff)", secondary: "var(--ytmusic-text-secondary, #aaa)" };
       const shelfTitle = (text, ...buttons) => h("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", margin: "8px 0 16px" } }, h("div", { text, style: { font: "700 24px/1.3 Roboto, Arial, sans-serif", color: T2.primary, marginRight: "8px" } }), ...buttons);
+      const reacted = (check) => waitFor(check, { timeout: 6e3 });
       const openAlbum = async (id) => {
         const before = location.href;
         const ok = await navigateEndpoint(endpoints.browse(id, null, "ALBUM"));
-        if (ok) await new Promise((r) => setTimeout(r, 1500));
-        if (!ok || location.href === before) location.href = `https://music.youtube.com/browse/${id}`;
+        if (!ok || !await reacted(() => location.href !== before)) location.href = `https://music.youtube.com/browse/${id}`;
       };
       const shelfRow = () => h("div", { style: { display: "flex", gap: "16px", overflowX: "auto", paddingBottom: "6px" } });
-      const shelfCard = ({ img, title: title2, sub, highlight, onClick }) => {
+      const shelfCard = ({ img, title: title2, sub, highlight, song, onClick }) => {
         const card2 = h(
           "div",
-          { style: { flex: "none", width: "150px", cursor: "pointer", color: T2.primary, font: "400 13px/1.35 Roboto, Arial, sans-serif" } },
+          { "data-ytx-card": song ? "song" : "page", style: { flex: "none", width: "150px", cursor: "pointer", color: T2.primary, font: "400 13px/1.35 Roboto, Arial, sans-serif" } },
           img ? h("img", { src: img, loading: "eager", decoding: "async", alt: "", style: { width: "150px", height: "150px", borderRadius: "4px", objectFit: "cover", background: "rgba(255,255,255,.08)" } }) : h("div", { style: { width: "150px", height: "150px", borderRadius: "4px", background: "rgba(255,255,255,.08)" } }),
           h("div", { text: title2, style: { marginTop: "6px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: highlight ? "#ffc83d" : "inherit" } }),
           h("div", { text: sub, title: sub, style: { color: T2.secondary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } })
@@ -12819,7 +12952,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         }, { once: true });
         card2.addEventListener("click", (e) => {
           e.preventDefault();
-          onClick();
+          setTimeout(onClick, 30);
         });
         return card2;
       };
@@ -13030,11 +13163,12 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         );
         const row2 = shelfRow();
         for (const it of home.picked) {
-          row2.append(shelfCard({ img: it.thumbnail, title: it.title, sub: home.mode === "songMixes" ? `Mix · ${it.artists.map((a) => a.name).join(", ")}` : `${it.artists.map((a) => a.name).join(", ")}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ""}`, onClick: async () => {
+          row2.append(shelfCard({ song: true, img: it.thumbnail, title: it.title, sub: home.mode === "songMixes" ? `Mix · ${it.artists.map((a) => a.name).join(", ")}` : `${it.artists.map((a) => a.name).join(", ")}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ""}`, onClick: async () => {
             const before = location.href;
+            const playing = () => playerApi()?.getVideoData?.()?.video_id;
+            const was = playing();
             const ok = await navigateEndpoint(endpoints.radio(it.videoId));
-            if (ok) await new Promise((r) => setTimeout(r, 1500));
-            if (!ok || location.href === before) location.href = `https://music.youtube.com/watch?v=${it.videoId}&list=RDAMVM${it.videoId}`;
+            if (!ok || !await reacted(() => location.href !== before || playing() === it.videoId || playing() !== was)) location.href = `https://music.youtube.com/watch?v=${it.videoId}&list=RDAMVM${it.videoId}`;
           } }));
         }
         const children = [chipBar(target), home.picking ? genrePicker(target) : null, head].filter(Boolean);
@@ -13255,7 +13389,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   // src/features/music/weekly.js
   var SEEN = "weeklySeen";
   var card = null;
-  var CSS3 = `
+  var CSS4 = `
 .ytx-m-recap { position: fixed; z-index: 2300; left: 16px; bottom: 88px; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 170px); overflow: auto; box-sizing: border-box; padding: 16px 18px; border-radius: 12px;
   font: 400 13px/1.45 Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: var(--ytmusic-brand-background-solid, #212121); box-shadow: 0 8px 32px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.1); }
 .ytx-m-recap h3 { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
@@ -13276,7 +13410,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   }
   function render2(r) {
     closeRecap();
-    const style = h("style", { text: CSS3 });
+    const style = h("style", { text: CSS4 });
     const who = (s2) => s2.artists.map((a) => a.name).join(", ");
     const newBox = h("div", { class: "new" });
     for (const a of r.newArtists) {
@@ -14600,17 +14734,17 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
 
   // src/behaviors/relatedDates.js
   var dates = /* @__PURE__ */ new Map();
-  var textOf = (t) => t?.runs ? t.runs.map((r) => r.text).join("") : t?.simpleText || t?.content || "";
+  var textOf2 = (t) => t?.runs ? t.runs.map((r) => r.text).join("") : t?.simpleText || t?.content || "";
   function collectDates(o, d = 0) {
     if (!o || typeof o !== "object" || d > 60) return;
     if (typeof o.videoId === "string" && o.publishedTimeText) {
-      const t = textOf(o.publishedTimeText);
+      const t = textOf2(o.publishedTimeText);
       if (t) dates.set(o.videoId, t);
     }
     if (Array.isArray(o)) for (const x of o) collectDates(x, d + 1);
     else for (const k in o) collectDates(o[k], d + 1);
   }
-  var CARDS = "ytm-watch ytm-video-with-context-renderer, ytm-watch ytm-compact-video-renderer";
+  var CARDS2 = "ytm-watch ytm-video-with-context-renderer, ytm-watch ytm-compact-video-renderer";
   var relatedDates = {
     id: "relatedDates",
     label: "Datum bei den Videos unter dem Video",
@@ -14627,7 +14761,7 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
           collectDates(lastInit);
         }
         if (pageFromUrl(location.href) !== "watch") return;
-        for (const card2 of document.querySelectorAll(CARDS)) {
+        for (const card2 of document.querySelectorAll(CARDS2)) {
           if (card2.querySelector(".ytx-rdate")) continue;
           const id = card2.querySelector('a[href*="watch?v="]')?.getAttribute("href")?.match(/v=([\w-]{11})/)?.[1];
           const t = id && dates.get(id);
@@ -14755,7 +14889,7 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
       document.addEventListener("touchmove", gone, { capture: true, passive: true });
     }, 0);
   }
-  var CSS4 = `
+  var CSS5 = `
 ${PANEL_ITEM} { position: relative; }
 ${PANEL_ITEM} .ytx-plmore { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; z-index: 2; }
 ${PANEL_ITEM} .YtmCompactMediaItemMetadata { padding-right: 36px; box-sizing: border-box; }
@@ -14772,7 +14906,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
     start() {
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
-      style.textContent = CSS4;
+      style.textContent = CSS5;
       document.head.append(style);
       const bound = /* @__PURE__ */ new WeakSet();
       const off = onSweep("playlistRemove", () => {
@@ -14887,7 +15021,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
     return href.match(/[?&]v=([\w-]{11})/)?.[1] || href.match(/\/shorts\/([\w-]{11})/)?.[1] || null;
   }
   var send = (token) => innertubePost("feedback", { feedbackTokens: [token], isFeedbackTokenUnencrypted: false, shouldMerge: false });
-  var CSS5 = `
+  var CSS6 = `
 /* ohne z-index und ohne eigene ebene je kachel, isolation machte das scrollen am handy sehr langsam */
 :is(${CARD}) { position: relative; }
 .ytx-ni { position: absolute; left: 8px; top: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0;
@@ -14917,7 +15051,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       const offResp = onYtResponse((j) => extractFeedback(j, map));
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
-      style.textContent = CSS5;
+      style.textContent = CSS6;
       document.head.append(style);
       const hide = async (el, id, kind) => {
         const t = map.get(id)?.[kind];
@@ -15806,7 +15940,7 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
   var behaviorById3 = Object.fromEntries(behaviors3.map((b) => [b.id, b]));
 
   // src/sites/miniMode.js
-  var CSS6 = `html[data-ytx-mini], html[data-ytx-mini] body { overflow: hidden !important; background: #000 !important; }
+  var CSS7 = `html[data-ytx-mini], html[data-ytx-mini] body { overflow: hidden !important; background: #000 !important; }
 html[data-ytx-mini] ytm-mobile-topbar-renderer, html[data-ytx-mini] .mobile-topbar-header-background, html[data-ytx-mini] ytm-pivot-bar-renderer,
 html[data-ytx-mini] .watch-below-the-player, html[data-ytx-mini] ytm-consent-bump-v2-renderer, html[data-ytx-mini] [data-ytx-mount], html[data-ytx-mini] .ytx-watch-row { display: none !important; }
 html[data-ytx-mini] #player-container-id { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483000 !important; }
@@ -15844,7 +15978,7 @@ html[data-ytx-mini] #movie_player .html5-video-container, html[data-ytx-mini] #m
       }
       html.toggleAttribute("data-ytx-mini", on);
       if (on) {
-        setCss("mobile.mini", CSS6);
+        setCss("mobile.mini", CSS7);
         ui = build();
         (document.body || html).append(ui);
       } else {
@@ -16555,7 +16689,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   var rules = null;
   var version = 0;
   var filterStats = { page: "", checked: 0, hits: 0, reasons: {}, unreadable: 0 };
-  var CSS7 = `
+  var CSS8 = `
 [${ATTR4}="hide"] { display: none !important; }
 [${ATTR4}="dim"]:not([data-ytx-f-open]) { opacity: var(--ytx-dim-opacity, .3) !important; transition: opacity .15s ease !important; }
 [${ATTR4}="dim"]:not([data-ytx-f-open]):hover { opacity: 1 !important; }
@@ -16642,7 +16776,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     sweep2();
   }
   function initFilters() {
-    setCss("filters", CSS7);
+    setCss("filters", CSS8);
     onSweep("filters", sweep2);
     onDispose(() => {
       for (const el of qsa(`[${ATTR4}]`)) clearCard(el);

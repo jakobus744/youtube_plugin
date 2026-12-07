@@ -1,7 +1,8 @@
 import { h } from '../../core/dom.js'
 import { pageWindow } from '../../core/bridge.js'
 import { formatDuration } from '../../core/format.js'
-import { currentTrack, currentBrowse, navigateEndpoint, endpoints } from '../../registry/music/player.js'
+import { waitFor } from '../../core/scheduler.js'
+import { currentTrack, currentBrowse, navigateEndpoint, endpoints, playerApi } from '../../registry/music/player.js'
 import { parseArtistPage } from '../../registry/music/parse.js'
 import { music } from './runtime.js'
 import { buildMix, checkReleases, releaseCheckRunning, followedReleases, unseenReleaseCount } from './engine.js'
@@ -403,18 +404,19 @@ export const hubFeature = {
     const T = { primary: 'var(--ytmusic-text-primary, #fff)', secondary: 'var(--ytmusic-text-secondary, #aaa)' }
     const shelfTitle = (text, ...buttons) =>
       h('div', { style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', margin: '8px 0 16px' } }, h('div', { text, style: { font: '700 24px/1.3 Roboto, Arial, sans-serif', color: T.primary, marginRight: '8px' } }), ...buttons)
+    // zu frueh neu laden bricht die laufende abfrage ab und music meldet faelschlich offline
+    const reacted = (check) => waitFor(check, { timeout: 6000 })
     // auf dem handy reagiert der interne weg manchmal nicht, dann geht es ueber die adresse
     const openAlbum = async (id) => {
       const before = location.href
       const ok = await navigateEndpoint(endpoints.browse(id, null, 'ALBUM'))
-      if (ok) await new Promise((r) => setTimeout(r, 1500))
-      if (!ok || location.href === before) location.href = `https://music.youtube.com/browse/${id}`
+      if (!ok || !(await reacted(() => location.href !== before))) location.href = `https://music.youtube.com/browse/${id}`
     }
     const shelfRow = () => h('div', { style: { display: 'flex', gap: '16px', overflowX: 'auto', paddingBottom: '6px' } })
-    const shelfCard = ({ img, title, sub, highlight, onClick }) => {
+    const shelfCard = ({ img, title, sub, highlight, song, onClick }) => {
       const card = h(
         'div',
-        { style: { flex: 'none', width: '150px', cursor: 'pointer', color: T.primary, font: '400 13px/1.35 Roboto, Arial, sans-serif' } },
+        { 'data-ytx-card': song ? 'song' : 'page', style: { flex: 'none', width: '150px', cursor: 'pointer', color: T.primary, font: '400 13px/1.35 Roboto, Arial, sans-serif' } },
         img ? h('img', { src: img, loading: 'eager', decoding: 'async', alt: '', style: { width: '150px', height: '150px', borderRadius: '4px', objectFit: 'cover', background: 'rgba(255,255,255,.08)' } }) : h('div', { style: { width: '150px', height: '150px', borderRadius: '4px', background: 'rgba(255,255,255,.08)' } }),
         h('div', { text: title, style: { marginTop: '6px', fontWeight: '500', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: highlight ? '#ffc83d' : 'inherit' } }),
         h('div', { text: sub, title: sub, style: { color: T.secondary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } })
@@ -426,7 +428,8 @@ export const hubFeature = {
       }, { once: true })
       card.addEventListener('click', (e) => {
         e.preventDefault()
-        onClick()
+        // erst die anzeige des tipps zeichnen lassen
+        setTimeout(onClick, 30)
       })
       return card
     }
@@ -653,12 +656,13 @@ export const hubFeature = {
         mix, play, more)
       const row = shelfRow()
       for (const it of home.picked) {
-        row.append(shelfCard({ img: it.thumbnail, title: it.title, sub: home.mode === 'songMixes' ? `Mix · ${it.artists.map((a) => a.name).join(', ')}` : `${it.artists.map((a) => a.name).join(', ')}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ''}`, onClick: async () => {
+        row.append(shelfCard({ song: true, img: it.thumbnail, title: it.title, sub: home.mode === 'songMixes' ? `Mix · ${it.artists.map((a) => a.name).join(', ')}` : `${it.artists.map((a) => a.name).join(', ')}${it.reasons?.[0] ? ` · ${it.reasons[0]}` : ''}`, onClick: async () => {
           // auf dem handy reagiert der interne weg manchmal nicht, dann geht es ueber die adresse
           const before = location.href
+          const playing = () => playerApi()?.getVideoData?.()?.video_id
+          const was = playing()
           const ok = await navigateEndpoint(endpoints.radio(it.videoId))
-          if (ok) await new Promise((r) => setTimeout(r, 1500))
-          if (!ok || location.href === before) location.href = `https://music.youtube.com/watch?v=${it.videoId}&list=RDAMVM${it.videoId}`
+          if (!ok || !(await reacted(() => location.href !== before || playing() === it.videoId || playing() !== was))) location.href = `https://music.youtube.com/watch?v=${it.videoId}&list=RDAMVM${it.videoId}`
         } }))
       }
       const children = [chipBar(target), home.picking ? genrePicker(target) : null, head].filter(Boolean)

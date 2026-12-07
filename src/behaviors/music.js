@@ -2,6 +2,7 @@ import { qsa, h } from '../core/dom.js'
 import { shareClean } from './shareClean.js'
 import { musicBack, musicByline } from './musicBack.js'
 import { musicRows } from './musicRows.js'
+import { musicTap } from './musicTap.js'
 import { setCss } from '../core/css.js'
 import { listen } from '../core/lifecycle.js'
 import { audioFocus } from './appAudio.js'
@@ -235,6 +236,7 @@ export const behaviors = [
   musicBack,
   musicByline,
   musicRows,
+  musicTap,
   typeRadar,
   statsSync,
   appCheck

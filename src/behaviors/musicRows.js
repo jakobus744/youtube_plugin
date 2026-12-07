@@ -30,7 +30,8 @@ export const musicRows = {
       last = now
       e.stopPropagation()
       e.preventDefault()
-      navigateEndpoint(ep)
+      // music rechnet danach lange, vorher darf die seite die anzeige des tipps noch zeichnen
+      setTimeout(() => navigateEndpoint(ep), 30)
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)

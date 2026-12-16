@@ -37,33 +37,75 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
   }
 }
 
+// die kanalzeile unter dem video ist seit dezember 2026 kein link mehr, die adresse steht in ihren daten
+const channelUrl = (el) => {
+  if (!el?.closest?.('yt-channel-bar-header-view-model')) return null
+  const vm = el.closest('yt-compact-channel-bar-view-model')
+  return vm?.data?.channelBarHeader?.channelBarHeaderViewModel?.onTap?.innertubeCommand?.commandMetadata?.webCommandMetadata?.url || null
+}
+
 // vom video auf eine andere seite (kanal, hashtag, playlist): in der app laeuft das video klein weiter, wie in der youtube app
 const miniOnLeave = {
   id: 'miniOnLeave',
   label: 'Video klein weiterspielen beim Seitenwechsel (App)',
-  description: 'Tippst du auf der Videoseite auf den Kanal oder einen anderen YouTube-Link, läuft das Video wie in der YouTube-App klein unten rechts weiter. Nur solange das Video läuft oder pausiert ist, nicht nach dem Ende',
+  description: 'Tippst du auf der Videoseite auf den Kanal oder einen anderen YouTube-Link oder gehst zurück, läuft das Video wie in der YouTube-App klein unten rechts weiter. Nur solange das Video läuft oder pausiert ist, nicht nach dem Ende',
   type: 'toggle',
   default: true,
   start() {
     if (!window.__ytxNative) return () => {}
-    return listen(document, 'click', (e) => {
+    // 1 laeuft, 2 pausiert, 3 laedt
+    const active = () => [1, 2, 3].includes(document.getElementById('movie_player')?.getPlayerState?.())
+    // offene leisten (kommentare, beschreibung) schliesst zurueck zuerst, sie stehen nicht im verlauf
+    const openPanel = () => [...document.querySelectorAll('ytm-engagement-panel-section-list-renderer')].find((x) => x.getBoundingClientRect().height > 40)
+    const closePanel = (p) => (p.querySelector('.ytWebScrimHiddenButton') || p.querySelector('ytm-button-renderer button'))?.click()
+    let sent = null
+    const report = () => {
+      // das kleine fenster selbst meldet nichts, nur die grosse ansicht zaehlt
+      if (innerWidth < 320) return
+      const watch = pageFromUrl(location.href) === 'watch'
+      // 2 heisst: zurueck schliesst erst die leiste, die app schickt dafuer escape
+      const ok = watch && openPanel() ? 2 : watch && active() && !document.fullscreenElement ? 1 : 0
+      if (ok === sent) return
+      sent = ok
+      window.__ytxNative({ a: 'backMini:' + ok })
+    }
+    const timer = setInterval(report, 400)
+    // beim verkleinern und zurueckholen wechselt die fenstergroesse, dann neu melden
+    const offSize = listen(window, 'resize', () => {
+      sent = null
+      report()
+    })
+    const offKey = listen(window, 'keydown', (e) => {
+      const p = e.key === 'Escape' && openPanel()
+      if (!p) return
+      closePanel(p)
+      report()
+    }, { capture: true })
+    const off = listen(document, 'click', (e) => {
       if (pageFromUrl(location.href) !== 'watch' || e.defaultPrevented) return
       const a = e.target?.closest?.('a[href]')
-      if (!a || a.closest('[data-ytx-own]') || a.target === '_blank') return
+      if (a && (a.closest('[data-ytx-own]') || a.target === '_blank')) return
+      const href = a ? a.getAttribute('href') : channelUrl(e.target)
+      if (!href) return
       let u
       try {
-        u = new URL(a.getAttribute('href'), location.href)
+        u = new URL(href, location.href)
       } catch {
         return
       }
       if (u.origin !== location.origin || u.pathname === '/watch' || u.pathname.startsWith('/shorts/') || u.pathname.startsWith('/redirect')) return
-      // 1 laeuft, 2 pausiert, 3 laedt
-      const st = document.getElementById('movie_player')?.getPlayerState?.()
-      if (![1, 2, 3].includes(st)) return
+      if (!active()) return
       e.preventDefault()
       e.stopImmediatePropagation()
       window.__ytxNative({ a: 'miniTo:' + u.href })
     }, { capture: true })
+    return () => {
+      clearInterval(timer)
+      off()
+      offSize()
+      offKey()
+      window.__ytxNative({ a: 'backMini:0' })
+    }
   }
 }
 
@@ -298,7 +340,9 @@ const thumbPreview = {
         if (!live.link.isConnected || mid < innerHeight * 0.1 || mid > innerHeight * 0.92 || overlayOpen()) return stopLive()
       }
       const now = Date.now()
-      if (!auto || now - scrollAt < AUTO_WAIT_MS || overlayOpen()) return
+      // beim scrollen zuerst die billigen pruefungen
+      if (!auto || now - scrollAt < AUTO_WAIT_MS) return
+      if (overlayOpen()) return
       if (checkedAt < scrollAt) {
         checkedAt = now
         dwell = { link: pickDwell(), since: now }
@@ -547,7 +591,15 @@ const pipKeepPlaying = {
     for (const key in vis) {
       try {
         const real = Object.getOwnPropertyDescriptor(w.Document.prototype, key)?.get
-        Object.defineProperty(d, key, { configurable: true, get: () => (playingNow() || !real ? vis[key] : real.call(d)) })
+        // youtube fragt das sehr oft ab, die videos nur pruefen wenn die seite wirklich unsichtbar ist
+        Object.defineProperty(d, key, {
+          configurable: true,
+          get: () => {
+            if (!real) return vis[key]
+            const r = real.call(d)
+            return r === vis[key] || !playingNow() ? r : vis[key]
+          }
+        })
       } catch {}
     }
     const block = (e) => {

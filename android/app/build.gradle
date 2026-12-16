@@ -13,7 +13,7 @@ def genAssets = layout.buildDirectory.dir('generated/ytxAssets')
 android {
     namespace 'io.github.jakobus744.ytx'
     compileSdk {
-        version = release(37) { minorApiLevel = 1 }
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
@@ -53,7 +53,13 @@ android {
 }
 
 dependencies {
-    implementation 'org.mozilla.geckoview:geckoview:157.0.20260924084938'
+    constraints {
+        implementation('com.google.guava:guava:33.7.2-android') {
+            because 'Use the patched Android runtime dependency'
+        }
+    }
+
+    implementation 'org.mozilla.geckoview:geckoview:162.0.20261204170453'
 }
 
 // das userscript aus dist kommt als datei in die eingebaute erweiterung

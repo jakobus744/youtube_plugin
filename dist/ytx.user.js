@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261207.2120
+// @version      0.4.2.20261216.2217
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -15270,32 +15270,68 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
       return () => style.remove();
     }
   };
+  var channelUrl = (el) => {
+    if (!el?.closest?.("yt-channel-bar-header-view-model")) return null;
+    const vm = el.closest("yt-compact-channel-bar-view-model");
+    return vm?.data?.channelBarHeader?.channelBarHeaderViewModel?.onTap?.innertubeCommand?.commandMetadata?.webCommandMetadata?.url || null;
+  };
   var miniOnLeave = {
     id: "miniOnLeave",
     label: "Video klein weiterspielen beim Seitenwechsel (App)",
-    description: "Tippst du auf der Videoseite auf den Kanal oder einen anderen YouTube-Link, läuft das Video wie in der YouTube-App klein unten rechts weiter. Nur solange das Video läuft oder pausiert ist, nicht nach dem Ende",
+    description: "Tippst du auf der Videoseite auf den Kanal oder einen anderen YouTube-Link oder gehst zurück, läuft das Video wie in der YouTube-App klein unten rechts weiter. Nur solange das Video läuft oder pausiert ist, nicht nach dem Ende",
     type: "toggle",
     default: true,
     start() {
       if (!window.__ytxNative) return () => {
       };
-      return listen(document, "click", (e) => {
+      const active = () => [1, 2, 3].includes(document.getElementById("movie_player")?.getPlayerState?.());
+      const openPanel = () => [...document.querySelectorAll("ytm-engagement-panel-section-list-renderer")].find((x) => x.getBoundingClientRect().height > 40);
+      const closePanel = (p) => (p.querySelector(".ytWebScrimHiddenButton") || p.querySelector("ytm-button-renderer button"))?.click();
+      let sent = null;
+      const report2 = () => {
+        if (innerWidth < 320) return;
+        const watch4 = pageFromUrl(location.href) === "watch";
+        const ok = watch4 && openPanel() ? 2 : watch4 && active() && !document.fullscreenElement ? 1 : 0;
+        if (ok === sent) return;
+        sent = ok;
+        window.__ytxNative({ a: "backMini:" + ok });
+      };
+      const timer3 = setInterval(report2, 400);
+      const offSize = listen(window, "resize", () => {
+        sent = null;
+        report2();
+      });
+      const offKey = listen(window, "keydown", (e) => {
+        const p = e.key === "Escape" && openPanel();
+        if (!p) return;
+        closePanel(p);
+        report2();
+      }, { capture: true });
+      const off = listen(document, "click", (e) => {
         if (pageFromUrl(location.href) !== "watch" || e.defaultPrevented) return;
         const a = e.target?.closest?.("a[href]");
-        if (!a || a.closest("[data-ytx-own]") || a.target === "_blank") return;
+        if (a && (a.closest("[data-ytx-own]") || a.target === "_blank")) return;
+        const href = a ? a.getAttribute("href") : channelUrl(e.target);
+        if (!href) return;
         let u;
         try {
-          u = new URL(a.getAttribute("href"), location.href);
+          u = new URL(href, location.href);
         } catch {
           return;
         }
         if (u.origin !== location.origin || u.pathname === "/watch" || u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/redirect")) return;
-        const st = document.getElementById("movie_player")?.getPlayerState?.();
-        if (![1, 2, 3].includes(st)) return;
+        if (!active()) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         window.__ytxNative({ a: "miniTo:" + u.href });
       }, { capture: true });
+      return () => {
+        clearInterval(timer3);
+        off();
+        offSize();
+        offKey();
+        window.__ytxNative({ a: "backMini:0" });
+      };
     }
   };
   var swipeDownBack = {
@@ -15520,7 +15556,8 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
           if (!live.link.isConnected || mid < innerHeight * 0.1 || mid > innerHeight * 0.92 || overlayOpen()) return stopLive();
         }
         const now = Date.now();
-        if (!auto || now - scrollAt < AUTO_WAIT_MS || overlayOpen()) return;
+        if (!auto || now - scrollAt < AUTO_WAIT_MS) return;
+        if (overlayOpen()) return;
         if (checkedAt < scrollAt) {
           checkedAt = now;
           dwell = { link: pickDwell(), since: now };
@@ -15757,7 +15794,14 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
       for (const key2 in vis) {
         try {
           const real = Object.getOwnPropertyDescriptor(w.Document.prototype, key2)?.get;
-          Object.defineProperty(d, key2, { configurable: true, get: () => playingNow() || !real ? vis[key2] : real.call(d) });
+          Object.defineProperty(d, key2, {
+            configurable: true,
+            get: () => {
+              if (!real) return vis[key2];
+              const r = real.call(d);
+              return r === vis[key2] || !playingNow() ? r : vis[key2];
+            }
+          });
         } catch {
         }
       }

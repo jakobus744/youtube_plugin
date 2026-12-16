@@ -75,11 +75,15 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
     // sitzungen in denen gerade medien laufen, sie bleiben auch im hintergrund aktiv
     // youtube und music laufen im selben prozess und teilen den dienst, darum gilt der zustand fuer beide
     private static final java.util.Set<GeckoSession> playing = new java.util.HashSet<>();
+    // die videoseite meldet, ob zurueck sie in den mini player schicken darf
+    private int backToMini;
     private static final java.util.Map<GeckoSession, org.mozilla.geckoview.MediaSession> medias = new java.util.HashMap<>();
     // sitzung die zuletzt abgespielt hat, ihr gehoeren die tasten der benachrichtigung
     private static GeckoSession lastPlayed;
     private static boolean paused;
     private boolean canGoBack;
+    // jede sitzung meldet ihren verlauf, nach dem vergroessern gilt der des videos
+    private final java.util.Map<GeckoSession, Boolean> canBack = new java.util.WeakHashMap<>();
     private boolean fullscreen;
     // die seite sperrt beim vollbild knopf auf quer, wie in der youtube app loest einmal quer und dann hochkant halten die sperre
     private OrientationEventListener orientWatch;
@@ -515,6 +519,7 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
         session.setNavigationDelegate(new GeckoSession.NavigationDelegate() {
             @Override
             public void onCanGoBack(GeckoSession s, boolean value) {
+                canBack.put(s, value);
                 if (s == MainActivity.this.session) canGoBack = value;
             }
 
@@ -634,7 +639,8 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
     @Override
     public void onApp(String action) {
         runOnUiThread(() -> {
-            if ("minimize".equals(action)) minimize(null);
+            if (action != null && action.matches("backMini:[012]")) backToMini = action.charAt(9) - '0';
+            else if ("minimize".equals(action)) minimize(null);
             // vom video auf eine andere seite (kanal usw.): video klein weiter, die seite oeffnet sich gross
             else if (action != null && action.startsWith("miniTo:") && isInside(action.substring(7))) minimize(action.substring(7));
             else if ("expand".equals(action)) expand();
@@ -822,7 +828,7 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
         view.setSession(video);
         session = video;
         old.close();
-        canGoBack = true;
+        canGoBack = Boolean.TRUE.equals(canBack.get(video));
         currentUrl = urls.get(video);
         updatePip();
     }
@@ -990,6 +996,13 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
             session.exitFullScreen();
             setFullscreen(false);
         }
+        // wie in der youtube app: zurueck vom laufenden video verkleinert es, statt es zu beenden
+        else if (backToMini == 2 && currentUrl != null && currentUrl.contains("/watch")) {
+            // offene leiste auf der videoseite: die seite schliesst sie bei escape
+            view.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_ESCAPE));
+            view.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_ESCAPE));
+        }
+        else if (backToMini == 1 && currentUrl != null && currentUrl.contains("/watch")) minimize(null);
         else if (canGoBack) session.goBack();
         // kein verlauf mehr, aber nicht auf der startseite: erst dorthin, dann erst app schliessen
         // spielt etwas, wuerde das neue laden der startseite die wiedergabe abbrechen

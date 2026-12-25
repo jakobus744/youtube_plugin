@@ -30,7 +30,7 @@ function async(root, fn) {
 }
 
 function when(ts) {
-  return ts ? new Date(ts).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : '—'
+  return ts ? new Date(ts).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) : 'nie'
 }
 
 function listItem(label, sub, ...actions) {
@@ -54,7 +54,7 @@ export function musicTab(app) {
 
   root.append(h('h3', { text: 'Entdecken' }))
   root.append(
-    row('Bekannt ⟷ Entdecken', range({ min: 0, max: 100, step: 5, unit: '', placeholder: 50 }, Math.round(p.discovery * 100), (v) => up((x) => (x.discovery = v == null ? 0.5 : v / 100))), { note: '0 = fast nur Bekanntes, 100 = passende, aber neue Künstler' }),
+    row('Neues entdecken', range({ min: 0, max: 100, step: 5, unit: '', placeholder: 50 }, Math.round(p.discovery * 100), (v) => up((x) => (x.discovery = v == null ? 0.5 : v / 100))), { note: '0 = fast nur Bekanntes, 100 = passende, aber neue Künstler' }),
     row('Begründungen zeigen', toggle(p.explain, (v) => up((x) => (x.explain = v))), { note: '„Ähnlich zu …“, „Genre: …“, „Lange nicht gehört“' }),
     row(
       'Session (nur dieser Tab)',
@@ -83,7 +83,7 @@ export function musicTab(app) {
         drawArtists()
       }, 'tiny')))
     )
-    if (!cur.length) artistBox.append(h('p', { class: 'muted', text: 'Keine Künstler blockiert. Im Mix-Fenster über ⋯ oder hier per Name.' }))
+    if (!cur.length) artistBox.append(h('p', { class: 'muted', text: 'Keine Künstler blockiert.' }))
   }
   drawArtists()
   const addArtist = h('input', { type: 'text', placeholder: 'Künstlername' })
@@ -143,7 +143,7 @@ export function musicTab(app) {
   root.append(h('h3', { text: 'Favoriten' }))
   async(root, async () => {
     const favs = await music.favorites.all()
-    if (!favs.length) return h('p', { class: 'muted', text: 'Noch keine Favoriten. ★ in der Playerleiste oder auf Künstler-, Album- und Playlist-Seiten.' })
+    if (!favs.length) return h('p', { class: 'muted', text: 'Noch keine Favoriten.' })
     const label = { artist: 'Künstler', song: 'Song', album: 'Album', playlist: 'Playlist' }
     return favs
       .sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name))
@@ -160,7 +160,7 @@ export function musicTab(app) {
   root.append(h('h3', { text: 'Feedback' }))
   async(root, async () => {
     const fb = (await music.feedback.all()).sort((a, b) => (b.ts || 0) - (a.ts || 0))
-    if (!fb.length) return h('p', { class: 'muted', text: 'Noch kein Feedback. „Mehr davon“ / „Weniger davon“ im Mix-Fenster oder im ★-Menü.' })
+    if (!fb.length) return h('p', { class: 'muted', text: 'Noch kein Feedback.' })
     return fb.slice(0, 60).map((f) =>
       listItem(`${f.type === 'artist' ? 'Künstler' : 'Song'}: ${f.name || f.id}`, `${f.value > 0 ? '+' : ''}${f.value}${f.ignore ? ' · ignoriert' : ''}`, btn('✕', async () => {
         await music.feedback.remove(f.key)
@@ -184,7 +184,7 @@ export function musicTab(app) {
   )
 
   root.append(h('h3', { text: 'Metadaten-Quellen' }))
-  root.append(h('p', { class: 'hint', text: 'Lokal reicht für alles. Externe Quellen sind freiwillig, aus und schicken Künstlernamen an den jeweiligen Dienst.' }))
+  root.append(h('p', { class: 'hint', text: 'Externe Quellen bekommen Künstlernamen.' }))
   for (const st of metadata.status(p)) {
     const ctl = toggle(st.enabled, (v) => {
       up((x) => (x.providers[st.id].enabled = v))
@@ -265,7 +265,7 @@ export function musicDataTab(app) {
 
   root.append(h('h3', { text: 'Vom Profil ausgeschlossen' }))
   const ex = p.excluded
-  if (!ex.artists.length && !ex.songs.length) root.append(h('p', { class: 'muted', text: 'Nichts ausgeschlossen. Ausgeschlossenes bleibt im Verlauf, zählt aber nicht für Empfehlungen und Statistik-Profil.' }))
+  if (!ex.artists.length && !ex.songs.length) root.append(h('p', { class: 'muted', text: 'Nichts ausgeschlossen.' }))
   for (const a of ex.artists) root.append(listItem(`Künstler: ${a.name}`, null, btn('✕', () => {
     up((x) => (x.excluded.artists = x.excluded.artists.filter((y) => artistKey(y) !== artistKey(a))))
     app.rerender()
@@ -396,14 +396,14 @@ export function musicStatsTab(app) {
       body.append(h('h3', { text: title }))
       list.forEach((x, i) => body.append(listItem(`${i + 1}. ${fmt(x)}`, `${x.plays}× · ${formatDuration(x.listenedSec)}${x.skips ? ` · ${x.skips} Skips` : ''}`)))
     }
-    top('Top-Songs', st.topSongs, (x) => `${x.title} – ${(x.artists || []).map((a) => a.name).join(', ')}`)
+    top('Top-Songs', st.topSongs, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(', ')}`)
     top('Top-Künstler', st.topArtists, (x) => x.name)
     if (st.topAlbums.length) top('Top-Alben', st.topAlbums, (x) => x.name)
     body.append(h('h3', { text: 'Verlauf' }), bars(st.series, (x) => x.period, (x) => x.listenedSec), h('div', { class: 'hint', text: `${st.series[0]?.period || ''} … ${st.series.at(-1)?.period || ''}` }))
     body.append(h('h3', { text: 'Tageszeit' }), bars(st.byHour, (x, i) => `${i} Uhr`, (x) => x.listenedSec), h('div', { class: 'hint', text: '0 Uhr … 23 Uhr' }))
     const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
     body.append(h('h3', { text: 'Wochentag' }), bars(st.byWeekday, (x, i) => days[i], (x) => x.listenedSec), h('div', { class: 'hint', text: days.join(' · ') }))
-    if (st.highSkip.length) top('Oft übersprungen', st.highSkip, (x) => `${x.title} – ${(x.artists || []).map((a) => a.name).join(', ')}`)
+    if (st.highSkip.length) top('Oft übersprungen', st.highSkip, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(', ')}`)
     body.append(h('div', { class: 'btns' }, btn('Als Text kopieren', async () => {
       const label = ranges.find(([v]) => v === r)?.[1]
       const text = [
@@ -411,7 +411,7 @@ export function musicStatsTab(app) {
         `${formatDuration(t.listenedSec)} gehört · ${t.plays} Wiedergaben · ${t.songs} Songs · ${t.artists} Künstler · Skip-Quote ${Math.round(t.skipRate * 100)} %`,
         '',
         'Top-Songs',
-        ...st.topSongs.map((x, i) => `${i + 1}. ${x.title} – ${(x.artists || []).map((a) => a.name).join(', ')} (${x.plays}×)`),
+        ...st.topSongs.map((x, i) => `${i + 1}. ${x.title}, ${(x.artists || []).map((a) => a.name).join(', ')} (${x.plays}×)`),
         '',
         'Top-Künstler',
         ...st.topArtists.map((x, i) => `${i + 1}. ${x.name} (${formatDuration(x.listenedSec)})`)

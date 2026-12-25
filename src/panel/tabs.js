@@ -1,4 +1,5 @@
 import { h } from '../core/dom.js'
+import { icon } from '../core/icons.js'
 import { MODE_LABELS } from '../registry/shared.js'
 import { site } from '../sites/index.js'
 import { templateById } from '../profiles/index.js'
@@ -31,7 +32,7 @@ export function displayTab(app) {
   const list = h('div')
   root.append(
     h('div', { class: 'row', style: { borderTop: 0 } }, search),
-    row(`Nur Relevantes für ${PAGE_LABEL[app.nav.page] || app.nav.page}`, onlyPage, { note: 'Zahlen zeigen Treffer auf der aktuellen Seite' }),
+    row(`Nur ${PAGE_LABEL[app.nav.page] || app.nav.page}`, onlyPage),
     list
   )
   search.addEventListener('input', () => {
@@ -58,7 +59,7 @@ export function displayTab(app) {
         const hits = relevant ? countMatches(t.id) : null
         const badges = []
         if (t.radical) badges.push(badge('radikal', 'radical'))
-        if (hits !== null) badges.push(badge(String(hits), `hits ${hits ? '' : 'zero'}`))
+        if (hits) badges.push(badge(String(hits), 'hits'))
         const seg = segmented(
           t.modes.map((m) => [m, MODE_LABELS[m]]),
           cfg.display[t.id] || 'show',
@@ -89,17 +90,18 @@ export function lookTab(app) {
 
   const others = app.store.otherLooks()
   if (others.length) {
-    root.append(
+    if (!app.store.linkLook) root.append(
       h('div', { class: 'btns' },
         ...others.map((o) =>
-          btn(`Style von ${o.label} übernehmen`, () => {
+          btn(`Von ${o.label} übernehmen`, () => {
             update((c) => (c.vars = { ...c.vars, ...o.vars }))
             app.rerender()
           }, 'tiny')
         )
-      ),
-      h('p', { class: 'hint', text: 'Übernimmt Theme, Farben und passende Regler (z. B. Ecken-Rundung, Schrift). Nicht jede Einstellung existiert auf beiden Seiten.' }),
-      row(`Look mit ${others.map((o) => o.label).join(', ')} koppeln`, toggle(app.store.linkLook, (v) => {
+      )
+    )
+    root.append(
+      row(`Mit ${others.map((o) => o.label).join(', ')} koppeln`, toggle(app.store.linkLook, (v) => {
         app.store.setLinkLook(v)
         app.rerender()
       }), { note: 'Theme und Farben gelten dann automatisch für beide Seiten, in allen Profilen. Beim Einschalten wird dieser Look übernommen' })
@@ -192,9 +194,6 @@ export function layoutTab(app) {
     )
   }
 
-  if (site.id !== 'youtube') return root
-  root.append(h('h3', { text: 'Freie Zonen' }))
-  root.append(h('p', { class: 'hint', text: 'Nicht umgesetzt: Freies Umhängen von Bereichen per display: contents stört YouTubes JavaScript-Playergröße und das automatische Umsortieren bei schmalen Fenstern. Stattdessen gibt es die festen Presets „Kino“ und „Fokus“ für die Videoseite.' }))
   return root
 }
 
@@ -225,12 +224,12 @@ export function filterTab(app) {
 
   root.append(
     row('Filter aktiv', toggle(f.enabled, (v) => update((c) => (c.filters.enabled = v)))),
-    row('Darstellung', segmented([['dim', 'Dimmen'], ['collapse', 'Einklappen'], ['hide', 'Aus']], f.mode, (v) => update((c) => (c.filters.mode = v))), { note: 'Tipp: neue Regeln erst dimmen, dann ausblenden' }),
+    row('Darstellung', segmented([['dim', 'Dimmen'], ['collapse', 'Einklappen'], ['hide', 'Ausblenden']], f.mode, (v) => update((c) => (c.filters.mode = v))), { note: 'Tipp: neue Regeln erst dimmen, dann ausblenden' }),
     row('Seiten', chips(site.filters.pages, f.pages, (v) => update((c) => (c.filters.pages = v))), { stack: true })
   )
   const onPage = f.enabled && f.pages.includes(app.nav.page)
   const reasons = Object.entries(filterStats.reasons).map(([k, v]) => `${k}: ${v}`).join(', ')
-  root.append(h('p', { class: 'hint', text: onPage ? `Diese Seite: ${filterStats.checked} Kacheln geprüft, ${filterStats.hits} gefiltert${reasons ? ` (${reasons})` : ''}` : 'Auf dieser Seite nicht aktiv' }))
+  root.append(h('p', { class: 'hint', text: onPage ? `${filterStats.hits} von ${filterStats.checked} hier gefiltert${reasons ? ` (${reasons})` : ''}` : 'Auf dieser Seite nicht aktiv' }))
 
   root.append(h('h3', { text: 'Typen' }))
   root.append(
@@ -294,18 +293,23 @@ export function featureCard(app, m, health = null, { title } = {}) {
       settings.append(row(def.label, settingControl(def, value, (v) => app.store.update((c) => (c.features[m.id][key] = v), 'panel')), { stack: def.type === 'multi' }))
     }
   }
-  // der technische zustand steht unter diagnose, hier nur wenn etwas nicht stimmt
+  // eine zeile je funktion, beschreibung und einstellungen klappen beim tippen auf den namen auf
   const bad = health && (health.status === 'warn' || health.status === 'fail')
-  const head = h(
-    'div',
-    { class: 'head' },
-    h('span', { class: 'title', text: title || m.label }),
-    toggle(st.enabled, (v) => {
-      app.store.update((c) => (c.features[m.id].enabled = v), 'panel')
-      draw()
-    })
-  )
-  const card = h('div', { class: 'card' }, head, h('div', { class: 'desc' }, m.description, bad && h('div', { class: 'status' }, h('span', { class: `dot ${health.status}` }), h('div', { class: 'txt', text: health.detail }))), settings)
+  const open = !!title || app.ui.openCards?.has(m.id)
+  const more = h('div', { class: 'more', hidden: !open }, h('p', { class: 'desc', text: m.description }), bad && h('div', { class: 'status' }, h('span', { class: `dot ${health.status}` }), h('div', { class: 'txt', text: health.detail })), settings)
+  const name = h('button', { type: 'button', class: 'title', 'aria-expanded': String(open) }, title || m.label, bad && h('span', { class: `dot ${health.status}` }))
+  name.addEventListener('click', () => {
+    app.ui.openCards ||= new Set()
+    more.hidden = !more.hidden
+    if (more.hidden) app.ui.openCards.delete(m.id)
+    else app.ui.openCards.add(m.id)
+    name.setAttribute('aria-expanded', String(!more.hidden))
+  })
+  const head = h('div', { class: 'head' }, name, toggle(st.enabled, (v) => {
+    app.store.update((c) => (c.features[m.id].enabled = v), 'panel')
+    draw()
+  }))
+  const card = h('div', { class: 'card' }, head, more)
   draw()
   return card
 }
@@ -318,14 +322,14 @@ export function profilesTab(app) {
   root.append(h('h3', { text: 'Profile' }))
   for (const p of st.profiles()) {
     const t = templateById[p.template]
+    const pick = h('button', { type: 'button', class: 'pick', 'aria-pressed': String(!!p.active) }, h('span', { class: 'mark' }, p.active && icon('check', 16)), h('b', { text: p.name }))
+    pick.addEventListener('click', () => !p.active && st.setActive(p.id))
     const actions = h(
       'div',
-      { class: 'btns', style: { margin: 0 } },
-      p.active ? badge('aktiv') : btn('Aktivieren', () => st.setActive(p.id), 'tiny primary'),
+      { class: 'btns', hidden: true },
       btn('Umbenennen', () => {
         const input = h('input', { type: 'text', value: p.name })
-        const r = rowEl.querySelector('.label b')
-        r.replaceWith(input)
+        pick.replaceWith(input)
         input.focus()
         input.select()
         const done = () => {
@@ -341,12 +345,11 @@ export function profilesTab(app) {
         app.rerender()
       }), 'tiny danger')
     )
-    const rowEl = row(h('b', { text: p.name }), actions, { note: t?.description, stack: true })
-    root.append(rowEl)
+    root.append(h('div', { class: 'prow' }, pick, btn('⋯', () => (actions.hidden = !actions.hidden))), actions)
   }
-  const nameInput = h('input', { type: 'text', placeholder: 'Name für neues Profil' })
+  const nameInput = h('input', { type: 'text', placeholder: 'Neues Profil' })
   root.append(
-    h('div', { class: 'row', style: { gap: '6px' } }, nameInput, btn('Kopie des aktiven anlegen', () => {
+    h('div', { class: 'row', style: { gap: '6px' } }, nameInput, btn('Anlegen', () => {
       st.createProfile(nameInput.value || `${st.data.profiles[st.activeId].name} Kopie`)
       app.rerender()
     }))
@@ -408,12 +411,11 @@ export function profilesTab(app) {
     }
   }
   root.append(
-    row('Server', field('url', 'http://pi.tail5f332e.ts.net:8181'), { note: 'Adresse deiner Nextcloud, auf dem Handy muss Tailscale an sein', stack: true }),
+    row('Server', field('url', 'http://pi.tail5f332e.ts.net:8181'), { note: 'Auf dem Handy muss Tailscale an sein. Herunterladen überschreibt Profile mit gleichem Namen', stack: true }),
     row('Benutzer', field('user', 'Nextcloud-Benutzer'), { stack: true }),
     row('App-Passwort', field('pass', 'In Nextcloud unter Sicherheit erzeugen', 'password'), { note: 'Bleibt auf diesem Gerät und steht nie im Export', stack: true }),
     h('div', { class: 'btns' }, btn('Hochladen', sync(cloudPush, 'Lade hoch …'), 'primary'), btn('Herunterladen', sync(cloudPull, 'Lade herunter …'))),
-    cloudStatus,
-    h('small', { class: 'muted', text: 'Legt die Datei ytx/profiles.json in deiner Nextcloud ab. Herunterladen überschreibt Profile mit gleichem Namen auf diesem Gerät.' })
+    cloudStatus
   )
 
   root.append(h('h3', { text: 'Export / Import' }))
@@ -518,7 +520,7 @@ export function registerCoreChecks(registerCheck, app) {
   registerCheck('core', 'Grundlagen', 'Grundlagen', () => {
     const c = capabilities()
     return [
-      { id: 'core.polymer', label: `Polymer-Daten lesbar (${site.appHost})`, status: site.id === 'mobile' ? 'skip' : c.appFound ? (c.polymerData ? 'ok' : 'fail') : 'skip', detail: c.polymerData ? 'ok' : 'Script läuft vermutlich in isolierter Welt – @sandbox / @inject-into prüfen' },
+      { id: 'core.polymer', label: `Polymer-Daten lesbar (${site.appHost})`, status: site.id === 'mobile' ? 'skip' : c.appFound ? (c.polymerData ? 'ok' : 'fail') : 'skip', detail: c.polymerData ? 'ok' : 'Script läuft vermutlich in isolierter Welt, @sandbox / @inject-into prüfen' },
       { id: 'core.player', label: 'Player-API', status: document.querySelector('#movie_player') ? (c.playerApi ? 'ok' : 'fail') : 'skip', detail: c.playerApi ? 'getPlayerResponse verfügbar' : 'Kein Player auf dieser Seite' },
       { id: 'core.storage', label: 'Speicher', status: c.gmStorage ? 'ok' : 'warn', detail: c.gmStorage ? `GM_setValue · Abgleich zwischen Tabs: ${app.store.syncMode === 'gm' ? 'live (YouTube und Music)' : 'nur gleiche Seite'}` : 'localStorage (Fallback): YouTube und Music speichern getrennt, Profile werden nicht geteilt' },
       { id: 'core.nav', label: 'Navigations-Events', status: app.nav.eventsSeen.size ? 'ok' : 'skip', detail: app.nav.eventsSeen.size ? Array.from(app.nav.eventsSeen).join(', ') : 'Noch keine yt-navigate Events gesehen (normal direkt nach dem Laden)' },

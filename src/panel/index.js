@@ -11,25 +11,28 @@ import { statsTab } from './statsTab.js'
 import { site } from '../sites/index.js'
 import { makeMovable } from './geometry.js'
 
+// name, inhalt, symbol, gruppe auf der startseite
 const ALL_TABS = {
-  display: ['Anzeige', displayTab],
-  look: ['Look', lookTab],
-  layout: ['Layout', layoutTab],
-  behavior: ['Verhalten', behaviorTab],
-  filters: ['Filter', filterTab],
-  features: ['Features', featuresTab],
-  subGroups: ['Abo-Gruppen', subGroupsTab],
-  watchStats: ['Schauzeit', watchStatsTab],
-  downloads: ['Downloads', downloadsTab],
-  music: ['Musik', musicTab],
-  musicData: ['Verlauf & Daten', musicDataTab],
-  musicStats: ['Hörstatistik', musicStatsTab],
-  stats: ['Medienzeit', statsTab],
-  profiles: ['Profile', profilesTab],
-  diagnose: ['Diagnose', diagnoseTab]
+  look: ['Farben & Schrift', lookTab, 'color', 0],
+  display: ['Ausblenden', displayTab, 'eye', 0],
+  layout: ['Anordnung', layoutTab, 'layout', 0],
+  behavior: ['Verhalten', behaviorTab, 'sliders', 0],
+  filters: ['Filter', filterTab, 'filter', 0],
+  features: ['Funktionen', featuresTab, 'grid', 0],
+  music: ['Empfehlungen', musicTab, 'note', 1],
+  musicData: ['Hörverlauf', musicDataTab, 'clock', 1],
+  subGroups: ['Abo-Gruppen', subGroupsTab, 'group', 1],
+  downloads: ['Downloads', downloadsTab, 'download', 1],
+  stats: ['Medienzeit', statsTab, 'chart', 1],
+  musicStats: ['Hörstatistik', musicStatsTab, 'chart', 1],
+  watchStats: ['Schauzeit', watchStatsTab, 'clock', 1],
+  profiles: ['Profile & Abgleich', profilesTab, 'user', 2],
+  diagnose: ['Diagnose', diagnoseTab, 'pulse', 2]
 }
+// lange seiten: jeder abschnitt klappt auf, der genannte ist gleich offen
+const FOLD = { look: 'Theme', filters: 'Typen', profiles: 'Profile', music: 'Entdecken', musicData: 'Hörverlauf' }
 
-const TABS = site.panelTabs.map((id) => [id, ...ALL_TABS[id]])
+const TABS = Object.keys(ALL_TABS).filter((id) => site.panelTabs.includes(id)).map((id) => [id, ...ALL_TABS[id]])
 
 export function createPanel(app) {
   const host = h('ytx-panel', { 'data-ytx-own': '' })
@@ -38,14 +41,13 @@ export function createPanel(app) {
   style.textContent = PANEL_CSS
   shadow.append(style)
 
-  const profileSelect = h('select', { title: 'Aktives Profil' })
   const closeBtn = h('button', { class: 'iconbtn', title: 'Schließen (Alt+Y)', 'aria-label': 'Schließen' }, icon('close', 22))
-  const nav = h('nav', { role: 'tablist' })
+  const backBtn = h('button', { class: 'iconbtn back', title: 'Zurück', 'aria-label': 'Zurück', hidden: true }, icon('back', 22))
+  const heading = h('span', { class: 'logo' })
   const main = h('main')
-  const status = h('span')
-  const footInfo = h('span')
-  const head = h('header', { title: 'Ziehen zum Verschieben · Doppelklick setzt Position zurück' }, h('span', { class: 'logo', text: 'ytx' }), profileSelect, closeBtn)
-  const panel = h('div', { class: 'panel', hidden: true }, head, nav, main, h('footer', null, status, footInfo))
+  const status = h('div', { class: 'flash', role: 'status', hidden: true })
+  const head = h('header', null, backBtn, heading, closeBtn)
+  const panel = h('div', { class: 'panel', hidden: true }, head, main, status)
   shadow.append(panel)
   const rectKey = `panelRect.${site.id}`
   const geo = makeMovable(panel, head, {
@@ -53,81 +55,75 @@ export function createPanel(app) {
     save: (r) => app.store.updateSettings((s) => (r ? (s[rectKey] = r) : delete s[rectKey]))
   })
 
-  let tab = app.store.settings[`panelTab.${site.id}`] || app.store.settings.panelTab || 'display'
-  if (!TABS.some(([id]) => id === tab)) tab = 'display'
+  // null ist die startseite
+  let tab = null
   let content = null
   let flashTimer = null
   let countTimer = null
 
-  const tabButtons = new Map()
-  for (const [id, label] of TABS) {
-    const b = h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === tab), text: label })
-    b.addEventListener('click', () => select(id))
-    tabButtons.set(id, b)
-    nav.append(b)
-  }
-
-  function fillProfiles() {
-    profileSelect.replaceChildren(
-      ...app.store.profiles().map((p) => h('option', { value: p.id, text: p.name, selected: p.active })),
-      h('option', { value: '__new', text: '+ Neues Profil …' }),
-      h('option', { value: '__manage', text: '⚙ Profile verwalten …' })
-    )
-  }
-  profileSelect.addEventListener('change', () => {
-    const v = profileSelect.value
-    if (v === '__new') {
-      // kopie des aktiven profils unter neuem namen, danach direkt aktiv
-      const name = window.prompt('Name des neuen Profils (Kopie des aktuellen)', `${app.store.data.profiles[app.store.activeId].name} 2`)
-      if (name && name.trim()) app.store.createProfile(name.trim())
-      fillProfiles()
-      return
-    }
-    if (v === '__manage') {
-      fillProfiles()
-      select('profiles')
-      return
-    }
-    app.store.setActive(v)
-  })
   closeBtn.addEventListener('click', () => close())
+  backBtn.addEventListener('click', () => select(null))
 
   function select(id) {
-    tab = id
-    for (const [k, b] of tabButtons) b.setAttribute('aria-selected', String(k === id))
-    app.store.updateSettings((s) => (s[`panelTab.${site.id}`] = id))
+    tab = TABS.some(([x]) => x === id) ? id : null
     render()
+    main.scrollTop = 0
+  }
+
+  function homePage() {
+    const root = h('div', { class: 'home' })
+    const sum = summarize(runChecks())
+    const extra = { profiles: app.store.profiles().find((p) => p.active)?.name, diagnose: sum.fail ? `${sum.fail} Fehler` : `v${app.version}` }
+    let box = null
+    let last = null
+    for (const [id, label, , ico, group] of TABS) {
+      if (group !== last) root.append((box = h('div', { class: 'block' })))
+      last = group
+      const b = h('button', { type: 'button', class: 'nav' }, icon(ico, 22), h('span', { class: 'name', text: label }), extra[id] && h('span', { class: 'extra', text: extra[id] }), icon('next', 20))
+      b.addEventListener('click', () => select(id))
+      box.append(b)
+    }
+    return root
+  }
+
+  // ueberschrift und alles bis zur naechsten wird ein aufklappbarer abschnitt
+  function fold(root, id) {
+    const opened = ((app.ui.folds ||= {})[id] ||= new Set([FOLD[id]]))
+    let body = null
+    for (const el of [...root.children]) {
+      if (el.tagName === 'H3') {
+        const name = el.textContent
+        body = h('div', { class: 'body' })
+        const det = h('details', { open: opened.has(name) }, h('summary', null, name), body)
+        det.addEventListener('toggle', () => (det.open ? opened.add(name) : opened.delete(name)))
+        el.replaceWith(det)
+      } else if (body) body.append(el)
+    }
   }
 
   function render() {
     if (panel.hidden) return
     const scroll = main.scrollTop
-    const def = TABS.find(([id]) => id === tab) || TABS[0]
+    const def = TABS.find(([id]) => id === tab)
+    backBtn.hidden = !def
+    heading.textContent = def ? def[1] : 'ytx'
     try {
-      content = def[2](app)
+      content = def ? def[2](app) : homePage()
+      if (def && FOLD[tab]) fold(content, tab)
     } catch (e) {
       app.log.error(`panel ${tab}`, e)
-      content = h('p', { class: 'err', text: `Tab konnte nicht gezeichnet werden: ${e.message}` })
+      content = h('p', { class: 'err', text: `Seite konnte nicht gezeichnet werden: ${e.message}` })
     }
     main.replaceChildren(content)
-    // der gewaehlte reiter kann rechts ausserhalb der leiste liegen
-    const b = tabButtons.get(def[0])
-    if (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = b.offsetLeft - 40
     main.scrollTop = scroll
-    fillProfiles()
-    updateFooter()
-  }
-
-  function updateFooter() {
-    const s = summarize(runChecks())
-    footInfo.textContent = `v${app.version} · ${s.fail ? `${s.fail} Fehler` : 'Diagnose'}`
   }
 
   app.rerender = render
   app.flash = (text) => {
     status.textContent = text
+    status.hidden = false
     clearTimeout(flashTimer)
-    flashTimer = setTimeout(() => (status.textContent = ''), 3500)
+    flashTimer = setTimeout(() => (status.hidden = true), 3500)
   }
 
   function open() {
@@ -140,11 +136,11 @@ export function createPanel(app) {
     countTimer = setInterval(() => {
       if (panel.hidden) return
       if ((tab === 'display' || tab === 'diagnose') && !shadow.activeElement) content?.refreshCounts?.()
-      updateFooter()
     }, 3000)
   }
   function close() {
     panel.hidden = true
+    tab = null
     clearInterval(countTimer)
   }
   function toggle() {
@@ -153,10 +149,7 @@ export function createPanel(app) {
 
   app.store.subscribe((cfg, reason) => {
     if (panel.hidden) return
-    if (reason === 'panel') {
-      fillProfiles()
-      return
-    }
+    if (reason === 'panel') return
     if (reason !== 'settings' && !reason.startsWith('bucket:')) render()
   })
 

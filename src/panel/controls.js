@@ -1,8 +1,24 @@
 import { h } from '../core/dom.js'
 import { debounce } from '../core/scheduler.js'
+import { icon } from '../core/icons.js'
 
+// erklaerungen stehen hinter einem kleinen i, die zeile selbst bleibt kurz
 export function row(label, control, { note, badges = [], stack = false } = {}) {
-  return h('div', { class: ['row', stack && 'stack'] }, h('div', { class: 'label' }, label, ...badges, note && h('small', { text: note })), control)
+  // das i bleibt am letzten wort, sonst rutscht es allein in die naechste zeile
+  const words = note && !badges.length && typeof label === 'string' ? label.split(' ') : null
+  const last = words && h('span', { class: 'keep', text: words.pop() })
+  const box = words ? h('div', { class: 'label' }, words.length ? `${words.join(' ')} ` : '', last) : h('div', { class: 'label' }, label, ...badges)
+  if (note) {
+    const small = h('small', { text: note, hidden: true })
+    const i = h('button', { type: 'button', class: 'why', title: note, 'aria-label': 'Erklärung', 'aria-expanded': 'false' }, icon('info', 16))
+    i.addEventListener('click', () => {
+      small.hidden = !small.hidden
+      i.setAttribute('aria-expanded', String(!small.hidden))
+    })
+    ;(last || box).append(i)
+    box.append(small)
+  }
+  return h('div', { class: ['row', stack && 'stack'] }, box, control)
 }
 
 export function badge(text, cls = '') {
@@ -42,7 +58,7 @@ export function range({ min, max, step = 1, unit = '', placeholder }, value, onC
   const set = value !== undefined && value !== null && value !== ''
   const input = h('input', { type: 'range', min, max, step, value: set ? value : placeholder ?? min })
   const val = h('span', { class: ['val', set && 'set'], text: set ? `${value}${unit}` : 'auto' })
-  const reset = h('button', { type: 'button', class: ['reset', set && 'on'], title: 'Zurücksetzen', text: '↺' })
+  const reset = h('button', { type: 'button', class: ['reset', set && 'on'], title: 'Zurücksetzen', 'aria-label': 'Zurücksetzen' }, icon('undo', 18))
   const push = debounce(() => onChange(Number(input.value)), 30, 120)
   input.addEventListener('input', () => {
     val.textContent = `${input.value}${unit}`
@@ -62,7 +78,7 @@ export function range({ min, max, step = 1, unit = '', placeholder }, value, onC
 
 export function color(value, fallback, onChange) {
   const input = h('input', { type: 'color', value: value || fallback || '#000000' })
-  const reset = h('button', { type: 'button', class: ['reset', value && 'on'], title: 'Zurücksetzen', text: '↺' })
+  const reset = h('button', { type: 'button', class: ['reset', value && 'on'], title: 'Zurücksetzen', 'aria-label': 'Zurücksetzen' }, icon('undo', 18))
   const push = debounce(() => onChange(input.value), 40, 150)
   input.addEventListener('input', () => {
     reset.classList.add('on')
@@ -117,8 +133,11 @@ export function chips(options, values, onChange) {
   return wrap
 }
 
+const GLYPHS = { '✕': ['close', 'Entfernen'], '↑': ['up', 'Nach oben'], '↓': ['down', 'Nach unten'], '↗': ['out', 'Öffnen'], '⋯': ['more', 'Mehr'] }
+
 export function btn(label, onClick, cls = '') {
-  const b = h('button', { type: 'button', class: `btn ${cls}`, text: label })
+  const g = GLYPHS[label]
+  const b = g ? h('button', { type: 'button', class: 'iconbtn', title: g[1], 'aria-label': g[1] }, icon(g[0], 20)) : h('button', { type: 'button', class: `btn ${cls}`, text: label })
   b.addEventListener('click', onClick)
   return b
 }

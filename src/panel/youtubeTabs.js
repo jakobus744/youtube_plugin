@@ -1,4 +1,5 @@
 import { h } from '../core/dom.js'
+import { icon } from '../core/icons.js'
 import { formatDuration } from '../core/format.js'
 import { row, toggle, btn } from './controls.js'
 import { featureCard } from './tabs.js'
@@ -18,7 +19,6 @@ export function subGroupsTab(app) {
   const data = groupsData()
   const enabled = app.store.config.features['subs.groups']?.enabled
 
-  root.append(h('p', { class: 'hint', text: 'Abo-Gruppen sortieren deine abonnierten Kanäle in eigene Themen, z. B. „Tech“, „Musik“ oder „Sport“. Im Abo-Feed erscheint dann oben eine Leiste mit diesen Gruppen: ein Klick zeigt nur noch Videos der Kanäle aus dieser Gruppe. Zuordnen geht hier unten oder auf jeder Kanalseite über den Button „Gruppen“. Alles bleibt lokal, YouTube merkt davon nichts.' }))
   root.append(featureCard(app, 'subs.groups', null, { title: 'Abo-Gruppen benutzen' }))
   if (!enabled) return root
 
@@ -54,7 +54,7 @@ export function subGroupsTab(app) {
   root.append(h('div', { class: 'row' }, newName, btn('Anlegen', add, 'primary')))
 
   if (!data.groups.length) {
-    root.append(h('p', { class: 'hint', text: 'Lege zuerst eine Gruppe an, dann kannst du unten Kanäle zuordnen.' }))
+    root.append(h('p', { class: 'hint', text: 'Lege zuerst eine Gruppe an.' }))
     return root
   }
 
@@ -77,7 +77,7 @@ export function subGroupsTab(app) {
     const chans = knownChannels().filter((c) => !q || `${c.name} ${c.handle || ''}`.toLowerCase().includes(q)).filter((c) => !app.ui.sgFree || !groupsOf(c, d).length)
     list.replaceChildren()
     if (!chans.length) {
-      list.append(h('p', { class: 'hint', text: 'Keine Kanäle gefunden. ytx kennt Kanäle aus deiner Abo-Liste in der Seitenleiste (mit Anmeldung) und aus den Videos im Abo-Feed. Auf jeder Kanalseite gibt es außerdem einen Button „Gruppen“.' }))
+      list.append(h('p', { class: 'hint', text: 'Keine Kanäle gefunden. Öffne einmal deinen Abo-Feed.' }))
       return
     }
     for (const c of chans.slice(0, 300)) {
@@ -125,7 +125,7 @@ export function watchStatsTab(app) {
   const root = h('div')
   const f = app.store.config.features['watch.time']
   if (!f?.enabled) {
-    root.append(h('p', { class: 'hint', text: 'Schauzeit ist aus. Unten einschalten, dann misst ytx lokal, wie lange Videos laufen.' }))
+    root.append(h('p', { class: 'hint', text: 'Schauzeit ist aus. Unten einschalten.' }))
   }
   const ranges = [['7', '7 Tage'], ['30', '30 Tage'], ['90', '90 Tage']]
   app.ui.wtRange ||= '7'
@@ -159,12 +159,11 @@ export function watchStatsTab(app) {
         h('span', null, h('b', { text: formatDuration(st.total) }), `in ${days} Tagen`),
         h('span', null, h('b', { text: st.total ? `${Math.round((st.shorts / st.total) * 100)} %` : '0 %' }), 'Shorts')
       ),
-      limit ? h('p', { class: 'hint', text: `Tageslimit ${formatDuration(limit * 60)} · heute ${Math.min(999, Math.round((today / (limit * 60)) * 100))} % · einstellbar unten` }) : h('p', { class: 'hint', text: 'Kein Tageslimit gesetzt (unten einstellbar)' })
+      limit ? h('p', { class: 'hint', text: `${Math.min(999, Math.round((today / (limit * 60)) * 100))} % vom Tageslimit (${formatDuration(limit * 60)})` }) : ''
     )
     const shown = st.byDay.slice(-Math.min(days, 31))
     const lim = limit * 60
-    const over = lim && Math.max(...shown.map((x) => x.sec)) * 1.25 < lim
-    body.append(h('h3', { text: 'Pro Tag' }), bars(shown, lim), h('div', { class: 'hint', text: `${shown[0]?.day || ''} … heute${over ? ` · Limit ${formatDuration(lim)} liegt weit darüber` : lim ? ' · gestrichelt: Tageslimit' : ''}` }))
+    body.append(h('h3', { text: 'Pro Tag' }), bars(shown, lim))
     body.append(h('h3', { text: 'Meiste Zeit bei' }))
     if (!st.topChannels.length) body.append(h('p', { class: 'muted', text: 'Noch keine Daten.' }))
     st.topChannels.forEach((c, i) => body.append(h('div', { class: 'row' }, h('div', { class: 'label' }, `${i + 1}. ${c.name}`, h('small', { text: `${c.count} Videos` })), h('span', { class: 'muted', text: formatDuration(c.sec) }))))
@@ -202,13 +201,13 @@ export function downloadsTab(app) {
   const root = h('div')
   const list = downloadList()
   if (!list.length) {
-    root.append(h('p', { class: 'hint', text: 'Noch leer. Auf einer Videoseite unter „ytx“ auf „Herunterladen (YouTube-App)“ tippen, dann steht das Video hier und öffnet sich in der YouTube-App, wo du es herunterladen und offline schauen kannst.' }))
+    root.append(h('p', { class: 'hint', text: 'Noch leer. Beim Video unter „ytx“ auf „Herunterladen (YouTube-App)“ tippen.' }))
     return root
   }
   for (const it of list) {
     const open = h('button', { type: 'button', class: 'btn', text: 'Öffnen' })
     open.addEventListener('click', () => openInYoutubeApp(it.id))
-    const del = h('button', { type: 'button', class: 'btn tiny danger', text: '✕', title: 'Aus der Liste entfernen' })
+    const del = h('button', { type: 'button', class: 'iconbtn', title: 'Aus der Liste entfernen', 'aria-label': 'Aus der Liste entfernen' }, icon('close', 20))
     del.addEventListener('click', () => {
       removeDownload(it.id)
       app.rerender()

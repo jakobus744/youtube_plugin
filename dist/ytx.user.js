@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261224.1838
+// @version      0.4.2.20261225.1115
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -4898,7 +4898,26 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
     check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
     expand: "M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z",
-    list: "M4 18h16v-2H4v2zm0-5h16v-2H4v2zm0-7v2h16V6H4z"
+    list: "M4 18h16v-2H4v2zm0-5h16v-2H4v2zm0-7v2h16V6H4z",
+    back: "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+    next: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+    up: "M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z",
+    info: "M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z",
+    undo: "M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62a7.95 7.95 0 0 1 12.7 3.12l2.37-.78A10.5 10.5 0 0 0 12.5 8z",
+    out: "M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z",
+    color: "M12 3a9 9 0 0 0 0 18 1.5 1.5 0 0 0 1.1-2.5c-.23-.27-.37-.62-.37-1 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z",
+    eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+    layout: "M3 3h8v8H3V3zm10 0h8v5h-8V3zm0 7h8v11h-8V10zM3 13h8v8H3v-8z",
+    sliders: "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
+    filter: "M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z",
+    grid: "M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z",
+    group: "M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H8V4h12v12z",
+    download: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+    note: "M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z",
+    chart: "M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z",
+    clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z",
+    user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+    pulse: "M3 13h3.6l2.6-6.5 4.2 13L16.4 13H21v-2h-6l-1.4 3.2L9.4 1.5 5.4 11H3z"
   };
   var NS = "http://www.w3.org/2000/svg";
   var hasIcon = (name) => Object.hasOwn(PATHS, name);
@@ -5806,18 +5825,26 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
 }
 .panel[hidden] { display: none; }
 header { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 8px 8px 16px; cursor: move; user-select: none; touch-action: none; }
-header select, header button { cursor: pointer; }
-header .logo { font-weight: 700; font-size: 20px; line-height: 1.2; }
-header select { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+header button { cursor: pointer; }
+header .logo { flex: 1; min-width: 0; font-weight: 700; font-size: 20px; line-height: 1.2; }
+header .back { margin-left: -8px; }
 .iconbtn { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--fg2); cursor: pointer; font-size: 16px; }
 .iconbtn:hover { background: var(--hover); color: var(--fg); }
-nav { flex: none; display: flex; gap: 4px; padding: 4px 16px 0; overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -1px var(--line); }
-nav button { flex: none; padding: 10px 8px; border: 0; background: none; color: var(--fg2); cursor: pointer; font: 500 14px/1.2 inherit; font-family: inherit; white-space: nowrap; box-shadow: inset 0 -3px transparent; }
-nav button:hover { color: var(--fg); }
-nav button:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-nav button[aria-selected="true"] { color: var(--fg); box-shadow: inset 0 -3px var(--fg); }
+.block { padding: 6px 0; }
+.block + .block { border-top: 1px solid var(--line); }
+.nav { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--fg); cursor: pointer; font: 500 15px/1.3 inherit; font-family: inherit; text-align: left; }
+.nav .name { flex: 1; min-width: 0; }
+.nav .extra { color: var(--fg2); font-weight: 400; font-size: 13px; }
+.nav > svg:first-child { color: var(--accent); }
+.nav > svg:last-child { color: var(--fg2); }
+.nav:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+.keep { white-space: nowrap; }
+.why { display: inline-flex; vertical-align: middle; margin: -8px 0 -8px -2px; padding: 8px; border: 0; background: none; color: var(--fg2); opacity: .7; cursor: pointer; }
+.why[aria-expanded="true"] { color: var(--accent); opacity: 1; }
+.pick:focus-visible, .nav:focus-visible, .why:focus-visible, .title:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 main { flex: 1 1 auto; min-height: 120px; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
-footer { flex: none; padding: 6px 24px 8px 16px; color: var(--fg2); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+.flash { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; }
 h3 { margin: 28px 0 8px; font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--fg); }
 h3:first-child { margin-top: 4px; }
 details { border-bottom: 1px solid var(--line); }
@@ -5861,17 +5888,17 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
 .btn.danger { color: var(--fail); }
 .btn.tiny { padding: 6px 10px; font-size: 12px; }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-.reset { border: 0; background: none; color: var(--fg2); cursor: pointer; font-size: 13px; padding: 2px 4px; visibility: hidden; }
+.reset { display: inline-flex; border: 0; background: none; color: var(--fg2); cursor: pointer; font-size: 13px; padding: 2px 4px; visibility: hidden; }
 .reset.on { visibility: visible; }
 .reset:hover { color: var(--fg); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border: 0; border-radius: 8px; padding: 7px 11px; background: var(--tone); color: var(--fg); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
 .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-.card { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.card > .head { display: flex; align-items: center; gap: 8px; }
-.card > .head .title { flex: 1; font-size: 15px; font-weight: 500; }
-.card > .desc { padding: 4px 56px 0 0; color: var(--fg2); font-size: 13px; }
-.card > .settings { padding: 4px 0 0; }
+.card > .head { display: flex; align-items: center; gap: 12px; }
+.card > .head .title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 12px 0; border: 0; background: none; color: var(--fg); cursor: pointer; text-align: left; font: 500 15px/1.3 inherit; font-family: inherit; }
+.card > .head .title .dot { margin: 0; }
+.card > .more { padding: 0 0 12px; }
+.card .desc { margin: 0 52px 4px 0; color: var(--fg2); font-size: 13px; }
 .status { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
 .dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--skip); }
 .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.fail { background: var(--fail); }
@@ -5885,16 +5912,17 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
 .orderlist { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
 .orderlist .item { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; }
 .orderlist .item span { flex: 1; }
-.profiles .row .label b { font-weight: 500; }
+.pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; background: none; color: var(--fg); cursor: pointer; text-align: left; font: 500 15px/1.3 inherit; font-family: inherit; }
+.pick > .mark { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fg2); }
+.pick[aria-pressed="true"] > .mark { background: var(--accent); color: var(--bg); box-shadow: none; }
+.profiles .prow { display: flex; align-items: center; gap: 8px; }
 .kbd { font-family: ui-monospace, Consolas, monospace; font-size: 11px; padding: 3px 8px; min-width: 90px; text-align: center; }
 .kbd.rec { outline: 2px solid var(--accent); }
 /* handy: ein blatt von unten, volle breite, zeilen in daumengroesse */
 @media (max-width: 600px) {
   .panel { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: auto !important; max-width: none; height: 88vh !important; max-height: 88vh; resize: none; border: 0; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 100vmax rgba(0,0,0,.6); }
   header { cursor: default; padding: 16px 8px 8px 20px; }
-  nav { padding: 4px 12px 0; }
   main { padding: 12px 20px 32px; }
-  footer { padding: 8px 20px 12px; }
   /* auswahl mit mehreren stufen passt nicht neben den text */
   .row:has(> .seg) { flex-wrap: wrap; gap: 8px; }
   .row:has(> .seg) > .label { flex-basis: 100%; }
@@ -5906,7 +5934,7 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
 }
 @media (pointer: coarse) {
   .panel { font-size: 15px; }
-  nav button { padding: 13px 10px; }
+  .nav { padding: 14px 0; font-size: 16px; }
   .seg button { padding: 10px 9px; font-size: 13px; }
   .switch { width: 52px; height: 32px; border-radius: 16px; }
   .switch::after { top: 6px; left: 6px; width: 20px; height: 20px; }
@@ -17341,7 +17369,20 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
 
   // src/panel/controls.js
   function row(label, control, { note, badges = [], stack = false } = {}) {
-    return h("div", { class: ["row", stack && "stack"] }, h("div", { class: "label" }, label, ...badges, note && h("small", { text: note })), control);
+    const words = note && !badges.length && typeof label === "string" ? label.split(" ") : null;
+    const last3 = words && h("span", { class: "keep", text: words.pop() });
+    const box2 = words ? h("div", { class: "label" }, words.length ? `${words.join(" ")} ` : "", last3) : h("div", { class: "label" }, label, ...badges);
+    if (note) {
+      const small = h("small", { text: note, hidden: true });
+      const i = h("button", { type: "button", class: "why", title: note, "aria-label": "Erklärung", "aria-expanded": "false" }, icon("info", 16));
+      i.addEventListener("click", () => {
+        small.hidden = !small.hidden;
+        i.setAttribute("aria-expanded", String(!small.hidden));
+      });
+      (last3 || box2).append(i);
+      box2.append(small);
+    }
+    return h("div", { class: ["row", stack && "stack"] }, box2, control);
   }
   function badge(text, cls = "") {
     return h("span", { class: `badge ${cls}`, text });
@@ -17376,7 +17417,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const set = value !== void 0 && value !== null && value !== "";
     const input = h("input", { type: "range", min, max, step, value: set ? value : placeholder ?? min });
     const val = h("span", { class: ["val", set && "set"], text: set ? `${value}${unit}` : "auto" });
-    const reset = h("button", { type: "button", class: ["reset", set && "on"], title: "Zurücksetzen", text: "↺" });
+    const reset = h("button", { type: "button", class: ["reset", set && "on"], title: "Zurücksetzen", "aria-label": "Zurücksetzen" }, icon("undo", 18));
     const push2 = debounce(() => onChange(Number(input.value)), 30, 120);
     input.addEventListener("input", () => {
       val.textContent = `${input.value}${unit}`;
@@ -17395,7 +17436,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   }
   function color(value, fallback, onChange) {
     const input = h("input", { type: "color", value: value || fallback || "#000000" });
-    const reset = h("button", { type: "button", class: ["reset", value && "on"], title: "Zurücksetzen", text: "↺" });
+    const reset = h("button", { type: "button", class: ["reset", value && "on"], title: "Zurücksetzen", "aria-label": "Zurücksetzen" }, icon("undo", 18));
     const push2 = debounce(() => onChange(input.value), 40, 150);
     input.addEventListener("input", () => {
       reset.classList.add("on");
@@ -17445,8 +17486,10 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     }
     return wrap;
   }
+  var GLYPHS = { "✕": ["close", "Entfernen"], "↑": ["up", "Nach oben"], "↓": ["down", "Nach unten"], "↗": ["out", "Öffnen"], "⋯": ["more", "Mehr"] };
   function btn(label, onClick, cls = "") {
-    const b = h("button", { type: "button", class: `btn ${cls}`, text: label });
+    const g = GLYPHS[label];
+    const b = g ? h("button", { type: "button", class: "iconbtn", title: g[1], "aria-label": g[1] }, icon(g[0], 20)) : h("button", { type: "button", class: `btn ${cls}`, text: label });
     b.addEventListener("click", onClick);
     return b;
   }
@@ -17480,7 +17523,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const list = h("div");
     root.append(
       h("div", { class: "row", style: { borderTop: 0 } }, search),
-      row(`Nur Relevantes für ${PAGE_LABEL[app.nav.page] || app.nav.page}`, onlyPage, { note: "Zahlen zeigen Treffer auf der aktuellen Seite" }),
+      row(`Nur ${PAGE_LABEL[app.nav.page] || app.nav.page}`, onlyPage),
       list
     );
     search.addEventListener("input", () => {
@@ -17506,7 +17549,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
           const hits = relevant ? countMatches(t.id) : null;
           const badges = [];
           if (t.radical) badges.push(badge("radikal", "radical"));
-          if (hits !== null) badges.push(badge(String(hits), `hits ${hits ? "" : "zero"}`));
+          if (hits) badges.push(badge(String(hits), "hits"));
           const seg = segmented(
             t.modes.map((m) => [m, MODE_LABELS[m]]),
             cfg.display[t.id] || "show",
@@ -17533,19 +17576,20 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const theme = themes4.find((t) => t.id === cfg.vars.theme) || themes4[0];
     const others = app.store.otherLooks();
     if (others.length) {
-      root.append(
+      if (!app.store.linkLook) root.append(
         h(
           "div",
           { class: "btns" },
           ...others.map(
-            (o) => btn(`Style von ${o.label} übernehmen`, () => {
+            (o) => btn(`Von ${o.label} übernehmen`, () => {
               update((c) => c.vars = { ...c.vars, ...o.vars });
               app.rerender();
             }, "tiny")
           )
-        ),
-        h("p", { class: "hint", text: "Übernimmt Theme, Farben und passende Regler (z. B. Ecken-Rundung, Schrift). Nicht jede Einstellung existiert auf beiden Seiten." }),
-        row(`Look mit ${others.map((o) => o.label).join(", ")} koppeln`, toggle(app.store.linkLook, (v) => {
+        )
+      );
+      root.append(
+        row(`Mit ${others.map((o) => o.label).join(", ")} koppeln`, toggle(app.store.linkLook, (v) => {
           app.store.setLinkLook(v);
           app.rerender();
         }), { note: "Theme und Farben gelten dann automatisch für beide Seiten, in allen Profilen. Beim Einschalten wird dieser Look übernommen" })
@@ -17629,9 +17673,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         enabled ? box2 : h("div")
       );
     }
-    if (site2.id !== "youtube") return root;
-    root.append(h("h3", { text: "Freie Zonen" }));
-    root.append(h("p", { class: "hint", text: "Nicht umgesetzt: Freies Umhängen von Bereichen per display: contents stört YouTubes JavaScript-Playergröße und das automatische Umsortieren bei schmalen Fenstern. Stattdessen gibt es die festen Presets „Kino“ und „Fokus“ für die Videoseite." }));
     return root;
   }
   function behaviorTab(app) {
@@ -17655,12 +17696,12 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const update = (fn) => app.store.update(fn, "panel");
     root.append(
       row("Filter aktiv", toggle(f.enabled, (v) => update((c) => c.filters.enabled = v))),
-      row("Darstellung", segmented([["dim", "Dimmen"], ["collapse", "Einklappen"], ["hide", "Aus"]], f.mode, (v) => update((c) => c.filters.mode = v)), { note: "Tipp: neue Regeln erst dimmen, dann ausblenden" }),
+      row("Darstellung", segmented([["dim", "Dimmen"], ["collapse", "Einklappen"], ["hide", "Ausblenden"]], f.mode, (v) => update((c) => c.filters.mode = v)), { note: "Tipp: neue Regeln erst dimmen, dann ausblenden" }),
       row("Seiten", chips(site2.filters.pages, f.pages, (v) => update((c) => c.filters.pages = v)), { stack: true })
     );
     const onPage3 = f.enabled && f.pages.includes(app.nav.page);
     const reasons = Object.entries(filterStats.reasons).map(([k, v]) => `${k}: ${v}`).join(", ");
-    root.append(h("p", { class: "hint", text: onPage3 ? `Diese Seite: ${filterStats.checked} Kacheln geprüft, ${filterStats.hits} gefiltert${reasons ? ` (${reasons})` : ""}` : "Auf dieser Seite nicht aktiv" }));
+    root.append(h("p", { class: "hint", text: onPage3 ? `${filterStats.hits} von ${filterStats.checked} hier gefiltert${reasons ? ` (${reasons})` : ""}` : "Auf dieser Seite nicht aktiv" }));
     root.append(h("h3", { text: "Typen" }));
     root.append(
       row("Shorts", toggle(f.shorts, (v) => update((c) => c.filters.shorts = v))),
@@ -17716,16 +17757,21 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       }
     };
     const bad = health && (health.status === "warn" || health.status === "fail");
-    const head = h(
-      "div",
-      { class: "head" },
-      h("span", { class: "title", text: title2 || m.label }),
-      toggle(st.enabled, (v) => {
-        app.store.update((c) => c.features[m.id].enabled = v, "panel");
-        draw();
-      })
-    );
-    const card = h("div", { class: "card" }, head, h("div", { class: "desc" }, m.description, bad && h("div", { class: "status" }, h("span", { class: `dot ${health.status}` }), h("div", { class: "txt", text: health.detail }))), settings);
+    const open2 = !!title2 || app.ui.openCards?.has(m.id);
+    const more = h("div", { class: "more", hidden: !open2 }, h("p", { class: "desc", text: m.description }), bad && h("div", { class: "status" }, h("span", { class: `dot ${health.status}` }), h("div", { class: "txt", text: health.detail })), settings);
+    const name = h("button", { type: "button", class: "title", "aria-expanded": String(open2) }, title2 || m.label, bad && h("span", { class: `dot ${health.status}` }));
+    name.addEventListener("click", () => {
+      app.ui.openCards ||= /* @__PURE__ */ new Set();
+      more.hidden = !more.hidden;
+      if (more.hidden) app.ui.openCards.delete(m.id);
+      else app.ui.openCards.add(m.id);
+      name.setAttribute("aria-expanded", String(!more.hidden));
+    });
+    const head = h("div", { class: "head" }, name, toggle(st.enabled, (v) => {
+      app.store.update((c) => c.features[m.id].enabled = v, "panel");
+      draw();
+    }));
+    const card = h("div", { class: "card" }, head, more);
     draw();
     return card;
   }
@@ -17735,14 +17781,14 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     root.append(h("h3", { text: "Profile" }));
     for (const p of st.profiles()) {
       const t = templateById2[p.template];
+      const pick2 = h("button", { type: "button", class: "pick", "aria-pressed": String(!!p.active) }, h("span", { class: "mark" }, p.active && icon("check", 16)), h("b", { text: p.name }));
+      pick2.addEventListener("click", () => !p.active && st.setActive(p.id));
       const actions2 = h(
         "div",
-        { class: "btns", style: { margin: 0 } },
-        p.active ? badge("aktiv") : btn("Aktivieren", () => st.setActive(p.id), "tiny primary"),
+        { class: "btns", hidden: true },
         btn("Umbenennen", () => {
           const input = h("input", { type: "text", value: p.name });
-          const r = rowEl.querySelector(".label b");
-          r.replaceWith(input);
+          pick2.replaceWith(input);
           input.focus();
           input.select();
           const done2 = () => {
@@ -17758,12 +17804,11 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
           app.rerender();
         }), "tiny danger")
       );
-      const rowEl = row(h("b", { text: p.name }), actions2, { note: t?.description, stack: true });
-      root.append(rowEl);
+      root.append(h("div", { class: "prow" }, pick2, btn("⋯", () => actions2.hidden = !actions2.hidden)), actions2);
     }
-    const nameInput = h("input", { type: "text", placeholder: "Name für neues Profil" });
+    const nameInput = h("input", { type: "text", placeholder: "Neues Profil" });
     root.append(
-      h("div", { class: "row", style: { gap: "6px" } }, nameInput, btn("Kopie des aktiven anlegen", () => {
+      h("div", { class: "row", style: { gap: "6px" } }, nameInput, btn("Anlegen", () => {
         st.createProfile(nameInput.value || `${st.data.profiles[st.activeId].name} Kopie`);
         app.rerender();
       }))
@@ -17821,12 +17866,11 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       }
     };
     root.append(
-      row("Server", field("url", "http://pi.tail5f332e.ts.net:8181"), { note: "Adresse deiner Nextcloud, auf dem Handy muss Tailscale an sein", stack: true }),
+      row("Server", field("url", "http://pi.tail5f332e.ts.net:8181"), { note: "Auf dem Handy muss Tailscale an sein. Herunterladen überschreibt Profile mit gleichem Namen", stack: true }),
       row("Benutzer", field("user", "Nextcloud-Benutzer"), { stack: true }),
       row("App-Passwort", field("pass", "In Nextcloud unter Sicherheit erzeugen", "password"), { note: "Bleibt auf diesem Gerät und steht nie im Export", stack: true }),
       h("div", { class: "btns" }, btn("Hochladen", sync(cloudPush, "Lade hoch …"), "primary"), btn("Herunterladen", sync(cloudPull, "Lade herunter …"))),
-      cloudStatus,
-      h("small", { class: "muted", text: "Legt die Datei ytx/profiles.json in deiner Nextcloud ab. Herunterladen überschreibt Profile mit gleichem Namen auf diesem Gerät." })
+      cloudStatus
     );
     root.append(h("h3", { text: "Export / Import" }));
     const out = h("textarea", { readonly: true, style: { minHeight: "90px" } });
@@ -17929,7 +17973,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     registerCheck2("core", "Grundlagen", "Grundlagen", () => {
       const c = capabilities();
       return [
-        { id: "core.polymer", label: `Polymer-Daten lesbar (${site2.appHost})`, status: site2.id === "mobile" ? "skip" : c.appFound ? c.polymerData ? "ok" : "fail" : "skip", detail: c.polymerData ? "ok" : "Script läuft vermutlich in isolierter Welt – @sandbox / @inject-into prüfen" },
+        { id: "core.polymer", label: `Polymer-Daten lesbar (${site2.appHost})`, status: site2.id === "mobile" ? "skip" : c.appFound ? c.polymerData ? "ok" : "fail" : "skip", detail: c.polymerData ? "ok" : "Script läuft vermutlich in isolierter Welt, @sandbox / @inject-into prüfen" },
         { id: "core.player", label: "Player-API", status: document.querySelector("#movie_player") ? c.playerApi ? "ok" : "fail" : "skip", detail: c.playerApi ? "getPlayerResponse verfügbar" : "Kein Player auf dieser Seite" },
         { id: "core.storage", label: "Speicher", status: c.gmStorage ? "ok" : "warn", detail: c.gmStorage ? `GM_setValue · Abgleich zwischen Tabs: ${app.store.syncMode === "gm" ? "live (YouTube und Music)" : "nur gleiche Seite"}` : "localStorage (Fallback): YouTube und Music speichern getrennt, Profile werden nicht geteilt" },
         { id: "core.nav", label: "Navigations-Events", status: app.nav.eventsSeen.size ? "ok" : "skip", detail: app.nav.eventsSeen.size ? Array.from(app.nav.eventsSeen).join(", ") : "Noch keine yt-navigate Events gesehen (normal direkt nach dem Laden)" },
@@ -18030,7 +18074,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     return box2;
   }
   function when(ts) {
-    return ts ? new Date(ts).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "—";
+    return ts ? new Date(ts).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "nie";
   }
   function listItem(label, sub, ...actions2) {
     return h("div", { class: "row" }, h("div", { class: "label" }, label, sub && h("small", { text: sub })), ...actions2);
@@ -18047,7 +18091,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     }, "primary")));
     root.append(h("h3", { text: "Entdecken" }));
     root.append(
-      row("Bekannt ⟷ Entdecken", range({ min: 0, max: 100, step: 5, unit: "", placeholder: 50 }, Math.round(p.discovery * 100), (v) => up((x) => x.discovery = v == null ? 0.5 : v / 100)), { note: "0 = fast nur Bekanntes, 100 = passende, aber neue Künstler" }),
+      row("Neues entdecken", range({ min: 0, max: 100, step: 5, unit: "", placeholder: 50 }, Math.round(p.discovery * 100), (v) => up((x) => x.discovery = v == null ? 0.5 : v / 100)), { note: "0 = fast nur Bekanntes, 100 = passende, aber neue Künstler" }),
       row("Begründungen zeigen", toggle(p.explain, (v) => up((x) => x.explain = v)), { note: "„Ähnlich zu …“, „Genre: …“, „Lange nicht gehört“" }),
       row(
         "Session (nur dieser Tab)",
@@ -18075,7 +18119,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
           drawArtists();
         }, "tiny")))
       );
-      if (!cur.length) artistBox.append(h("p", { class: "muted", text: "Keine Künstler blockiert. Im Mix-Fenster über ⋯ oder hier per Name." }));
+      if (!cur.length) artistBox.append(h("p", { class: "muted", text: "Keine Künstler blockiert." }));
     };
     drawArtists();
     const addArtist = h("input", { type: "text", placeholder: "Künstlername" });
@@ -18133,7 +18177,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     root.append(h("h3", { text: "Favoriten" }));
     async(root, async () => {
       const favs = await music.favorites.all();
-      if (!favs.length) return h("p", { class: "muted", text: "Noch keine Favoriten. ★ in der Playerleiste oder auf Künstler-, Album- und Playlist-Seiten." });
+      if (!favs.length) return h("p", { class: "muted", text: "Noch keine Favoriten." });
       const label = { artist: "Künstler", song: "Song", album: "Album", playlist: "Playlist" };
       return favs.sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)).map((f) => {
         const w = select([["0.5", "½×"], ["1", "1×"], ["1.5", "1½×"], ["2", "2×"], ["3", "3×"]], String(f.weight ?? 1), (v) => music.favorites.setWeight(f.key, Number(v)));
@@ -18147,7 +18191,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     root.append(h("h3", { text: "Feedback" }));
     async(root, async () => {
       const fb = (await music.feedback.all()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-      if (!fb.length) return h("p", { class: "muted", text: "Noch kein Feedback. „Mehr davon“ / „Weniger davon“ im Mix-Fenster oder im ★-Menü." });
+      if (!fb.length) return h("p", { class: "muted", text: "Noch kein Feedback." });
       return fb.slice(0, 60).map(
         (f) => listItem(`${f.type === "artist" ? "Künstler" : "Song"}: ${f.name || f.id}`, `${f.value > 0 ? "+" : ""}${f.value}${f.ignore ? " · ignoriert" : ""}`, btn("✕", async () => {
           await music.feedback.remove(f.key);
@@ -18169,7 +18213,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       }, "tiny"))
     );
     root.append(h("h3", { text: "Metadaten-Quellen" }));
-    root.append(h("p", { class: "hint", text: "Lokal reicht für alles. Externe Quellen sind freiwillig, aus und schicken Künstlernamen an den jeweiligen Dienst." }));
+    root.append(h("p", { class: "hint", text: "Externe Quellen bekommen Künstlernamen." }));
     for (const st of metadata.status(p)) {
       const ctl = toggle(st.enabled, (v) => {
         up((x) => x.providers[st.id].enabled = v);
@@ -18246,7 +18290,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     }, "danger")));
     root.append(h("h3", { text: "Vom Profil ausgeschlossen" }));
     const ex = p.excluded;
-    if (!ex.artists.length && !ex.songs.length) root.append(h("p", { class: "muted", text: "Nichts ausgeschlossen. Ausgeschlossenes bleibt im Verlauf, zählt aber nicht für Empfehlungen und Statistik-Profil." }));
+    if (!ex.artists.length && !ex.songs.length) root.append(h("p", { class: "muted", text: "Nichts ausgeschlossen." }));
     for (const a of ex.artists) root.append(listItem(`Künstler: ${a.name}`, null, btn("✕", () => {
       up((x) => x.excluded.artists = x.excluded.artists.filter((y) => artistKey(y) !== artistKey(a)));
       app.rerender();
@@ -18376,14 +18420,14 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         body.append(h("h3", { text: title2 }));
         list.forEach((x, i) => body.append(listItem(`${i + 1}. ${fmt(x)}`, `${x.plays}× · ${formatDuration(x.listenedSec)}${x.skips ? ` · ${x.skips} Skips` : ""}`)));
       };
-      top2("Top-Songs", st.topSongs, (x) => `${x.title} – ${(x.artists || []).map((a) => a.name).join(", ")}`);
+      top2("Top-Songs", st.topSongs, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(", ")}`);
       top2("Top-Künstler", st.topArtists, (x) => x.name);
       if (st.topAlbums.length) top2("Top-Alben", st.topAlbums, (x) => x.name);
       body.append(h("h3", { text: "Verlauf" }), bars3(st.series, (x) => x.period, (x) => x.listenedSec), h("div", { class: "hint", text: `${st.series[0]?.period || ""} … ${st.series.at(-1)?.period || ""}` }));
       body.append(h("h3", { text: "Tageszeit" }), bars3(st.byHour, (x, i) => `${i} Uhr`, (x) => x.listenedSec), h("div", { class: "hint", text: "0 Uhr … 23 Uhr" }));
       const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
       body.append(h("h3", { text: "Wochentag" }), bars3(st.byWeekday, (x, i) => days[i], (x) => x.listenedSec), h("div", { class: "hint", text: days.join(" · ") }));
-      if (st.highSkip.length) top2("Oft übersprungen", st.highSkip, (x) => `${x.title} – ${(x.artists || []).map((a) => a.name).join(", ")}`);
+      if (st.highSkip.length) top2("Oft übersprungen", st.highSkip, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(", ")}`);
       body.append(h("div", { class: "btns" }, btn("Als Text kopieren", async () => {
         const label = ranges.find(([v]) => v === r)?.[1];
         const text = [
@@ -18391,7 +18435,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
           `${formatDuration(t.listenedSec)} gehört · ${t.plays} Wiedergaben · ${t.songs} Songs · ${t.artists} Künstler · Skip-Quote ${Math.round(t.skipRate * 100)} %`,
           "",
           "Top-Songs",
-          ...st.topSongs.map((x, i) => `${i + 1}. ${x.title} – ${(x.artists || []).map((a) => a.name).join(", ")} (${x.plays}×)`),
+          ...st.topSongs.map((x, i) => `${i + 1}. ${x.title}, ${(x.artists || []).map((a) => a.name).join(", ")} (${x.plays}×)`),
           "",
           "Top-Künstler",
           ...st.topArtists.map((x, i) => `${i + 1}. ${x.name} (${formatDuration(x.listenedSec)})`)
@@ -18408,7 +18452,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const root = h("div");
     const data2 = groupsData();
     const enabled = app.store.config.features["subs.groups"]?.enabled;
-    root.append(h("p", { class: "hint", text: "Abo-Gruppen sortieren deine abonnierten Kanäle in eigene Themen, z. B. „Tech“, „Musik“ oder „Sport“. Im Abo-Feed erscheint dann oben eine Leiste mit diesen Gruppen: ein Klick zeigt nur noch Videos der Kanäle aus dieser Gruppe. Zuordnen geht hier unten oder auf jeder Kanalseite über den Button „Gruppen“. Alles bleibt lokal, YouTube merkt davon nichts." }));
     root.append(featureCard(app, "subs.groups", null, { title: "Abo-Gruppen benutzen" }));
     if (!enabled) return root;
     root.append(h("h3", { text: "Gruppen" }));
@@ -18442,7 +18485,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     newName.addEventListener("keydown", (e) => e.key === "Enter" && add2());
     root.append(h("div", { class: "row" }, newName, btn("Anlegen", add2, "primary")));
     if (!data2.groups.length) {
-      root.append(h("p", { class: "hint", text: "Lege zuerst eine Gruppe an, dann kannst du unten Kanäle zuordnen." }));
+      root.append(h("p", { class: "hint", text: "Lege zuerst eine Gruppe an." }));
       return root;
     }
     root.append(h("h3", { text: "Kanäle zuordnen" }));
@@ -18463,7 +18506,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       const chans = knownChannels().filter((c) => !q2 || `${c.name} ${c.handle || ""}`.toLowerCase().includes(q2)).filter((c) => !app.ui.sgFree || !groupsOf(c, d).length);
       list.replaceChildren();
       if (!chans.length) {
-        list.append(h("p", { class: "hint", text: "Keine Kanäle gefunden. ytx kennt Kanäle aus deiner Abo-Liste in der Seitenleiste (mit Anmeldung) und aus den Videos im Abo-Feed. Auf jeder Kanalseite gibt es außerdem einen Button „Gruppen“." }));
+        list.append(h("p", { class: "hint", text: "Keine Kanäle gefunden. Öffne einmal deinen Abo-Feed." }));
         return;
       }
       for (const c of chans.slice(0, 300)) {
@@ -18508,7 +18551,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const root = h("div");
     const f = app.store.config.features["watch.time"];
     if (!f?.enabled) {
-      root.append(h("p", { class: "hint", text: "Schauzeit ist aus. Unten einschalten, dann misst ytx lokal, wie lange Videos laufen." }));
+      root.append(h("p", { class: "hint", text: "Schauzeit ist aus. Unten einschalten." }));
     }
     const ranges = [["7", "7 Tage"], ["30", "30 Tage"], ["90", "90 Tage"]];
     app.ui.wtRange ||= "7";
@@ -18542,12 +18585,11 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
           h("span", null, h("b", { text: formatDuration(st.total) }), `in ${days} Tagen`),
           h("span", null, h("b", { text: st.total ? `${Math.round(st.shorts / st.total * 100)} %` : "0 %" }), "Shorts")
         ),
-        limit ? h("p", { class: "hint", text: `Tageslimit ${formatDuration(limit * 60)} · heute ${Math.min(999, Math.round(today / (limit * 60) * 100))} % · einstellbar unten` }) : h("p", { class: "hint", text: "Kein Tageslimit gesetzt (unten einstellbar)" })
+        limit ? h("p", { class: "hint", text: `${Math.min(999, Math.round(today / (limit * 60) * 100))} % vom Tageslimit (${formatDuration(limit * 60)})` }) : ""
       );
       const shown = st.byDay.slice(-Math.min(days, 31));
       const lim = limit * 60;
-      const over = lim && Math.max(...shown.map((x) => x.sec)) * 1.25 < lim;
-      body.append(h("h3", { text: "Pro Tag" }), bars2(shown, lim), h("div", { class: "hint", text: `${shown[0]?.day || ""} … heute${over ? ` · Limit ${formatDuration(lim)} liegt weit darüber` : lim ? " · gestrichelt: Tageslimit" : ""}` }));
+      body.append(h("h3", { text: "Pro Tag" }), bars2(shown, lim));
       body.append(h("h3", { text: "Meiste Zeit bei" }));
       if (!st.topChannels.length) body.append(h("p", { class: "muted", text: "Noch keine Daten." }));
       st.topChannels.forEach((c, i) => body.append(h("div", { class: "row" }, h("div", { class: "label" }, `${i + 1}. ${c.name}`, h("small", { text: `${c.count} Videos` })), h("span", { class: "muted", text: formatDuration(c.sec) }))));
@@ -18583,13 +18625,13 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const root = h("div");
     const list = downloadList();
     if (!list.length) {
-      root.append(h("p", { class: "hint", text: "Noch leer. Auf einer Videoseite unter „ytx“ auf „Herunterladen (YouTube-App)“ tippen, dann steht das Video hier und öffnet sich in der YouTube-App, wo du es herunterladen und offline schauen kannst." }));
+      root.append(h("p", { class: "hint", text: "Noch leer. Beim Video unter „ytx“ auf „Herunterladen (YouTube-App)“ tippen." }));
       return root;
     }
     for (const it of list) {
       const open2 = h("button", { type: "button", class: "btn", text: "Öffnen" });
       open2.addEventListener("click", () => openInYoutubeApp(it.id));
-      const del = h("button", { type: "button", class: "btn tiny danger", text: "✕", title: "Aus der Liste entfernen" });
+      const del = h("button", { type: "button", class: "iconbtn", title: "Aus der Liste entfernen", "aria-label": "Aus der Liste entfernen" }, icon("close", 20));
       del.addEventListener("click", () => {
         removeDownload(it.id);
         app.rerender();
@@ -18683,110 +18725,104 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
 
   // src/panel/index.js
   var ALL_TABS = {
-    display: ["Anzeige", displayTab],
-    look: ["Look", lookTab],
-    layout: ["Layout", layoutTab],
-    behavior: ["Verhalten", behaviorTab],
-    filters: ["Filter", filterTab],
-    features: ["Features", featuresTab],
-    subGroups: ["Abo-Gruppen", subGroupsTab],
-    watchStats: ["Schauzeit", watchStatsTab],
-    downloads: ["Downloads", downloadsTab],
-    music: ["Musik", musicTab],
-    musicData: ["Verlauf & Daten", musicDataTab],
-    musicStats: ["Hörstatistik", musicStatsTab],
-    stats: ["Medienzeit", statsTab],
-    profiles: ["Profile", profilesTab],
-    diagnose: ["Diagnose", diagnoseTab]
+    look: ["Farben & Schrift", lookTab, "color", 0],
+    display: ["Ausblenden", displayTab, "eye", 0],
+    layout: ["Anordnung", layoutTab, "layout", 0],
+    behavior: ["Verhalten", behaviorTab, "sliders", 0],
+    filters: ["Filter", filterTab, "filter", 0],
+    features: ["Funktionen", featuresTab, "grid", 0],
+    music: ["Empfehlungen", musicTab, "note", 1],
+    musicData: ["Hörverlauf", musicDataTab, "clock", 1],
+    subGroups: ["Abo-Gruppen", subGroupsTab, "group", 1],
+    downloads: ["Downloads", downloadsTab, "download", 1],
+    stats: ["Medienzeit", statsTab, "chart", 1],
+    musicStats: ["Hörstatistik", musicStatsTab, "chart", 1],
+    watchStats: ["Schauzeit", watchStatsTab, "clock", 1],
+    profiles: ["Profile & Abgleich", profilesTab, "user", 2],
+    diagnose: ["Diagnose", diagnoseTab, "pulse", 2]
   };
-  var TABS2 = site2.panelTabs.map((id) => [id, ...ALL_TABS[id]]);
+  var FOLD = { look: "Theme", filters: "Typen", profiles: "Profile", music: "Entdecken", musicData: "Hörverlauf" };
+  var TABS2 = Object.keys(ALL_TABS).filter((id) => site2.panelTabs.includes(id)).map((id) => [id, ...ALL_TABS[id]]);
   function createPanel(app) {
     const host2 = h("ytx-panel", { "data-ytx-own": "" });
     const shadow = host2.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
     style.textContent = PANEL_CSS;
     shadow.append(style);
-    const profileSelect = h("select", { title: "Aktives Profil" });
     const closeBtn = h("button", { class: "iconbtn", title: "Schließen (Alt+Y)", "aria-label": "Schließen" }, icon("close", 22));
-    const nav2 = h("nav", { role: "tablist" });
+    const backBtn = h("button", { class: "iconbtn back", title: "Zurück", "aria-label": "Zurück", hidden: true }, icon("back", 22));
+    const heading = h("span", { class: "logo" });
     const main = h("main");
-    const status = h("span");
-    const footInfo = h("span");
-    const head = h("header", { title: "Ziehen zum Verschieben · Doppelklick setzt Position zurück" }, h("span", { class: "logo", text: "ytx" }), profileSelect, closeBtn);
-    const panel = h("div", { class: "panel", hidden: true }, head, nav2, main, h("footer", null, status, footInfo));
+    const status = h("div", { class: "flash", role: "status", hidden: true });
+    const head = h("header", null, backBtn, heading, closeBtn);
+    const panel = h("div", { class: "panel", hidden: true }, head, main, status);
     shadow.append(panel);
     const rectKey = `panelRect.${site2.id}`;
     const geo = makeMovable(panel, head, {
       load: () => app.store.settings[rectKey] || null,
       save: (r) => app.store.updateSettings((s2) => r ? s2[rectKey] = r : delete s2[rectKey])
     });
-    let tab = app.store.settings[`panelTab.${site2.id}`] || app.store.settings.panelTab || "display";
-    if (!TABS2.some(([id]) => id === tab)) tab = "display";
+    let tab = null;
     let content = null;
     let flashTimer = null;
     let countTimer = null;
-    const tabButtons = /* @__PURE__ */ new Map();
-    for (const [id, label] of TABS2) {
-      const b = h("button", { type: "button", role: "tab", "aria-selected": String(id === tab), text: label });
-      b.addEventListener("click", () => select2(id));
-      tabButtons.set(id, b);
-      nav2.append(b);
-    }
-    function fillProfiles() {
-      profileSelect.replaceChildren(
-        ...app.store.profiles().map((p) => h("option", { value: p.id, text: p.name, selected: p.active })),
-        h("option", { value: "__new", text: "+ Neues Profil …" }),
-        h("option", { value: "__manage", text: "⚙ Profile verwalten …" })
-      );
-    }
-    profileSelect.addEventListener("change", () => {
-      const v = profileSelect.value;
-      if (v === "__new") {
-        const name = window.prompt("Name des neuen Profils (Kopie des aktuellen)", `${app.store.data.profiles[app.store.activeId].name} 2`);
-        if (name && name.trim()) app.store.createProfile(name.trim());
-        fillProfiles();
-        return;
-      }
-      if (v === "__manage") {
-        fillProfiles();
-        select2("profiles");
-        return;
-      }
-      app.store.setActive(v);
-    });
     closeBtn.addEventListener("click", () => close());
+    backBtn.addEventListener("click", () => select2(null));
     function select2(id) {
-      tab = id;
-      for (const [k, b] of tabButtons) b.setAttribute("aria-selected", String(k === id));
-      app.store.updateSettings((s2) => s2[`panelTab.${site2.id}`] = id);
+      tab = TABS2.some(([x]) => x === id) ? id : null;
       render3();
+      main.scrollTop = 0;
+    }
+    function homePage() {
+      const root = h("div", { class: "home" });
+      const sum = summarize2(runChecks());
+      const extra = { profiles: app.store.profiles().find((p) => p.active)?.name, diagnose: sum.fail ? `${sum.fail} Fehler` : `v${app.version}` };
+      let box2 = null;
+      let last3 = null;
+      for (const [id, label, , ico, group] of TABS2) {
+        if (group !== last3) root.append(box2 = h("div", { class: "block" }));
+        last3 = group;
+        const b = h("button", { type: "button", class: "nav" }, icon(ico, 22), h("span", { class: "name", text: label }), extra[id] && h("span", { class: "extra", text: extra[id] }), icon("next", 20));
+        b.addEventListener("click", () => select2(id));
+        box2.append(b);
+      }
+      return root;
+    }
+    function fold(root, id) {
+      const opened = (app.ui.folds ||= {})[id] ||= /* @__PURE__ */ new Set([FOLD[id]]);
+      let body = null;
+      for (const el of [...root.children]) {
+        if (el.tagName === "H3") {
+          const name = el.textContent;
+          body = h("div", { class: "body" });
+          const det = h("details", { open: opened.has(name) }, h("summary", null, name), body);
+          det.addEventListener("toggle", () => det.open ? opened.add(name) : opened.delete(name));
+          el.replaceWith(det);
+        } else if (body) body.append(el);
+      }
     }
     function render3() {
       if (panel.hidden) return;
       const scroll = main.scrollTop;
-      const def = TABS2.find(([id]) => id === tab) || TABS2[0];
+      const def = TABS2.find(([id]) => id === tab);
+      backBtn.hidden = !def;
+      heading.textContent = def ? def[1] : "ytx";
       try {
-        content = def[2](app);
+        content = def ? def[2](app) : homePage();
+        if (def && FOLD[tab]) fold(content, tab);
       } catch (e) {
         app.log.error(`panel ${tab}`, e);
-        content = h("p", { class: "err", text: `Tab konnte nicht gezeichnet werden: ${e.message}` });
+        content = h("p", { class: "err", text: `Seite konnte nicht gezeichnet werden: ${e.message}` });
       }
       main.replaceChildren(content);
-      const b = tabButtons.get(def[0]);
-      if (b.offsetLeft < nav2.scrollLeft || b.offsetLeft + b.offsetWidth > nav2.scrollLeft + nav2.clientWidth) nav2.scrollLeft = b.offsetLeft - 40;
       main.scrollTop = scroll;
-      fillProfiles();
-      updateFooter();
-    }
-    function updateFooter() {
-      const s2 = summarize2(runChecks());
-      footInfo.textContent = `v${app.version} · ${s2.fail ? `${s2.fail} Fehler` : "Diagnose"}`;
     }
     app.rerender = render3;
     app.flash = (text) => {
       status.textContent = text;
+      status.hidden = false;
       clearTimeout(flashTimer);
-      flashTimer = setTimeout(() => status.textContent = "", 3500);
+      flashTimer = setTimeout(() => status.hidden = true, 3500);
     };
     function open2() {
       if (!host2.isConnected) document.documentElement.append(host2);
@@ -18797,11 +18833,11 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       countTimer = setInterval(() => {
         if (panel.hidden) return;
         if ((tab === "display" || tab === "diagnose") && !shadow.activeElement) content?.refreshCounts?.();
-        updateFooter();
       }, 3e3);
     }
     function close() {
       panel.hidden = true;
+      tab = null;
       clearInterval(countTimer);
     }
     function toggle2() {
@@ -18809,10 +18845,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     }
     app.store.subscribe((cfg, reason) => {
       if (panel.hidden) return;
-      if (reason === "panel") {
-        fillProfiles();
-        return;
-      }
+      if (reason === "panel") return;
       if (reason !== "settings" && !reason.startsWith("bucket:")) render3();
     });
     listen(shadow, "keydown", (e) => {

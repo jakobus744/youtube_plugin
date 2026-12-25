@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+// versuch: ytx auf der chrome engine (android webview) statt geckoview, eigene app id
+def genAssets = layout.buildDirectory.dir('generated/ytxAssets')
+
+android {
+    namespace 'io.github.jakobus744.ytx.probe'
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+
+    defaultConfig {
+        applicationId 'io.github.jakobus744.ytx.probe'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main { assets.srcDirs += [genAssets] }
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.16.0'
+}
+
+def copyYtx = tasks.register('copyYtx', Copy) {
+    from rootProject.file('../dist/ytx.user.js')
+    into genAssets
+}
+tasks.named('preBuild') { dependsOn copyYtx }

@@ -186,7 +186,7 @@ export const favoritesFeature = {
       anchor: 'm.bar.middleButtons',
       position: 'prepend',
       when: () => s.barButton,
-      create: () => iconButton({ icon: '★', title: 'Favorisieren', pressed: false, onClick: (e, b) => barMenu(b) }),
+      create: () => iconButton({ icon: 'star', title: 'Favorisieren', pressed: false, onClick: (e, b) => barMenu(b) }),
       update: (node) => refreshBar(node)
     })
 
@@ -197,7 +197,7 @@ export const favoritesFeature = {
       when: () => s.pageButton && ['artist', 'album', 'playlist'].includes(ctx.nav.page),
       create: () => {
         const b = iconButton({
-          icon: '★',
+          icon: 'star',
           label: 'Favorit',
           pressed: false,
           onClick: async () => {

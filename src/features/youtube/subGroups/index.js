@@ -150,7 +150,7 @@ export default {
       create: () => {
         const b = button({
           label: 'Gruppen',
-          icon: '☰',
+          icon: 'list',
           title: 'Kanal einer Abo-Gruppe zuordnen',
           onClick: () => {
             const ch = channelPageInfo()

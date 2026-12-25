@@ -1,6 +1,8 @@
 import { h, clear } from '../core/dom.js'
 import { setCss } from '../core/css.js'
 import { listen, onDispose } from '../core/lifecycle.js'
+import { icon as svgIcon, hasIcon } from '../core/icons.js'
+import { SURFACE_VARS, PHONE } from './sheet.js'
 
 // gemeinsame bausteine fuer eingefuegte elemente in der youtube seite
 // farben ueber youtube tokens damit themes greifen
@@ -11,7 +13,7 @@ const CSS = `
 .ytx-btn:hover { background: var(--yt-sys-color-baseline--mono-tonal-hover, rgba(255,255,255,.2)); }
 .ytx-btn:focus-visible { outline: 2px solid var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
 .ytx-btn[disabled] { opacity: .5; cursor: default; }
-.ytx-btn .ytx-ico { font-size: 16px; line-height: 1; }
+.ytx-btn .ytx-ico { display: inline-flex; font-size: 16px; line-height: 1; }
 .ytx-btn, .ytx-split { flex: none !important; }
 .ytx-split { all: initial; visibility: inherit; display: inline-flex; align-items: stretch; margin-left: 8px; vertical-align: middle; }
 .ytx-modal { position: fixed; z-index: 2500; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.5); }
@@ -28,19 +30,31 @@ const CSS = `
 .ytx-note b { font-weight: 500; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); }
 .ytx-link { all: initial; visibility: inherit; cursor: pointer; font: 500 12px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
 .ytx-link:hover { text-decoration: underline; }
-.ytx-menu { position: fixed; z-index: 2300; min-width: 240px; max-width: 340px; max-height: 70vh; overflow: auto; padding: 8px 0; border-radius: 12px; box-sizing: border-box;
-  font: 400 14px/1.35 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--menu-background, #282828);
+.ytx-menu { ${SURFACE_VARS} position: fixed; z-index: 2300; min-width: 240px; max-width: 340px; max-height: 70vh; overflow: auto; padding: 8px 0; border-radius: 12px; box-sizing: border-box;
+  font: 400 14px/1.35 Roboto, Arial, sans-serif; color: var(--yx-fg); background: var(--yx-bg);
   box-shadow: 0 4px 32px rgba(0,0,0,.4); }
-.ytx-menu-title { padding: 8px 16px 4px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
+.ytx-menu-title { padding: 8px 16px 6px; font-size: 13px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--yx-fg2); }
 .ytx-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 16px; box-sizing: border-box; cursor: pointer; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
 .ytx-menu-item:focus { outline: none; box-shadow: none; }
-.ytx-menu-item:hover, .ytx-menu-item:focus-visible { outline: none; background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.1)); }
+.ytx-menu-item:hover, .ytx-menu-item:focus-visible { outline: none; background: var(--yx-tone); }
 .ytx-menu-item[disabled] { opacity: .45; cursor: default; background: none; }
-.ytx-menu-item .ytx-check { width: 14px; text-align: center; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
-.ytx-menu-item .ytx-sub { margin-left: auto; padding-left: 12px; font-size: 12px; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
-.ytx-menu-sep { height: 1px; margin: 6px 0; background: var(--yt-sys-color-baseline--outline, rgba(255,255,255,.1)); }
-.ytx-menu-foot { padding: 6px 16px 2px; font-size: 12px; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
-.ytx-toast { position: fixed; z-index: 2400; left: 50%; bottom: 32px; transform: translateX(-50%); max-width: 80vw; padding: 10px 16px; border-radius: 8px;
+.ytx-menu-item .ytx-check { flex: none; width: 20px; height: 20px; color: var(--yx-fg); }
+.ytx-menu-item .ytx-sub { margin-left: auto; padding-left: 12px; font-size: 12px; color: var(--yx-fg2); }
+.ytx-menu-sep { height: 1px; margin: 8px 16px; background: var(--yx-tone); }
+.ytx-menu-foot { padding: 6px 16px 2px; font-size: 12px; color: var(--yx-fg2); }
+.ytx-menu-scrim { display: none; }
+/* am handy kommt das menue von unten, mit zeilen in daumengroesse */
+@media ${PHONE} {
+  .ytx-menu-scrim { display: block; position: fixed; z-index: 2299; inset: 0; background: rgba(0,0,0,.6); }
+  .ytx-menu { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 0 16px; border-radius: 24px 24px 0 0; font-size: 16px; box-shadow: none; animation: ytx-menu-up .2s cubic-bezier(.2,.8,.2,1); }
+  .ytx-menu-title { padding: 8px 20px 10px; font-size: 14px; }
+  .ytx-menu-item { min-height: 48px; padding: 10px 20px; gap: 16px; }
+  .ytx-menu-sep { margin: 8px 20px; }
+  .ytx-menu-foot { padding: 8px 20px 0; font-size: 13px; }
+}
+@keyframes ytx-menu-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .ytx-menu { animation: none; } }
+.ytx-toast { position: fixed; z-index: 2400; left: 50%; bottom: 32px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(480px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 12px;
   font: 400 14px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary-inverse, #0f0f0f); background: var(--yt-sys-color-baseline--inverted-background, #f1f1f1); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
 .ytx-toast[data-kind="error"] { background: #c62828; color: #fff; }
 .ytx-badge { position: absolute; right: 4px; top: 4px; padding: 1px 5px; border-radius: 4px; pointer-events: none; font: 500 11px/16px Roboto, Arial, sans-serif; color: #fff; background: rgba(0,0,0,.75); }
@@ -51,7 +65,7 @@ export function initUiCss() {
 }
 
 export function button({ label, icon, title, small, onClick }) {
-  const b = h('button', { class: ['ytx-btn', small && 'ytx-small'], type: 'button', title, 'data-ytx-own': '' }, icon && h('span', { class: 'ytx-ico', text: icon }), label && h('span', { class: 'ytx-label', text: label }))
+  const b = h('button', { class: ['ytx-btn', small && 'ytx-small'], type: 'button', title, 'data-ytx-own': '' }, icon && h('span', { class: 'ytx-ico' }, hasIcon(icon) ? svgIcon(icon, 18) : icon), label && h('span', { class: 'ytx-label', text: label }))
   if (onClick)
     b.addEventListener('click', (e) => {
       e.preventDefault()
@@ -63,7 +77,7 @@ export function button({ label, icon, title, small, onClick }) {
 
 export function splitButton({ label, icon, title, onMain, onMenu }) {
   const main = button({ label, icon, title, onClick: onMain })
-  const more = button({ icon: '▾', title: 'Optionen', onClick: (e) => onMenu(more, e) })
+  const more = button({ icon: 'down', title: 'Optionen', onClick: (e) => onMenu(more, e) })
   const wrap = h('div', { class: 'ytx-split', 'data-ytx-own': '' }, main, more)
   wrap.main = main
   wrap.more = more
@@ -73,6 +87,7 @@ export function splitButton({ label, icon, title, onMain, onMenu }) {
 let openMenu = null
 
 export function closeMenu() {
+  openMenu?.__scrim.remove()
   openMenu?.remove()
   openMenu = null
 }
@@ -93,7 +108,7 @@ export function showMenu(anchorEl, items) {
       const b = h(
         'button',
         { class: 'ytx-menu-item', role: 'menuitem', type: 'button', disabled: it.disabled },
-        it.checked !== undefined && h('span', { class: 'ytx-check', text: it.checked ? '●' : '' }),
+        it.checked !== undefined && h('span', { class: 'ytx-check' }, it.checked && svgIcon('check', 20)),
         h('span', { text: it.label }),
         it.sub && h('span', { class: 'ytx-sub', text: it.sub })
       )
@@ -106,7 +121,9 @@ export function showMenu(anchorEl, items) {
       menu.append(b)
     }
   }
-  document.body.append(menu)
+  menu.__scrim = h('div', { class: 'ytx-menu-scrim', 'data-ytx-own': '' })
+  menu.__scrim.addEventListener('click', closeMenu)
+  document.body.append(menu.__scrim, menu)
   const r = anchorEl.getBoundingClientRect()
   const mw = menu.offsetWidth
   const mh = menu.offsetHeight
@@ -141,7 +158,7 @@ export function textDialog(title, text) {
   ta.value = text
   const close = () => modal.remove()
   const closeBtn = button({ label: 'Schließen', onClick: close })
-  const modal = h('div', { class: 'ytx-modal', 'data-ytx-own': '' }, h('div', null, h('b', { text: title }), h('span', { class: 'ytx-note', text: 'Die Zwischenablage war blockiert. Text ist markiert – mit Strg+C kopieren.' }), ta, h('div', { class: 'ytx-row' }, closeBtn)))
+  const modal = h('div', { class: 'ytx-modal', 'data-ytx-own': '' }, h('div', null, h('b', { text: title }), h('span', { class: 'ytx-note', text: 'Die Zwischenablage war blockiert. Der Text ist markiert, kopiere ihn mit Strg+C.' }), ta, h('div', { class: 'ytx-row' }, closeBtn)))
   modal.addEventListener('click', (e) => e.target === modal && close())
   modal.addEventListener('keydown', (e) => {
     e.stopPropagation()
@@ -167,7 +184,7 @@ export function setButtonBusy(btn, busy, label) {
 
 export function initMenuDismiss() {
   listen(document, 'pointerdown', (e) => {
-    if (openMenu && !e.composedPath().includes(openMenu) && !e.composedPath().includes(openMenu.__anchor)) closeMenu()
+    if (openMenu && !e.composedPath().includes(openMenu) && !e.composedPath().includes(openMenu.__scrim) && !e.composedPath().includes(openMenu.__anchor)) closeMenu()
   }, true)
   listen(document, 'keydown', (e) => e.key === 'Escape' && closeMenu(), true)
   listen(window, 'resize', closeMenu)

@@ -1,3 +1,4 @@
+import { icon as svgIcon } from '../../core/icons.js'
 import { h, qsa } from '../../core/dom.js'
 import { dataOf } from '../../core/bridge.js'
 import { formatDuration, formatTimeOfDay } from '../../core/format.js'
@@ -276,8 +277,8 @@ export const lyricsFeature = {
       position: 'before',
       when: () => !!lyricsData()?.available,
       create: () => {
-        const main = h('button', { type: 'button', class: 'ytx-m-pill', text: '⧉ Songtext kopieren' })
-        const more = h('button', { type: 'button', class: 'ytx-m-pill', text: '▾', title: 'Format wählen' })
+        const main = h('button', { type: 'button', class: 'ytx-m-pill', title: 'Songtext kopieren' }, svgIcon('copy', 18), 'Songtext kopieren')
+        const more = h('button', { type: 'button', class: 'ytx-m-pill', title: 'Format wählen' }, svgIcon('down', 20))
         main.addEventListener('click', (e) => {
           e.stopPropagation()
           copy(s.format)

@@ -1,3 +1,4 @@
+import { icon as svgIcon } from '../../core/icons.js'
 import { h } from '../../core/dom.js'
 import { pageWindow } from '../../core/bridge.js'
 import { formatDuration } from '../../core/format.js'
@@ -187,7 +188,7 @@ export const hubFeature = {
         })
         t.append(seedSel)
       }
-      const reload = h('button', { class: 'btn sec', type: 'button', text: '↻' , title: 'Neu berechnen' })
+      const reload = h('button', { class: 'btn sec', type: 'button', title: 'Neu berechnen' }, svgIcon('refresh', 18))
       reload.addEventListener('click', () => load(true, true))
       t.append(reload)
       t.append(infoLine(prefs, session, disc))
@@ -647,10 +648,10 @@ export const hubFeature = {
         shuffle(target)
         return
       }
-      const mix = iconButton({ icon: '↻', title: home.loading ? 'Mischt …' : 'Neu mischen', onClick: () => shuffle(target) })
+      const mix = iconButton({ icon: 'refresh', title: home.loading ? 'Mischt …' : 'Neu mischen', onClick: () => shuffle(target) })
       mix.classList.toggle('ytx-m-spin', home.loading)
-      const play = iconButton({ icon: '▶', title: 'Alle abspielen', onClick: () => home.picked.length && ytxQueue.play(home.picked, { title: modeLabel(home.mode) }) })
-      const more = iconButton({ icon: '⋯', title: 'Mehr', onClick: (e, b) => moreMenu(b, target) })
+      const play = iconButton({ icon: 'play', title: 'Alle abspielen', onClick: () => home.picked.length && ytxQueue.play(home.picked, { title: modeLabel(home.mode) }) })
+      const more = iconButton({ icon: 'more', title: 'Mehr', onClick: (e, b) => moreMenu(b, target) })
       const head = h('div', { style: { display: 'flex', alignItems: 'center', gap: '4px', margin: '4px 0 12px' } },
         h('div', { text: modeLabel(home.mode), style: { flex: '1', minWidth: '0', font: '700 24px/1.3 Roboto, Arial, sans-serif', color: T.primary, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }),
         mix, play, more)

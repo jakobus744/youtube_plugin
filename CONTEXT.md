@@ -1,18 +1,22 @@
 # Aktueller Stand
 
-Stand: 16.12.2026.
+Stand: 24.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (16.12.2026, noch nicht committet)
+## Zuletzt (24.12.2026, noch nicht committet)
 
-- Handy-App: Zurück vom laufenden Video und Tipp auf die neue Kanalzeile (seit Dezember kein Link mehr) schicken das Video in den Mini-Player. Offene Kommentare schließt Zurück zuerst (App schickt Escape, ytx klickt Schließen).
-- GeckoView 157 auf 162.0.20261204170453 gehoben, dafür compileSdk 37.2.
-- Scrollen gemessen (Gecko-Profil): ytx etwa 2 % der Arbeit, lange Hänger kommen aus YouTubes eigenem Code beim Nachladen der Karten.
+- Oberfläche überarbeitet: Wochenrückblick, Menüs und Einstellungen als Blatt von unten (`src/features/sheet.js`), SVG-Symbole (`src/core/icons.js`), Medienzeit aufgeräumt.
+- Music: Die Warteschlange entsteht erst, wenn der Player aufgeht (`musicQueue.js`). Vorher lastete der Aufbau die Seite im Hintergrund sekundenlang aus.
+- WLAN-Sperre beim Abspielen nur noch unter Android 14.
+- Ausgehende Links aus YouTube öffnen direkt im Browser, der Mini-Player kehrt nicht mehr zur Verlassen-Seite zurück. Am Handy noch nicht geprüft.
+- Gemessen (Wischen, 90-Hz-Handy): Original-Apps etwa 90 Bilder/s, Webseite in Chrome etwa 85, ytx-App etwa 50 bis 70, ohne ytx nicht schneller. Grenze ist die Gecko-Engine.
 
 ## Offen
 
-- Desktop-Prüfung im Browser steht aus (YouTube am Laptop nur nach Rückfrage öffnen).
+- Knistern mit Kopfhörern in Music: Ursache offen. Am Lautsprecher 0 Aussetzer. Mit verbundenen Kopfhörern messen, dann `media.cubeb_latency_playback_ms` und `media.cubeb.backend` vergleichen.
+- Entscheidung: Prototyp mit Android WebView (Chromium) statt GeckoView. Zuerst Google-Anmeldung, Ton im Hintergrund und Werbung klären.
+- Entscheidung: welche selten genutzten Funktionen wegfallen.
 - 71 noch nicht eingeordnete YouTube-Bausteine aus `npm run check:phone`.
 
 - Handy: Player scrollt nach Vollbild oder Kinomodus weg. Nicht nachstellbar, Wächter in `src/behaviors/mobile.js` gebaut. Bei neuen Fehlerberichten zuerst die Log-Zeilen lesen.

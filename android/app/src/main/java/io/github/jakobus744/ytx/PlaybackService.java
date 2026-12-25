@@ -127,6 +127,8 @@ public class PlaybackService extends Service {
 
     // ohne diese sperren schlaeft das handy bei ausgeschaltetem bildschirm ein und der ton reisst ab
     private android.os.PowerManager.WakeLock wake;
+
+    // ab android 14 wird daraus der modus fuer niedrige latenz, der nur bei offenem bildschirm wirkt und das funkmodul unnoetig wach haelt
     private android.net.wifi.WifiManager.WifiLock wifi;
 
     private void syncLocks() {
@@ -134,12 +136,14 @@ public class PlaybackService extends Service {
             if (wake == null) {
                 wake = getSystemService(android.os.PowerManager.class).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "ytx:playback");
                 wake.setReferenceCounted(false);
-                wifi = getApplicationContext().getSystemService(android.net.wifi.WifiManager.class).createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ytx:playback");
-                wifi.setReferenceCounted(false);
+                if (android.os.Build.VERSION.SDK_INT < 34) {
+                    wifi = getApplicationContext().getSystemService(android.net.wifi.WifiManager.class).createWifiLock(android.net.wifi.WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ytx:playback");
+                    wifi.setReferenceCounted(false);
+                }
             }
             if (playing) {
                 wake.acquire();
-                wifi.acquire();
+                if (wifi != null) wifi.acquire();
             } else {
                 releaseLocks();
             }

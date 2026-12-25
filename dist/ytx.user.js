@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261216.2217
+// @version      0.4.2.20261224.1838
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -190,6 +190,7 @@
   // src/core/site.js
   var host = typeof location !== "undefined" ? location.hostname : "";
   var SITE_ID = host === "music.youtube.com" ? "music" : host === "m.youtube.com" ? "mobile" : "youtube";
+  var IS_MUSIC = SITE_ID === "music";
 
   // src/registry/shared.js
   var SH = ["show", "hide"];
@@ -791,9 +792,9 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
     return v.iconName || v.icon?.iconType || v.buttonViewModel?.iconName || v.defaultIcon?.iconType || key2;
   }
   function buttonName(item) {
-    const icon = String(iconOf(item));
-    for (const [re, name] of BUTTON_ICONS) if (re.test(icon)) return name;
-    return `icon-${icon.toLowerCase()}`;
+    const icon2 = String(iconOf(item));
+    for (const [re, name] of BUTTON_ICONS) if (re.test(icon2)) return name;
+    return `icon-${icon2.toLowerCase()}`;
   }
   function tagButtons(menu) {
     const d = dataOf(menu);
@@ -874,8 +875,8 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
         for (const el of qsa("ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer")) {
           const d = dataOf(el);
           if (!d) continue;
-          const icon = d.icon?.iconType || "";
-          const name = /SHORTS/.test(icon) || d.navigationEndpoint?.reelWatchEndpoint ? "shorts" : /SUBSCRIPTIONS/.test(icon) ? "subscriptions" : /TAB_HOME/.test(icon) ? "home" : null;
+          const icon2 = d.icon?.iconType || "";
+          const name = /SHORTS/.test(icon2) || d.navigationEndpoint?.reelWatchEndpoint ? "shorts" : /SUBSCRIPTIONS/.test(icon2) ? "subscriptions" : /TAB_HOME/.test(icon2) ? "home" : null;
           if (name && el.getAttribute("data-ytx-guide") !== name) el.setAttribute("data-ytx-guide", name);
           if (name) n++;
         }
@@ -899,8 +900,8 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
         let n = 0;
         for (const el of qsa("ytd-masthead #buttons > *")) {
           const d = dataOf(el);
-          const icon = String(d?.icon?.iconType || pick(d, "buttonRenderer.icon.iconType") || "");
-          const name = /VIDEO_CALL|UPLOAD|ADD/.test(icon) ? "create" : /NOTIFICATION/.test(icon) || el.tagName === "YTD-NOTIFICATION-TOPBAR-BUTTON-RENDERER" ? "notifications" : null;
+          const icon2 = String(d?.icon?.iconType || pick(d, "buttonRenderer.icon.iconType") || "");
+          const name = /VIDEO_CALL|UPLOAD|ADD/.test(icon2) ? "create" : /NOTIFICATION/.test(icon2) || el.tagName === "YTD-NOTIFICATION-TOPBAR-BUTTON-RENDERER" ? "notifications" : null;
           if (name) {
             el.setAttribute("data-ytx-top", name);
             n++;
@@ -939,9 +940,9 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
       run() {
         let n = 0;
         for (const b of qsa('badge-shape[class*="Live"], ytd-thumbnail-overlay-time-status-renderer[overlay-style="LIVE"], ytd-badge-supported-renderer .badge-style-type-live-now-alternate')) {
-          const card2 = b.closest("ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer");
-          if (card2 && !card2.hasAttribute("data-ytx-live")) {
-            card2.setAttribute("data-ytx-live", "");
+          const card = b.closest("ytd-rich-item-renderer, yt-lockup-view-model, ytd-video-renderer, ytd-compact-video-renderer");
+          if (card && !card.hasAttribute("data-ytx-live")) {
+            card.setAttribute("data-ytx-live", "");
             n++;
           }
         }
@@ -1856,11 +1857,11 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       return /\/api\/timedtext\?/.test(url) && /[?&]pot=/.test(url);
     }
   };
-  function channelRefOf(card2) {
-    const url = card2?.channelUrl || "";
+  function channelRefOf(card) {
+    const url = card?.channelUrl || "";
     const handle = (url.match(/\/(@[^/?#]+)/) || [])[1] || null;
     const idFromUrl = (url.match(/\/channel\/(UC[\w-]{22})/) || [])[1] || null;
-    return { id: card2?.channelId || idFromUrl || null, handle: handle ? decodeURIComponent(handle).toLowerCase() : null, name: card2?.channel || "" };
+    return { id: card?.channelId || idFromUrl || null, handle: handle ? decodeURIComponent(handle).toLowerCase() : null, name: card?.channel || "" };
   }
   function subscribedChannels() {
     const out = /* @__PURE__ */ new Map();
@@ -3967,7 +3968,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   function openDatabase(name, migrations) {
     const status = { name, version: migrations.length, open: false, error: null, openedAt: 0, upgradedFrom: null, blocked: false };
     let dbp = null;
-    const open = () => {
+    const open2 = () => {
       if (dbp) return dbp;
       dbp = new Promise((ok, fail2) => {
         if (typeof indexedDB === "undefined") return fail2(new Error("IndexedDB nicht verfügbar"));
@@ -4010,7 +4011,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       return dbp;
     };
     const withStore = async (store2, mode, fn) => {
-      const db3 = await open();
+      const db3 = await open2();
       const tx = db3.transaction(store2, mode);
       const result = fn(tx.objectStore(store2), tx);
       const value = result instanceof IDBRequest ? await req(result) : await result;
@@ -4019,7 +4020,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     };
     return {
       status,
-      open,
+      open: open2,
       get: (store2, key2) => withStore(store2, "readonly", (s2) => s2.get(key2)),
       put: (store2, value) => withStore(store2, "readwrite", (s2) => s2.put(value)),
       delete: (store2, key2) => withStore(store2, "readwrite", (s2) => s2.delete(key2)),
@@ -4066,13 +4067,13 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         })
       ),
       async exportAll(stores) {
-        const db3 = await open();
+        const db3 = await open2();
         const out = { database: name, version: db3.version, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), stores: {} };
         for (const st of stores || [...db3.objectStoreNames]) out.stores[st] = await withStore(st, "readonly", (s2) => s2.getAll());
         return out;
       },
       async importAll(dump, { replace = false, stores } = {}) {
-        const db3 = await open();
+        const db3 = await open2();
         const names = stores || Object.keys(dump.stores || {}).filter((n) => db3.objectStoreNames.contains(n));
         for (const st of names) {
           await withStore(st, "readwrite", (s2) => {
@@ -4083,7 +4084,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         return names;
       },
       async sizes() {
-        const db3 = await open();
+        const db3 = await open2();
         const out = {};
         for (const st of db3.objectStoreNames) out[st] = await withStore(st, "readonly", (s2) => s2.count());
         return out;
@@ -4237,11 +4238,11 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   };
   var DAY = 24 * 3600 * 1e3;
   function playScore(p, w = DEFAULT_WEIGHTS) {
-    const pct2 = Math.max(0, Math.min(1, p.percent ?? 0));
+    const pct3 = Math.max(0, Math.min(1, p.percent ?? 0));
     let s2 = 0;
     if (p.completed) s2 = w.complete + (p.repeat ? w.repeat : 0);
-    else if (p.skipped) s2 = w.skip * Math.pow(1 - pct2, 1.5);
-    else s2 = w.partial * pct2;
+    else if (p.skipped) s2 = w.skip * Math.pow(1 - pct3, 1.5);
+    else s2 = w.partial * pct3;
     if (p.liked) s2 += w.like;
     return s2;
   }
@@ -4884,14 +4885,132 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     sheets.clear();
   });
 
-  // src/features/ui.js
+  // src/core/icons.js
+  var PATHS = {
+    star: "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+    starOutline: "M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z",
+    moon: "M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z",
+    copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+    close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+    play: "M8 5v14l11-7z",
+    more: "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+    down: "M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z",
+    refresh: "M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+    check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+    expand: "M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z",
+    list: "M4 18h16v-2H4v2zm0-5h16v-2H4v2zm0-7v2h16V6H4z"
+  };
+  var NS = "http://www.w3.org/2000/svg";
+  var hasIcon = (name) => Object.hasOwn(PATHS, name);
+  function icon(name, size = 24) {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", size);
+    svg.setAttribute("height", size);
+    svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = `display:block;flex:none;width:${size}px;height:${size}px;fill:currentColor;pointer-events:none`;
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", PATHS[name]);
+    p.setAttribute("fill", "currentColor");
+    svg.append(p);
+    return svg;
+  }
+
+  // src/features/sheet.js
+  var T = IS_MUSIC ? { bg: "--ytmusic-brand-background-solid, #212121", fg: "--ytmusic-text-primary, #fff", fg2: "--ytmusic-text-secondary, #aaa" } : { bg: "--yt-sys-color-baseline--menu-background, #282828", fg: "--yt-sys-color-baseline--text-primary, #f1f1f1", fg2: "--yt-sys-color-baseline--text-secondary, #aaa" };
+  var SURFACE_VARS = `--yx-bg: var(${T.bg}); --yx-fg: var(${T.fg}); --yx-fg2: var(${T.fg2});
+  --yx-tone: color-mix(in srgb, var(--yx-fg) 10%, transparent); --yx-tone2: color-mix(in srgb, var(--yx-fg) 18%, transparent);`;
+  var PHONE = "(max-width: 600px), (pointer: coarse) and (max-height: 500px)";
   var CSS = `
+.ytx-sheet { ${SURFACE_VARS} position: fixed; z-index: 2350; inset: 0; display: flex; align-items: flex-end; pointer-events: none; }
+.ytx-sheet * { box-sizing: border-box; }
+.ytx-sheet-box { pointer-events: auto; display: flex; flex-direction: column; width: 380px; max-height: min(720px, calc(100vh - 170px)); margin: 0 0 88px 16px; border-radius: 16px; overflow: hidden;
+  font: 400 14px/1.45 Roboto, Arial, sans-serif; color: var(--yx-fg); background: var(--yx-bg); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.ytx-sheet-head { flex: none; display: flex; align-items: flex-start; gap: 4px; padding: 16px 8px 8px 20px; }
+.ytx-sheet-head > div { flex: 1; min-width: 0; }
+.ytx-sheet-title { font-size: 20px; line-height: 1.25; font-weight: 700; }
+.ytx-sheet-sub { margin-top: 2px; color: var(--yx-fg2); }
+.ytx-sheet-ib { all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-top: -8px; border-radius: 22px; color: var(--yx-fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ytx-sheet-ib:active, .ytx-sheet-ib:hover { background: var(--yx-tone); }
+.ytx-sheet-ib:focus-visible { outline: 2px solid var(--yx-fg); outline-offset: -2px; }
+.ytx-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--yx-tone2) transparent; overscroll-behavior: contain; padding: 8px 20px 20px; }
+.ytx-sheet-grip { display: none; }
+@media ${PHONE} {
+  .ytx-sheet { pointer-events: auto; background: rgba(0,0,0,.6); animation: ytx-sheet-fade .18s ease-out; }
+  .ytx-sheet-box { width: 100%; max-width: 640px; max-height: 88vh; margin: 0 auto; border-radius: 24px 24px 0 0; box-shadow: none; animation: ytx-sheet-up .24s cubic-bezier(.2,.8,.2,1); }
+  .ytx-sheet-grip { display: block; flex: none; width: 36px; height: 4px; margin: 10px auto 0; border-radius: 2px; background: var(--yx-tone2); }
+  .ytx-sheet-head { touch-action: none; }
+}
+@keyframes ytx-sheet-up { from { transform: translateY(100%); } }
+@keyframes ytx-sheet-fade { from { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .ytx-sheet, .ytx-sheet-box { animation: none; } }
+`;
+  var open = null;
+  function closeSheet() {
+    open?.();
+  }
+  function openSheet({ title: title2, sub, body, actions: actions2 = [], css = "", onClose }) {
+    closeSheet();
+    setCss("sheet", CSS + css);
+    const ib = (name, label, run2) => h("button", { type: "button", class: "ytx-sheet-ib", title: label, "aria-label": label, onclick: run2 }, icon(name));
+    const head = h(
+      "div",
+      { class: "ytx-sheet-head" },
+      h("div", null, h("div", { class: "ytx-sheet-title", text: title2 }), sub && h("div", { class: "ytx-sheet-sub", text: sub })),
+      ...actions2.map((a) => ib(a.icon, a.label, a.run)),
+      ib("close", "Schließen", () => close())
+    );
+    const box2 = h("div", { class: "ytx-sheet-box", role: "dialog", "aria-label": title2 }, h("div", { class: "ytx-sheet-grip" }), head, h("div", { class: "ytx-sheet-body" }, body));
+    const root = h("div", { class: "ytx-sheet", "data-ytx-own": "" }, box2);
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      close();
+    };
+    const close = () => {
+      if (open !== close) return;
+      open = null;
+      document.removeEventListener("keydown", onKey, true);
+      root.remove();
+      onClose?.();
+    };
+    root.addEventListener("click", (e) => e.target === root && close());
+    document.addEventListener("keydown", onKey, true);
+    let y0 = null;
+    let dy = 0;
+    head.addEventListener("pointerdown", (e) => {
+      if (!matchMedia(PHONE).matches || e.target.closest("button")) return;
+      y0 = e.clientY;
+      head.setPointerCapture(e.pointerId);
+    });
+    head.addEventListener("pointermove", (e) => {
+      if (y0 == null) return;
+      dy = Math.max(0, e.clientY - y0);
+      box2.style.transform = `translateY(${dy}px)`;
+    });
+    const end = (e) => {
+      if (y0 == null) return;
+      y0 = null;
+      if (e.type === "pointerup" && dy > 90) return close();
+      dy = 0;
+      box2.style.transform = "";
+    };
+    head.addEventListener("pointerup", end);
+    head.addEventListener("pointercancel", end);
+    open = close;
+    document.body.append(root);
+    return close;
+  }
+  onDispose(closeSheet);
+
+  // src/features/ui.js
+  var CSS2 = `
 .ytx-btn { all: initial; visibility: inherit; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; cursor: pointer; white-space: nowrap; user-select: none;
   font: 500 14px/36px Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--tonal-background, rgba(255,255,255,.1)); }
 .ytx-btn:hover { background: var(--yt-sys-color-baseline--mono-tonal-hover, rgba(255,255,255,.2)); }
 .ytx-btn:focus-visible { outline: 2px solid var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
 .ytx-btn[disabled] { opacity: .5; cursor: default; }
-.ytx-btn .ytx-ico { font-size: 16px; line-height: 1; }
+.ytx-btn .ytx-ico { display: inline-flex; font-size: 16px; line-height: 1; }
 .ytx-btn, .ytx-split { flex: none !important; }
 .ytx-split { all: initial; visibility: inherit; display: inline-flex; align-items: stretch; margin-left: 8px; vertical-align: middle; }
 .ytx-modal { position: fixed; z-index: 2500; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.5); }
@@ -4908,28 +5027,40 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
 .ytx-note b { font-weight: 500; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); }
 .ytx-link { all: initial; visibility: inherit; cursor: pointer; font: 500 12px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
 .ytx-link:hover { text-decoration: underline; }
-.ytx-menu { position: fixed; z-index: 2300; min-width: 240px; max-width: 340px; max-height: 70vh; overflow: auto; padding: 8px 0; border-radius: 12px; box-sizing: border-box;
-  font: 400 14px/1.35 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--menu-background, #282828);
+.ytx-menu { ${SURFACE_VARS} position: fixed; z-index: 2300; min-width: 240px; max-width: 340px; max-height: 70vh; overflow: auto; padding: 8px 0; border-radius: 12px; box-sizing: border-box;
+  font: 400 14px/1.35 Roboto, Arial, sans-serif; color: var(--yx-fg); background: var(--yx-bg);
   box-shadow: 0 4px 32px rgba(0,0,0,.4); }
-.ytx-menu-title { padding: 8px 16px 4px; font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
+.ytx-menu-title { padding: 8px 16px 6px; font-size: 13px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--yx-fg2); }
 .ytx-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 16px; box-sizing: border-box; cursor: pointer; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
 .ytx-menu-item:focus { outline: none; box-shadow: none; }
-.ytx-menu-item:hover, .ytx-menu-item:focus-visible { outline: none; background: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.1)); }
+.ytx-menu-item:hover, .ytx-menu-item:focus-visible { outline: none; background: var(--yx-tone); }
 .ytx-menu-item[disabled] { opacity: .45; cursor: default; background: none; }
-.ytx-menu-item .ytx-check { width: 14px; text-align: center; color: var(--yt-sys-color-baseline--call-to-action, #3ea6ff); }
-.ytx-menu-item .ytx-sub { margin-left: auto; padding-left: 12px; font-size: 12px; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
-.ytx-menu-sep { height: 1px; margin: 6px 0; background: var(--yt-sys-color-baseline--outline, rgba(255,255,255,.1)); }
-.ytx-menu-foot { padding: 6px 16px 2px; font-size: 12px; color: var(--yt-sys-color-baseline--text-secondary, #aaa); }
-.ytx-toast { position: fixed; z-index: 2400; left: 50%; bottom: 32px; transform: translateX(-50%); max-width: 80vw; padding: 10px 16px; border-radius: 8px;
+.ytx-menu-item .ytx-check { flex: none; width: 20px; height: 20px; color: var(--yx-fg); }
+.ytx-menu-item .ytx-sub { margin-left: auto; padding-left: 12px; font-size: 12px; color: var(--yx-fg2); }
+.ytx-menu-sep { height: 1px; margin: 8px 16px; background: var(--yx-tone); }
+.ytx-menu-foot { padding: 6px 16px 2px; font-size: 12px; color: var(--yx-fg2); }
+.ytx-menu-scrim { display: none; }
+/* am handy kommt das menue von unten, mit zeilen in daumengroesse */
+@media ${PHONE} {
+  .ytx-menu-scrim { display: block; position: fixed; z-index: 2299; inset: 0; background: rgba(0,0,0,.6); }
+  .ytx-menu { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 0 16px; border-radius: 24px 24px 0 0; font-size: 16px; box-shadow: none; animation: ytx-menu-up .2s cubic-bezier(.2,.8,.2,1); }
+  .ytx-menu-title { padding: 8px 20px 10px; font-size: 14px; }
+  .ytx-menu-item { min-height: 48px; padding: 10px 20px; gap: 16px; }
+  .ytx-menu-sep { margin: 8px 20px; }
+  .ytx-menu-foot { padding: 8px 20px 0; font-size: 13px; }
+}
+@keyframes ytx-menu-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .ytx-menu { animation: none; } }
+.ytx-toast { position: fixed; z-index: 2400; left: 50%; bottom: 32px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(480px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 12px;
   font: 400 14px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary-inverse, #0f0f0f); background: var(--yt-sys-color-baseline--inverted-background, #f1f1f1); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
 .ytx-toast[data-kind="error"] { background: #c62828; color: #fff; }
 .ytx-badge { position: absolute; right: 4px; top: 4px; padding: 1px 5px; border-radius: 4px; pointer-events: none; font: 500 11px/16px Roboto, Arial, sans-serif; color: #fff; background: rgba(0,0,0,.75); }
 `;
   function initUiCss() {
-    setCss("ui", CSS);
+    setCss("ui", CSS2);
   }
-  function button({ label, icon, title: title2, small, onClick }) {
-    const b = h("button", { class: ["ytx-btn", small && "ytx-small"], type: "button", title: title2, "data-ytx-own": "" }, icon && h("span", { class: "ytx-ico", text: icon }), label && h("span", { class: "ytx-label", text: label }));
+  function button({ label, icon: icon2, title: title2, small, onClick }) {
+    const b = h("button", { class: ["ytx-btn", small && "ytx-small"], type: "button", title: title2, "data-ytx-own": "" }, icon2 && h("span", { class: "ytx-ico" }, hasIcon(icon2) ? icon(icon2, 18) : icon2), label && h("span", { class: "ytx-label", text: label }));
     if (onClick)
       b.addEventListener("click", (e) => {
         e.preventDefault();
@@ -4938,9 +5069,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       });
     return b;
   }
-  function splitButton({ label, icon, title: title2, onMain, onMenu }) {
-    const main = button({ label, icon, title: title2, onClick: onMain });
-    const more = button({ icon: "▾", title: "Optionen", onClick: (e) => onMenu(more, e) });
+  function splitButton({ label, icon: icon2, title: title2, onMain, onMenu }) {
+    const main = button({ label, icon: icon2, title: title2, onClick: onMain });
+    const more = button({ icon: "down", title: "Optionen", onClick: (e) => onMenu(more, e) });
     const wrap = h("div", { class: "ytx-split", "data-ytx-own": "" }, main, more);
     wrap.main = main;
     wrap.more = more;
@@ -4948,6 +5079,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
   var openMenu = null;
   function closeMenu() {
+    openMenu?.__scrim.remove();
     openMenu?.remove();
     openMenu = null;
   }
@@ -4966,7 +5098,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         const b = h(
           "button",
           { class: "ytx-menu-item", role: "menuitem", type: "button", disabled: it.disabled },
-          it.checked !== void 0 && h("span", { class: "ytx-check", text: it.checked ? "●" : "" }),
+          it.checked !== void 0 && h("span", { class: "ytx-check" }, it.checked && icon("check", 20)),
           h("span", { text: it.label }),
           it.sub && h("span", { class: "ytx-sub", text: it.sub })
         );
@@ -4979,7 +5111,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         menu.append(b);
       }
     }
-    document.body.append(menu);
+    menu.__scrim = h("div", { class: "ytx-menu-scrim", "data-ytx-own": "" });
+    menu.__scrim.addEventListener("click", closeMenu);
+    document.body.append(menu.__scrim, menu);
     const r = anchorEl.getBoundingClientRect();
     const mw = menu.offsetWidth;
     const mh = menu.offsetHeight;
@@ -5009,7 +5143,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     ta.value = text;
     const close = () => modal.remove();
     const closeBtn = button({ label: "Schließen", onClick: close });
-    const modal = h("div", { class: "ytx-modal", "data-ytx-own": "" }, h("div", null, h("b", { text: title2 }), h("span", { class: "ytx-note", text: "Die Zwischenablage war blockiert. Text ist markiert – mit Strg+C kopieren." }), ta, h("div", { class: "ytx-row" }, closeBtn)));
+    const modal = h("div", { class: "ytx-modal", "data-ytx-own": "" }, h("div", null, h("b", { text: title2 }), h("span", { class: "ytx-note", text: "Die Zwischenablage war blockiert. Der Text ist markiert, kopiere ihn mit Strg+C." }), ta, h("div", { class: "ytx-row" }, closeBtn)));
     modal.addEventListener("click", (e) => e.target === modal && close());
     modal.addEventListener("keydown", (e) => {
       e.stopPropagation();
@@ -5033,7 +5167,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
   function initMenuDismiss() {
     listen(document, "pointerdown", (e) => {
-      if (openMenu && !e.composedPath().includes(openMenu) && !e.composedPath().includes(openMenu.__anchor)) closeMenu();
+      if (openMenu && !e.composedPath().includes(openMenu) && !e.composedPath().includes(openMenu.__scrim) && !e.composedPath().includes(openMenu.__anchor)) closeMenu();
     }, true);
     listen(document, "keydown", (e) => e.key === "Escape" && closeMenu(), true);
     listen(window, "resize", closeMenu);
@@ -5046,7 +5180,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
 
   // src/features/youtube/subGroups/index.js
   var cards = () => site2.filters;
-  var channelRefOf2 = (card2) => site2.channels.channelRefOf(card2);
+  var channelRefOf2 = (card) => site2.channels.channelRefOf(card);
   var channelPageInfo2 = () => site2.channels.channelPageInfo();
   var subscribedChannels2 = () => site2.channels.subscribedChannels();
   var readCard2 = (el) => cards().readCard(el);
@@ -5120,9 +5254,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         let hidden = 0;
         let learned = false;
         for (const el of outerCards()) {
-          const card2 = readCard2(el);
-          if (!card2) continue;
-          const ch = channelRefOf2(card2);
+          const card = readCard2(el);
+          if (!card) continue;
+          const ch = channelRefOf2(card);
           checked++;
           if (groupsOf(ch, data2).length && enrich(data2, ch)) learned = true;
           const show = ctx.nav.page !== "subscriptions" || visibleIn(ch, active, data2);
@@ -5174,7 +5308,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         create: () => {
           const b = button({
             label: "Gruppen",
-            icon: "☰",
+            icon: "list",
             title: "Kanal einer Abo-Gruppe zuordnen",
             onClick: () => {
               const ch = channelPageInfo2();
@@ -5654,7 +5788,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   // src/panel/styles.js
   var PANEL_CSS = `
 :host { all: initial; }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--tone2) transparent; }
 .panel {
   --bg: var(--yt-sys-color-baseline--menu-background, #212121);
   --bg2: var(--yt-sys-color-baseline--raised-background, #2a2a2a);
@@ -5663,69 +5797,52 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   --line: var(--yt-sys-color-baseline--outline, rgba(255,255,255,.12));
   --hover: var(--yt-sys-color-baseline--additive-background, rgba(255,255,255,.08));
   --accent: var(--yt-sys-color-baseline--call-to-action, #3ea6ff);
-  --ok: #3fb950; --warn: #d29922; --fail: #f85149; --skip: #6e7681;
+  --tone: color-mix(in srgb, var(--fg) 8%, transparent); --tone2: color-mix(in srgb, var(--fg) 15%, transparent); --ok: #3fb950; --warn: #d29922; --fail: #f85149; --skip: #6e7681;
   position: fixed; z-index: 2250; top: 64px; right: 12px; bottom: 12px; width: min(440px, calc(100vw - 24px));
   min-width: min(300px, calc(100vw - 16px)); min-height: min(220px, calc(100vh - 16px)); max-width: calc(100vw - 16px); max-height: calc(100vh - 16px);
-  display: flex; flex-direction: column; overflow: auto; resize: both; border-radius: 14px;
-  font: 400 13px/1.4 Roboto, "Segoe UI", Arial, sans-serif; color: var(--fg); background: var(--bg);
+  display: flex; flex-direction: column; overflow: hidden; resize: both; border-radius: 16px;
+  font: 400 14px/1.45 Roboto, "Segoe UI", Arial, sans-serif; color: var(--fg); background: var(--bg);
   box-shadow: 0 8px 40px rgba(0,0,0,.45); border: 1px solid var(--line);
 }
 .panel[hidden] { display: none; }
-header { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: move; user-select: none; touch-action: none; }
+header { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 8px 8px 16px; cursor: move; user-select: none; touch-action: none; }
 header select, header button { cursor: pointer; }
-header .logo { font-weight: 700; font-size: 15px; letter-spacing: .02em; }
-header select { flex: 1; min-width: 0; }
-.iconbtn { width: 30px; height: 30px; border: 0; border-radius: 50%; background: none; color: var(--fg2); cursor: pointer; font-size: 16px; }
+header .logo { font-weight: 700; font-size: 20px; line-height: 1.2; }
+header select { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--fg2); cursor: pointer; font-size: 16px; }
 .iconbtn:hover { background: var(--hover); color: var(--fg); }
-nav { flex: none; display: flex; flex-wrap: wrap; gap: 2px 2px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-nav button { flex: none; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--fg2); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
-nav button:hover { background: var(--hover); color: var(--fg); }
-nav button[aria-selected="true"] { background: var(--fg); color: var(--bg); }
-@media (pointer: coarse) {
-  .panel { font-size: 14px; }
-  nav button { padding: 9px 12px; font-size: 13px; }
-  .seg button { padding: 8px 10px; font-size: 12px; }
-  .switch { width: 44px; height: 26px; border-radius: 13px; }
-  .switch::after { width: 20px; height: 20px; }
-  .switch[aria-checked="true"]::after { transform: translateX(18px); }
-  .btn { padding: 8px 12px; font-size: 13px; }
-  .btn.tiny { padding: 6px 9px; }
-  .chip { padding: 7px 11px; font-size: 12px; }
-  .iconbtn { width: 38px; height: 38px; }
-  select, input[type="text"], input[type="number"], input[type="search"] { padding: 8px 10px; font-size: 14px; }
-  input[type="range"] { width: 110px; }
-}
-main { flex: 1 1 auto; min-height: 120px; overflow: auto; padding: 10px 12px 20px; }
-footer { flex: none; padding: 6px 12px 6px 12px; padding-right: 22px; border-top: 1px solid var(--line); color: var(--fg2); font-size: 11px; display: flex; justify-content: space-between; gap: 8px; }
-h3 { margin: 16px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--fg2); }
+nav { flex: none; display: flex; gap: 4px; padding: 4px 16px 0; overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -1px var(--line); }
+nav button { flex: none; padding: 10px 8px; border: 0; background: none; color: var(--fg2); cursor: pointer; font: 500 14px/1.2 inherit; font-family: inherit; white-space: nowrap; box-shadow: inset 0 -3px transparent; }
+nav button:hover { color: var(--fg); }
+nav button:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+nav button[aria-selected="true"] { color: var(--fg); box-shadow: inset 0 -3px var(--fg); }
+main { flex: 1 1 auto; min-height: 120px; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
+footer { flex: none; padding: 6px 24px 8px 16px; color: var(--fg2); font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+h3 { margin: 28px 0 8px; font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--fg); }
 h3:first-child { margin-top: 4px; }
-details { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; background: var(--bg2); }
-details > summary { list-style: none; cursor: pointer; padding: 8px 10px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+details { border-bottom: 1px solid var(--line); }
+details > summary { list-style: none; cursor: pointer; padding: 14px 0; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
 details > summary::-webkit-details-marker { display: none; }
-details > summary::before { content: '▸'; color: var(--fg2); transition: transform .15s; }
-details[open] > summary::before { transform: rotate(90deg); }
-details > summary .count { margin-left: auto; color: var(--fg2); font-weight: 400; font-size: 11px; }
-details > .body { padding: 2px 10px 8px; }
-.row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
-details .row:first-child, .card .row:first-child { border-top: 0; }
+details > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 4px; border: solid var(--fg2); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+details[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+details > summary .count { margin-left: auto; color: var(--fg2); font-weight: 400; font-size: 13px; }
+details > summary:not(:has(.count))::after { margin-left: auto; }
+details > .body { padding: 0 0 12px; }
+.row { display: flex; align-items: center; gap: 16px; padding: 9px 0; }
 .row .label { flex: 1; min-width: 0; }
-.row .label small { display: block; color: var(--fg2); font-size: 11px; margin-top: 1px; }
+.row .label small { display: block; color: var(--fg2); font-size: 12px; line-height: 1.4; margin-top: 2px; }
 .row.stack { flex-direction: column; align-items: stretch; gap: 6px; }
-.badge { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 10px; line-height: 16px; vertical-align: 1px; margin-left: 4px; background: var(--hover); color: var(--fg2); }
+.badge { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 11px; line-height: 18px; vertical-align: 1px; margin-left: 6px; background: var(--tone); color: var(--fg2); }
 .badge.radical { background: rgba(248,81,73,.15); color: var(--fail); }
 .badge.hits { min-width: 18px; text-align: center; }
 .badge.hits.zero { opacity: .45; }
-.seg { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; padding: 4px 8px; background: none; color: var(--fg2); cursor: pointer; font: 500 11px/1.2 inherit; font-family: inherit; }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button:hover { background: var(--hover); color: var(--fg); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.seg button[aria-pressed="true"][data-mode="hide"] { background: var(--fail); }
-.seg button[aria-pressed="true"][data-mode="dim"] { background: var(--warn); color: #111; }
-.seg button[aria-pressed="true"][data-mode="collapse"] { background: #8957e5; }
-.seg button[aria-pressed="true"][data-mode="show"] { background: var(--hover); color: var(--fg); }
+.seg { display: inline-flex; flex: none; padding: 2px; border-radius: 10px; background: var(--tone); }
+.seg button { border: 0; border-radius: 8px; padding: 6px 9px; background: none; color: var(--fg2); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
 select, input[type="text"], input[type="number"], input[type="search"], textarea {
-  font: inherit; color: var(--fg); background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; min-width: 0; }
+  font: inherit; color: var(--fg); background: var(--tone); border: 1px solid transparent; border-radius: 10px; padding: 7px 10px; min-width: 0; }
+select option { color: var(--fg); background: var(--bg); }
 select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 textarea { width: 100%; min-height: 64px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 input[type="number"] { width: 90px; }
@@ -5734,29 +5851,28 @@ input[type="color"] { width: 34px; height: 26px; padding: 0; border: 1px solid v
 input[type="range"] { width: 130px; accent-color: var(--accent); }
 .val { width: 58px; text-align: right; color: var(--fg2); font-variant-numeric: tabular-nums; font-size: 12px; }
 .val.set { color: var(--fg); font-weight: 500; }
-.switch { position: relative; flex: none; width: 34px; height: 20px; border-radius: 10px; border: 0; background: var(--line); cursor: pointer; transition: background .15s; }
-.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.switch { position: relative; flex: none; width: 40px; height: 24px; border-radius: 12px; border: 0; background: var(--tone2); cursor: pointer; transition: background .15s; }
+.switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--fg2); transition: transform .15s; }
 .switch[aria-checked="true"] { background: var(--accent); }
-.switch[aria-checked="true"]::after { transform: translateX(14px); }
-.btn { border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; background: var(--bg2); color: var(--fg); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
-.btn:hover { background: var(--hover); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.switch[aria-checked="true"]::after { transform: translateX(16px); background: var(--bg); }
+.btn { border: 0; border-radius: 18px; padding: 9px 14px; background: var(--tone); color: var(--fg); cursor: pointer; font: 500 13px/1.2 inherit; font-family: inherit; }
+.btn:hover { background: var(--tone2); }
+.btn.primary { background: var(--fg); color: var(--bg); }
 .btn.danger { color: var(--fail); }
-.btn.tiny { padding: 2px 6px; font-size: 11px; }
-.btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.btn.tiny { padding: 6px 10px; font-size: 12px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .reset { border: 0; background: none; color: var(--fg2); cursor: pointer; font-size: 13px; padding: 2px 4px; visibility: hidden; }
 .reset.on { visibility: visible; }
 .reset:hover { color: var(--fg); }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.chip { border: 1px solid var(--line); border-radius: 12px; padding: 3px 9px; background: none; color: var(--fg2); cursor: pointer; font: 500 11px/1.2 inherit; font-family: inherit; }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.card { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; background: var(--bg2); }
-.card > .head { display: flex; align-items: center; gap: 8px; padding: 9px 10px; }
-.card > .head .title { flex: 1; font-weight: 500; }
-.card > .desc { padding: 0 10px 6px; color: var(--fg2); font-size: 12px; }
-.card > .settings { padding: 0 10px 8px; }
-.status { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
-.status:first-child { border-top: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 0; border-radius: 8px; padding: 7px 11px; background: var(--tone); color: var(--fg); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.card { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.card > .head { display: flex; align-items: center; gap: 8px; }
+.card > .head .title { flex: 1; font-size: 15px; font-weight: 500; }
+.card > .desc { padding: 4px 56px 0 0; color: var(--fg2); font-size: 13px; }
+.card > .settings { padding: 4px 0 0; }
+.status { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
 .dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--skip); }
 .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.fail { background: var(--fail); }
 .status .txt { flex: 1; min-width: 0; }
@@ -5772,6 +5888,37 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
 .profiles .row .label b { font-weight: 500; }
 .kbd { font-family: ui-monospace, Consolas, monospace; font-size: 11px; padding: 3px 8px; min-width: 90px; text-align: center; }
 .kbd.rec { outline: 2px solid var(--accent); }
+/* handy: ein blatt von unten, volle breite, zeilen in daumengroesse */
+@media (max-width: 600px) {
+  .panel { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: auto !important; max-width: none; height: 88vh !important; max-height: 88vh; resize: none; border: 0; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 100vmax rgba(0,0,0,.6); }
+  header { cursor: default; padding: 16px 8px 8px 20px; }
+  nav { padding: 4px 12px 0; }
+  main { padding: 12px 20px 32px; }
+  footer { padding: 8px 20px 12px; }
+  /* auswahl mit mehreren stufen passt nicht neben den text */
+  .row:has(> .seg) { flex-wrap: wrap; gap: 8px; }
+  .row:has(> .seg) > .label { flex-basis: 100%; }
+  .row:has(> .seg) > .seg { flex: 1; }
+  .row > .seg button { flex: 1; }
+  .row:has(> select) { flex-wrap: wrap; gap: 8px; }
+  .row:has(> select) > .label { flex-basis: 100%; }
+  .row > select { flex: 1; width: 100%; }
+}
+@media (pointer: coarse) {
+  .panel { font-size: 15px; }
+  nav button { padding: 13px 10px; }
+  .seg button { padding: 10px 9px; font-size: 13px; }
+  .switch { width: 52px; height: 32px; border-radius: 16px; }
+  .switch::after { top: 6px; left: 6px; width: 20px; height: 20px; }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .btn { padding: 12px 16px; border-radius: 22px; font-size: 14px; }
+  .btn.tiny { padding: 9px 12px; font-size: 13px; }
+  .chip { padding: 10px 12px; font-size: 13px; }
+  .iconbtn { width: 44px; height: 44px; }
+  .row .label small { font-size: 13px; }
+  select, input[type="text"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
+  input[type="range"] { width: 120px; }
+}
 .log { font-family: ui-monospace, Consolas, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-word; color: var(--fg2); max-height: 200px; overflow: auto; }
 `;
 
@@ -5844,9 +5991,9 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   }
 
   // src/features/stats/charts.js
-  var NS = "http://www.w3.org/2000/svg";
+  var NS2 = "http://www.w3.org/2000/svg";
   function s(tag2, attrs = {}, ...kids) {
-    const el = document.createElementNS(NS, tag2);
+    const el = document.createElementNS(NS2, tag2);
     for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
     for (const c of kids.flat()) if (c) el.append(c);
     return el;
@@ -5999,13 +6146,19 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   var change = (cur, prev2) => prev2 ? `${cur >= prev2 ? "+" : "−"}${Math.round(Math.abs(cur / prev2 - 1) * 100)} %` : null;
   var VIEW_CSS = `
 .st { display: flex; flex-direction: column; gap: 4px; }
-.st .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.st .nav { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
-.st .nav button { border: 1px solid var(--line); background: none; color: var(--fg); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; }
-.st .nav span { min-width: 90px; text-align: center; font-weight: 500; }
-.st .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; margin: 6px 0; }
-.st .kpi { background: var(--hover); border-radius: 10px; padding: 8px 10px; }
-.st .kpi b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.st .bar { display: flex; flex-direction: column; gap: 10px; }
+.st .bar .chips { display: flex; gap: 6px; flex-wrap: nowrap; }
+.st .bar .chips .chip { flex: 1; justify-content: center; text-align: center; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+.st .nav { display: flex; align-items: center; justify-content: space-between; }
+.st .nav button { border: 0; background: var(--hover); color: var(--fg); border-radius: 50%; width: 36px; height: 36px; font-size: 18px; line-height: 1; cursor: pointer; }
+.st .nav button:disabled { opacity: .35; }
+.st .nav span { font-weight: 600; }
+.st.full .bar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.st.full .nav { gap: 12px; }
+.st .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 6px; }
+.st.full .kpis { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.st .kpi { background: var(--hover); border-radius: 12px; padding: 12px 14px; }
+.st .kpi b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .st .kpi small { color: var(--fg2); }
 .st .kpi .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 .st .cols { display: grid; gap: 4px 20px; }
@@ -6037,7 +6190,7 @@ ${VIEW_CSS}
 .fullv header { cursor: default; }
 .fullv main { padding: 12px 16px 40px; max-width: 1100px; width: 100%; margin: 0 auto; }
 .fullv .chart:not(.small) { max-width: 760px; margin: 0 auto; }`;
-    const close = h("button", { class: "iconbtn", title: "Schließen", text: "✕" });
+    const close = h("button", { class: "iconbtn", title: "Schließen", "aria-label": "Schließen" }, icon("close", 22));
     close.addEventListener("click", closeFull);
     const main = h("main");
     shadow.append(style, h("div", { class: "panel fullv" }, h("header", null, h("span", { class: "logo", text: "ytx Statistik" }), h("span", { style: { flex: "1" } }), close), main));
@@ -6071,7 +6224,7 @@ ${VIEW_CSS}` });
         h("div", { class: "chips" }, ...KINDS.map(([k, l]) => chip(l, ui.kind === k, () => (ui.kind = k, ui.offset = 0, draw())))),
         ui.kind === "all" ? null : h("div", { class: "nav" }, prev2, h("span", { text: p.label }), next),
         noSrc ? null : h("div", { class: "chips" }, ...SRCS.map(([k, l]) => chip(l, ui.src === k, () => (ui.src = k, draw())))),
-        onFull ? h("button", { type: "button", class: "chip", text: "⤢ Groß", onclick: onFull }) : null
+        onFull ? h("button", { type: "button", class: "chip", text: "Große Ansicht", onclick: onFull }) : null
       );
     }
     const events = () => {
@@ -6084,7 +6237,7 @@ ${VIEW_CSS}` });
       box2.scrollIntoView?.({ block: "start" });
     };
     function kpi(label, value, sub, color2) {
-      return h("div", { class: "kpi" }, h("b", { text: value }), h("small", null, color2 ? h("span", { class: "dot", style: { background: color2 } }) : null, label, sub ? ` · ${sub}` : ""));
+      return h("div", { class: "kpi" }, h("b", { text: value }), h("small", null, color2 ? h("span", { class: "dot", style: { background: color2 } }) : null, label, sub ? h("small", { style: { display: "block" }, text: sub }) : ""));
     }
     function sideSection(r, src2) {
       const side = r[src2];
@@ -7384,7 +7537,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
               position: "before",
               when: available,
               create: () => {
-                const sb = splitButton({ label: "Transkript", icon: "⧉", title: "Transkript kopieren (Alt+T)", onMain: () => copy(s2.format, currentTrack2(), sb.main), onMenu: (more) => openMenu3(more) });
+                const sb = splitButton({ label: "Transkript", icon: "copy", title: "Transkript kopieren (Alt+T)", onMain: () => copy(s2.format, currentTrack2(), sb.main), onMenu: (more) => openMenu3(more) });
                 return sb;
               }
             })
@@ -7398,7 +7551,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
               position: "append",
               when: available,
               create: () => {
-                const b = button({ label: "Kopieren", icon: "⧉", small: true, title: "Komplettes Transkript kopieren", onClick: () => copy(s2.format, currentTrack2(), b) });
+                const b = button({ label: "Kopieren", icon: "copy", small: true, title: "Komplettes Transkript kopieren", onClick: () => copy(s2.format, currentTrack2(), b) });
                 b.style.marginLeft = "8px";
                 return b;
               }
@@ -7445,11 +7598,11 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
         });
         list.append(item);
         const ref = [...list.children].find((c) => c !== item && c.querySelector("svg") && c.getClientRects().length);
-        const icon = ref?.querySelector("svg");
+        const icon2 = ref?.querySelector("svg");
         const label = ref && [...ref.querySelectorAll("span, yt-formatted-string, div")].find((x) => x.children.length === 0 && x.textContent.trim());
-        if (icon && label) {
+        if (icon2 && label) {
           const box2 = item.getBoundingClientRect();
-          const ir = icon.getBoundingClientRect();
+          const ir = icon2.getBoundingClientRect();
           const lr = label.getBoundingClientRect();
           const cs = getComputedStyle(label);
           Object.assign(item.style, { paddingLeft: `${Math.max(0, ir.left - box2.left)}px`, gap: `${Math.max(0, lr.left - ir.right)}px`, minHeight: `${ref.getBoundingClientRect().height}px`, font: cs.font, color: cs.color });
@@ -7469,14 +7622,14 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
         for (const old of qsa(".ytx-yt-item")) old.remove();
         menuFor = null;
         if (!s2.placement.includes("menu")) return;
-        const card2 = t.closest(videoMenu3.cards);
+        const card = t.closest(videoMenu3.cards);
         let videoId = null;
-        if (card2) {
-          const c = readCard4(card2);
+        if (card) {
+          const c = readCard4(card);
           if (c?.kind === "video" && !c.live) videoId = c.videoId;
         } else if (ctx.nav.page === "watch" && t.closest(videoMenu3.watchOwn)) videoId = ctx.nav.videoId;
         if (!videoId) return;
-        menuFor = { videoId, card: card2 };
+        menuFor = { videoId, card };
         waitFor(() => videoMenu3.lists.map((sel) => qsa(sel).find(isVisible)).find(Boolean), { timeout: 2500, interval: 60 }).then((list) => {
           if (list && menuFor?.videoId === videoId && !qs(".ytx-yt-item", list)) addItem(list);
         });
@@ -8248,10 +8401,10 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           node.style.color = over ? "var(--yt-sys-color-baseline--call-to-action, #3ea6ff)" : "";
         }
       });
-      let card2 = null;
+      let card = null;
       const closeCard = () => {
-        card2?.remove();
-        card2 = null;
+        card?.remove();
+        card = null;
       };
       const remind = (kind) => {
         closeCard();
@@ -8275,8 +8428,8 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           actions2.append(button({ label: "+1 Stunde", small: true, onClick: keep((r) => r.limitNext = todaySec() + 3600) }));
           actions2.append(button({ label: "Heute ignorieren", small: true, onClick: keep((r) => r.limitOff = true) }));
         } else actions2.append(button({ label: "Weiter", small: true, onClick: closeCard }));
-        card2 = h("div", { class: "ytx-wt-card", role: "status", "data-ytx-own": "" }, h("b", { text: title2 }), h("div", { text }), actions2);
-        document.body.append(card2);
+        card = h("div", { class: "ytx-wt-card", role: "status", "data-ytx-own": "" }, h("b", { text: title2 }), h("div", { text }), actions2);
+        document.body.append(card);
       };
       ctx.css(`.ytx-wt-card { position: fixed; z-index: 2400; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(420px, 92vw); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px;
   font: 400 14px/1.4 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary, #f1f1f1); background: var(--yt-sys-color-baseline--menu-background, #282828); box-shadow: 0 6px 28px rgba(0,0,0,.45); border: 1px solid var(--yt-sys-color-baseline--outline, rgba(255,255,255,.12)); }
@@ -8507,7 +8660,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
         done2(link(`${meta().title} @ ${clock(t)}`, t), `Link bei ${clock(t)}`);
       };
       ctx.action("info.linkHere", () => ctx.nav.page === "watch" && linkHere());
-      const open = (anchor) => {
+      const open2 = (anchor) => {
         const m = meta();
         const hasChapters = watch3.chapters().length > 0;
         showMenu(anchor, [
@@ -8528,7 +8681,7 @@ ${chaptersText(true)}
         position: "before",
         when: () => ctx.nav.page === "watch",
         create: () => {
-          const b = button({ icon: "⎘", title: "Titel, Link, Kapitel oder Beschreibung kopieren", onClick: () => open(b) });
+          const b = button({ icon: "copy", title: "Titel, Link, Kapitel oder Beschreibung kopieren", onClick: () => open2(b) });
           b.style.marginLeft = "8px";
           return b;
         }
@@ -8561,15 +8714,15 @@ ${chaptersText(true)}
       const run2 = () => {
         count = 0;
         for (const bar of qsa(BARS.join(", "))) {
-          const pct2 = firstInt(bar.style.width);
+          const pct3 = firstInt(bar.style.width);
           const thumb = bar.closest("ytd-thumbnail, yt-thumbnail-view-model, ytm-thumbnail-cover, ytm-compact-thumbnail");
           if (!thumb) continue;
           let badge2 = thumb.querySelector(":scope > .ytx-badge");
-          if (pct2 == null || pct2 < s2.min) {
+          if (pct3 == null || pct3 < s2.min) {
             badge2?.remove();
             continue;
           }
-          const text = s2.doneLabel && pct2 >= 95 ? "✓ gesehen" : `${pct2} %`;
+          const text = s2.doneLabel && pct3 >= 95 ? "✓ gesehen" : `${pct3} %`;
           if (!badge2) {
             badge2 = h("span", { class: "ytx-badge", "data-ytx-own": "" });
             if (getComputedStyle(thumb).position === "static") thumb.style.position = "relative";
@@ -8632,9 +8785,9 @@ ${chaptersText(true)}
           when: () => ctx.nav.page === "watch",
           create: () => {
             const row2 = h("div", { style: { display: "inline-flex", gap: "6px", alignItems: "center", margin: s2.placement === "watch.titleRow" ? "8px 0" : "0 6px" } });
-            for (const [id, label, icon] of PROXY) {
+            for (const [id, label, icon2] of PROXY) {
               if (!s2.buttons.includes(id)) continue;
-              const b = button({ label: s2.labels ? label : "", icon, small: true, title: label, onClick: () => clickOriginal(id) });
+              const b = button({ label: s2.labels ? label : "", icon: icon2, small: true, title: label, onClick: () => clickOriginal(id) });
               b.dataset.proxy = id;
               row2.append(b);
             }
@@ -9336,12 +9489,12 @@ ${chaptersText(true)}
   var TAG_ATTRS = ["data-ytx-mguide", "data-ytx-mguide-section", "data-ytx-mshelf-kind", "data-ytx-mitem", "data-ytx-mchip", "data-ytx-mtab", "data-ytx-mpromo"];
   function guideName(d) {
     const id = d?.navigationEndpoint?.browseEndpoint?.browseId || "";
-    const icon = String(d?.icon?.iconType || "");
+    const icon2 = String(d?.icon?.iconType || "");
     if (id === "FEmusic_home") return "home";
     if (id === "FEmusic_explore") return "explore";
     if (id === "FEmusic_library_landing") return "library";
-    if (/immersive|samples/i.test(id) || /SAMPLES|SHORTS|IMMERSIVE/.test(icon)) return "samples";
-    if (/^SP|unlimited/i.test(id) || /UNLIMITED|PREMIUM|UPGRADE/.test(icon) || d?.navigationEndpoint?.urlEndpoint) return "upgrade";
+    if (/immersive|samples/i.test(id) || /SAMPLES|SHORTS|IMMERSIVE/.test(icon2)) return "samples";
+    if (/^SP|unlimited/i.test(id) || /UNLIMITED|PREMIUM|UPGRADE/.test(icon2) || d?.navigationEndpoint?.urlEndpoint) return "upgrade";
     return null;
   }
   function chipKind(d) {
@@ -9487,26 +9640,26 @@ ${chaptersText(true)}
   ];
 
   // src/registry/music/look.js
-  var T = (name) => `--ytmusic-${name}`;
+  var T2 = (name) => `--ytmusic-${name}`;
   var TOKEN_SCOPE2 = "html:root:root, html:root:root body, html:root:root ytmusic-app, html:root:root ytmusic-player-page, html:root:root ytmusic-player-bar";
   var LOOK_GROUPS2 = ["Farben", "Dichte", "Typografie", "Player", "Allgemein"];
   var colorControls2 = [
     {
       id: "bg",
       label: "Hintergrund",
-      tokens: [T("background"), T("general-background-c"), T("nav-bar"), T("player-page-background"), T("color-black4")],
+      tokens: [T2("background"), T2("general-background-c"), T2("nav-bar"), T2("player-page-background"), T2("color-black4")],
       extra: (v) => `html:root body, ytmusic-app-layout #nav-bar-background, ytmusic-app-layout #mini-guide-background, ytmusic-app-layout #guide-wrapper, ytmusic-browse-response #background, ytmusic-tabs.stuck { background-color: ${v} !important; }`
     },
-    { id: "raised", label: "Flächen & Karten", tokens: [T("brand-background-solid"), T("color-black1"), T("color-black2"), T("search-background"), T("horizontal-action-card-background")] },
+    { id: "raised", label: "Flächen & Karten", tokens: [T2("brand-background-solid"), T2("color-black1"), T2("color-black2"), T2("search-background"), T2("horizontal-action-card-background")] },
     { id: "menu", label: "Menüs & Dialoge", tokens: [], extra: (v) => `ytmusic-menu-popup-renderer, tp-yt-paper-listbox, ytmusic-dialog, tp-yt-paper-dialog, ytmusic-search-suggestions-section { background-color: ${v} !important; }` },
-    { id: "text", label: "Text", tokens: [T("text-primary"), T("color-white1"), "--yt-spec-text-primary", "--yt-spec-icon-active-other"] },
-    { id: "textSecondary", label: "Text gedimmt", tokens: [T("text-secondary"), T("overlay-text-secondary"), T("search-box-text-secondary"), "--yt-spec-text-secondary", "--yt-spec-icon-inactive"] },
-    { id: "accent", label: "Akzent & Links", tokens: [T("search-suggestion-focus-active")], extra: (v) => `ytmusic-app a.yt-simple-endpoint:hover, ytmusic-chip-cloud-chip-renderer[is-selected] { color: ${v} !important; }` },
-    { id: "outline", label: "Rahmen & Trenner", tokens: [T("divider"), T("guide-divider"), T("search-border"), T("search-bar-border-bauhaus")] },
+    { id: "text", label: "Text", tokens: [T2("text-primary"), T2("color-white1"), "--yt-spec-text-primary", "--yt-spec-icon-active-other"] },
+    { id: "textSecondary", label: "Text gedimmt", tokens: [T2("text-secondary"), T2("overlay-text-secondary"), T2("search-box-text-secondary"), "--yt-spec-text-secondary", "--yt-spec-icon-inactive"] },
+    { id: "accent", label: "Akzent & Links", tokens: [T2("search-suggestion-focus-active")], extra: (v) => `ytmusic-app a.yt-simple-endpoint:hover, ytmusic-chip-cloud-chip-renderer[is-selected] { color: ${v} !important; }` },
+    { id: "outline", label: "Rahmen & Trenner", tokens: [T2("divider"), T2("guide-divider"), T2("search-border"), T2("search-bar-border-bauhaus")] },
     {
       id: "playerBar",
       label: "Playerleiste",
-      tokens: [T("player-bar-background")],
+      tokens: [T2("player-bar-background")],
       extra: (v) => `ytmusic-player-bar, ytmusic-app-layout #player-bar-background { background: ${v} !important; }`
     },
     {
@@ -10149,7 +10302,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   var SKIP = "ytmusic-menu-renderer, ytmusic-like-button-renderer, ytmusic-toggle-button-renderer, tp-yt-paper-checkbox, input";
   var TEXT_LINK = "yt-formatted-string a";
   var MAX_MS = 8e3;
-  var CSS2 = `
+  var CSS3 = `
 .ytx-tap-load { position: fixed; z-index: 2; pointer-events: none; border-radius: 4px; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; }
 .ytx-tap-load::after { content: ''; width: 40%; max-width: 36px; aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; animation: ytx-tap-spin .7s linear infinite; will-change: transform; }
 @keyframes ytx-tap-spin { to { transform: rotate(360deg); } }
@@ -10220,7 +10373,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     start() {
       if (!window.__ytxNative) return () => {
       };
-      setCss("music.tap", CSS2);
+      setCss("music.tap", CSS3);
       let stop = () => {
       };
       const show = (row2) => {
@@ -10290,9 +10443,9 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   // src/behaviors/musicQueue.js
   var FN = "rendererStamperApplyChangeRecord_";
   var LISTS = ["contents", "automix-contents"];
-  var FIRST_MS = 300;
-  var STEP_MS = 60;
-  var STEP = 2;
+  var FIRST_MS = 350;
+  var STEP_MS = 80;
+  var STEP = 6;
   var closed = () => !document.querySelector("ytmusic-app-layout")?.hasAttribute("player-page-open");
   var dataOf2 = (el) => el?.polymerController?.data ?? el?.data;
   var idOf = (d) => d?.videoId || d?.primaryRenderer?.playlistPanelVideoRenderer?.videoId;
@@ -10333,45 +10486,61 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       if (!box2 || list.length - done2 <= STEP || !closed() && !was) return orig.apply(this, arguments);
       const job = { args: [prop, id, change2], n: done2, timer: 0 };
       const step = () => {
+        job.timer = 0;
+        if (closed()) return;
         job.n += STEP;
         if (job.n >= list.length) return finish(id);
         job.timer = setTimeout(step, STEP_MS);
         orig.call(host2, prop, id, { ...change2, value: list.slice(0, job.n) });
       };
-      job.timer = setTimeout(step, FIRST_MS);
+      job.go = () => {
+        if (!job.timer) job.timer = setTimeout(step, FIRST_MS);
+      };
       jobs.set(id, job);
+      if (!closed()) job.go();
     };
     host2[FN] = patched;
-    return () => {
+    const off = () => {
       for (const id of [...jobs.keys()]) finish(id);
       if (host2[FN] !== patched) return;
       if (own) host2[FN] = orig;
       else delete host2[FN];
     };
+    return { off, open: () => jobs.forEach((j) => j.go()) };
   }
   var musicQueue = {
     id: "m.lazyQueue",
     label: "Titel schneller anzeigen (App)",
-    description: "Beim Start eines Titels baut Music die Warteschlange in kleinen Schritten auf statt am Stück. Titel und Bild erscheinen früher, die Seite bleibt bedienbar",
+    description: "Beim Start eines Titels baut Music die Warteschlange erst auf, wenn der Player aufgeht. Titel und Bild erscheinen früher und das Scrollen bleibt flüssig",
     type: "toggle",
     default: true,
     start() {
       if (!window.__ytxNative) return () => {
       };
       const hooked2 = /* @__PURE__ */ new Map();
+      let watched = null;
+      const mo = new MutationObserver(() => {
+        if (!closed()) for (const h2 of hooked2.values()) h2.open();
+      });
       const look = () => {
-        for (const el of hooked2.keys()) if (!el.isConnected) hooked2.get(el)(), hooked2.delete(el);
+        for (const el of hooked2.keys()) if (!el.isConnected) hooked2.get(el).off(), hooked2.delete(el);
         for (const el of document.querySelectorAll("ytmusic-player-queue")) {
           if (hooked2.has(el)) continue;
-          const off = hook2(el);
-          if (off) hooked2.set(el, off);
+          const h2 = hook2(el);
+          if (h2) hooked2.set(el, h2);
+        }
+        const layout = document.querySelector("ytmusic-app-layout");
+        if (layout && layout !== watched) {
+          mo.disconnect();
+          mo.observe(watched = layout, { attributes: true, attributeFilter: ["player-page-open"] });
         }
       };
       look();
       const timer3 = setInterval(look, 1500);
       return () => {
         clearInterval(timer3);
-        for (const off of hooked2.values()) off();
+        mo.disconnect();
+        for (const h2 of hooked2.values()) h2.off();
       };
     }
   };
@@ -10661,7 +10830,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   }
   var adWaitSeen = { count: 0, lastMs: null };
   var MIN_WAIT_MS = 1500;
-  var CSS3 = `
+  var CSS4 = `
 .ytx-adwait{position:absolute;inset:0;z-index:60;display:grid;grid-template-rows:1fr 70px 1fr;justify-items:center;pointer-events:none;color:#fff;font:500 15px/1.3 Roboto,Arial,sans-serif;text-align:center;background:rgba(0,0,0,.55)}
 .ytx-adwait>div{display:flex;flex-direction:column;align-items:center;gap:4px}
 .ytx-adwait>div:first-child{grid-row:1;align-self:end}
@@ -10682,7 +10851,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       let timer3 = 0;
       let premium = null;
       const style = document.createElement("style");
-      style.textContent = CSS3;
+      style.textContent = CSS4;
       document.head.append(style);
       const hide = () => {
         clearInterval(timer3);
@@ -11123,9 +11292,9 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       cur = null;
       const dur = c.duration || c.meta?.durationSec || 0;
       if (c.samples < o.minSamples && c.listened < 1) return null;
-      const pct2 = dur ? Math.min(1, c.listened / dur) : 0;
+      const pct3 = dur ? Math.min(1, c.listened / dur) : 0;
       const reachedEnd = dur ? c.maxPos >= dur - o.endSlackSec : false;
-      const completed = pct2 >= o.completePct || reachedEnd && pct2 >= 0.5 || reason === "ended";
+      const completed = pct3 >= o.completePct || reachedEnd && pct3 >= 0.5 || reason === "ended";
       const skipped = !completed && (reason === "change" || reason === "skip");
       const meta = c.meta || {};
       const rec = {
@@ -11140,7 +11309,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
         endedAt: ts,
         listenedSec: Math.round(c.listened * 10) / 10,
         durationSec: dur ? Math.round(dur) : null,
-        percent: Math.round(pct2 * 1e3) / 1e3,
+        percent: Math.round(pct3 * 1e3) / 1e3,
         completed,
         skipped,
         quickSkip: skipped && c.listened < o.quickSkipSec,
@@ -11522,6 +11691,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   font: 500 18px/1 Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: transparent; flex: none; }
 .ytx-m-iconbtn:hover { color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.1); }
 .ytx-m-iconbtn[aria-pressed="true"] { color: #ffc83d; }
+.ytx-m-iconbtn .ytx-m-ico { display: inline-flex; }
 .ytx-m-iconbtn .ytx-m-lbl { font-size: 13px; margin-left: 6px; }
 .ytx-m-pill { all: initial; visibility: inherit; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 18px; cursor: pointer; user-select: none; white-space: nowrap;
   font: 500 14px/36px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.1); }
@@ -11636,8 +11806,8 @@ ytmusic-responsive-header-renderer .action-buttons { flex-wrap: wrap !important;
     onDispose(() => clearInterval(ti));
     onDispose(() => clearInterval(t));
   }
-  function iconButton({ icon, label, title: title2, pressed, onClick }) {
-    const b = h("button", { type: "button", class: "ytx-m-iconbtn", title: title2 || label || "", "aria-pressed": pressed == null ? void 0 : String(!!pressed) }, h("span", { text: icon }), label && h("span", { class: "ytx-m-lbl", text: label }));
+  function iconButton({ icon: icon2, label, title: title2, pressed, onClick }) {
+    const b = h("button", { type: "button", class: "ytx-m-iconbtn", title: title2 || label || "", "aria-pressed": pressed == null ? void 0 : String(!!pressed) }, h("span", { class: "ytx-m-ico" }, hasIcon(icon2) ? icon(icon2, 22) : icon2), label && h("span", { class: "ytx-m-lbl", text: label }));
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -11660,10 +11830,11 @@ ytmusic-responsive-header-renderer .action-buttons { flex-wrap: wrap !important;
 .wrap { position: fixed; z-index: 2200; top: 64px; right: 0; bottom: 72px; width: min(520px, 100vw); display: flex; flex-direction: column;
   font: 400 14px/1.4 Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: var(--ytx-m-bg, #121212); border-left: 1px solid rgba(255,255,255,.1); box-shadow: -8px 0 32px rgba(0,0,0,.45); }
 .wrap[hidden] { display: none; }
-header { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; }
-header h2 { flex: 1; margin: 0; font-size: 18px; font-weight: 500; }
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
-.tab, .chip { border: 0; cursor: pointer; padding: 5px 11px; border-radius: 14px; font: 500 12px/1.3 inherit; font-family: inherit; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.08); }
+header { display: flex; align-items: center; gap: 8px; padding: 14px 8px 8px 16px; }
+header h2 { flex: 1; margin: 0; font-size: 20px; font-weight: 700; }
+.tabs { flex: none; display: flex; gap: 8px; padding: 0 16px 10px; overflow-x: auto; scrollbar-width: none; }
+.tab { flex: none; white-space: nowrap; }
+.tab, .chip { border: 0; cursor: pointer; padding: 7px 12px; border-radius: 8px; font: 500 13px/1.3 inherit; font-family: inherit; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.08); }
 .tab:hover, .chip:hover { background: rgba(255,255,255,.16); }
 .tab[aria-selected="true"], .chip[aria-pressed="true"] { color: #000; background: #fff; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 14px 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
@@ -11681,11 +11852,11 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
 .row .title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
 .row .sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--ytmusic-text-secondary, #aaa); }
 .reasons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
-.reason { font-size: 10.5px; padding: 1px 6px; border-radius: 4px; color: var(--ytmusic-text-secondary, #bbb); background: rgba(255,255,255,.07); }
+.reason { font-size: 11px; padding: 2px 7px; border-radius: 4px; color: var(--ytmusic-text-secondary, #bbb); background: rgba(255,255,255,.07); }
 .acts { display: flex; gap: 2px; opacity: .55; }
 .row:hover .acts { opacity: 1; }
 @media (hover: none) { .acts { opacity: 1; } .ib { width: 38px; height: 38px; } .tab, .chip { padding: 8px 12px; font-size: 13px; } }
-.ib { border: 0; cursor: pointer; width: 30px; height: 30px; border-radius: 15px; font-size: 15px; color: inherit; background: transparent; }
+.ib { display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; cursor: pointer; width: 30px; height: 30px; border-radius: 15px; font-size: 15px; color: inherit; background: transparent; }
 .ib:hover { background: rgba(255,255,255,.12); }
 .btn { border: 0; cursor: pointer; padding: 6px 12px; border-radius: 16px; font: 500 12px/1.3 inherit; font-family: inherit; color: #000; background: #fff; }
 .btn.sec { color: inherit; background: rgba(255,255,255,.1); }
@@ -11693,13 +11864,18 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
 .menu { position: fixed; z-index: 10; min-width: 200px; padding: 6px 0; border-radius: 10px; background: #282828; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
 .menu button { display: block; width: 100%; padding: 7px 14px; border: 0; text-align: left; font: inherit; color: inherit; background: none; cursor: pointer; }
 .menu button:hover { background: rgba(255,255,255,.08); }
-.section-title { padding: 10px 10px 4px; font-size: 12px; font-weight: 500; letter-spacing: .03em; text-transform: uppercase; color: var(--ytmusic-text-secondary, #aaa); }
+.section-title { padding: 16px 10px 6px; font-size: 16px; font-weight: 700; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; padding: 4px 8px; }
 .card { cursor: pointer; min-width: 0; }
 .card img { width: 100%; aspect-ratio: 1; border-radius: 6px; object-fit: cover; background: rgba(255,255,255,.08); }
 .card .title { font-size: 12px; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .card .sub { font-size: 11px; color: var(--ytmusic-text-secondary, #aaa); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .new { color: #ffc83d; }
+@media (max-width: 600px) {
+  .wrap { z-index: 2350; left: 0; right: 0; top: 6vh; bottom: 0; width: auto; border: 0; border-radius: 24px 24px 0 0; box-shadow: 0 0 0 100vmax rgba(0,0,0,.6); }
+  .ib { width: 44px !important; height: 44px !important; border-radius: 22px; }
+  .row img, .row .ph { width: 48px; height: 48px; border-radius: 6px; }
+}
 `;
   function createDrawer({ title: title2, onClose }) {
     const host2 = h("ytx-music-drawer", { "data-ytx-own": "" });
@@ -11707,7 +11883,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     const style = document.createElement("style");
     style.textContent = DRAWER_CSS;
     const heading = h("h2", { text: title2 });
-    const close = h("button", { class: "ib", title: "Schließen", text: "✕" });
+    const close = h("button", { class: "ib", title: "Schließen", "aria-label": "Schließen" }, icon("close", 20));
     const tabs = h("div", { class: "tabs" });
     const tools = h("div", { class: "tools" });
     const main = h("main");
@@ -11777,8 +11953,8 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     const img = item.thumbnail ? h("img", { src: item.thumbnail, loading: "lazy", alt: "" }) : h("div", { class: "ph" });
     const sub = [artistNames(item), item.album?.name, item.durationSec ? formatDuration(item.durationSec) : null].filter(Boolean).join(" · ");
     const reasons = explain && item.reasons?.length ? h("div", { class: "reasons" }, ...item.reasons.slice(0, 4).map((r) => h("span", { class: "reason", text: r }))) : null;
-    const play = h("button", { class: "ib", title: "Abspielen", text: "▶" });
-    const more = h("button", { class: "ib", title: "Feedback und mehr", text: "⋯" });
+    const play = h("button", { class: "ib", title: "Abspielen" }, icon("play", 22));
+    const more = h("button", { class: "ib", title: "Feedback und mehr" }, icon("more", 22));
     play.addEventListener("click", (e) => {
       e.stopPropagation();
       onPlay?.(item);
@@ -11824,18 +12000,18 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     const round2 = f.type === "artist";
     const sub = f.type === "artist" ? "Künstler" : [TYPE_LABEL[f.type], (f.artists || []).map((a) => a.name).join(", ")].filter(Boolean).join(" · ");
     const img = f.thumbnail ? h("img", { src: f.thumbnail, loading: "lazy", alt: "", style: { width: "150px", height: "150px", borderRadius: round2 ? "50%" : "4px", objectFit: "cover", background: "rgba(255,255,255,.08)" } }) : h("div", { text: (f.name || "?").slice(0, 1).toUpperCase(), style: { width: "150px", height: "150px", borderRadius: round2 ? "50%" : "4px", background: "rgba(255,255,255,.08)", display: "flex", alignItems: "center", justifyContent: "center", font: "500 48px Roboto, Arial, sans-serif", color: C4.secondary } });
-    const card2 = h(
+    const card = h(
       "div",
       { title: f.name, style: { flex: "none", width: "150px", cursor: "pointer", color: C4.primary, font: "400 13px/1.35 Roboto, Arial, sans-serif", textAlign: round2 ? "center" : "left" } },
       img,
       h("div", { text: `${(f.weight ?? 1) > 1 ? "★ " : ""}${f.name || f.id}`, style: { marginTop: "6px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }),
       h("div", { text: sub, style: { color: C4.secondary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } })
     );
-    card2.addEventListener("click", (e) => {
+    card.addEventListener("click", (e) => {
       e.preventDefault();
       openFav(f);
     });
-    return card2;
+    return card;
   }
   var triedImages = /* @__PURE__ */ new Set();
   async function fillArtistImages(list, node) {
@@ -11955,7 +12131,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         anchor: "m.bar.middleButtons",
         position: "prepend",
         when: () => s2.barButton,
-        create: () => iconButton({ icon: "★", title: "Favorisieren", pressed: false, onClick: (e, b) => barMenu(b) }),
+        create: () => iconButton({ icon: "star", title: "Favorisieren", pressed: false, onClick: (e, b) => barMenu(b) }),
         update: (node) => refreshBar(node)
       });
       state2.page = ctx.mount({
@@ -11965,7 +12141,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         when: () => s2.pageButton && ["artist", "album", "playlist"].includes(ctx.nav.page),
         create: () => {
           const b = iconButton({
-            icon: "★",
+            icon: "star",
             label: "Favorit",
             pressed: false,
             onClick: async () => {
@@ -12835,7 +13011,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           });
           t.append(seedSel);
         }
-        const reload = h("button", { class: "btn sec", type: "button", text: "↻", title: "Neu berechnen" });
+        const reload = h("button", { class: "btn sec", type: "button", title: "Neu berechnen" }, icon("refresh", 18));
         reload.addEventListener("click", () => load5(true, true));
         t.append(reload);
         t.append(infoLine(prefs, session, disc));
@@ -12962,9 +13138,9 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           main.append(h("div", { class: "section-title", text: "Veröffentlichungen" }));
           const grid = h("div", { class: "grid" });
           for (const rel of r.releases.slice(0, 24)) {
-            const card2 = h("div", { class: "card", title: `${rel.artistName} · ${rel.title}` }, rel.thumbnail ? h("img", { src: rel.thumbnail, loading: "lazy", alt: "" }) : h("img", { alt: "" }), h("div", { class: ["title", rel.fresh && "new"], text: `${rel.fresh ? "● " : ""}${rel.title}` }), h("div", { class: "sub", text: `${rel.artistName}${rel.year ? ` · ${rel.year}` : ""}${rel.kind ? ` · ${rel.kind}` : ""}` }));
-            card2.addEventListener("click", () => openAlbum(rel.id));
-            grid.append(card2);
+            const card = h("div", { class: "card", title: `${rel.artistName} · ${rel.title}` }, rel.thumbnail ? h("img", { src: rel.thumbnail, loading: "lazy", alt: "" }) : h("img", { alt: "" }), h("div", { class: ["title", rel.fresh && "new"], text: `${rel.fresh ? "● " : ""}${rel.title}` }), h("div", { class: "sub", text: `${rel.artistName}${rel.year ? ` · ${rel.year}` : ""}${rel.kind ? ` · ${rel.kind}` : ""}` }));
+            card.addEventListener("click", () => openAlbum(rel.id));
+            grid.append(card);
           }
           main.append(grid);
         } else if (ui.tab === "releases") {
@@ -13030,8 +13206,8 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         else load5();
       }
       const offQueue = ytxQueue.on(() => drawer.isOpen && ui.tab === "queue" && drawQueue());
-      const T2 = { primary: "var(--ytmusic-text-primary, #fff)", secondary: "var(--ytmusic-text-secondary, #aaa)" };
-      const shelfTitle = (text, ...buttons) => h("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", margin: "8px 0 16px" } }, h("div", { text, style: { font: "700 24px/1.3 Roboto, Arial, sans-serif", color: T2.primary, marginRight: "8px" } }), ...buttons);
+      const T3 = { primary: "var(--ytmusic-text-primary, #fff)", secondary: "var(--ytmusic-text-secondary, #aaa)" };
+      const shelfTitle = (text, ...buttons) => h("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", margin: "8px 0 16px" } }, h("div", { text, style: { font: "700 24px/1.3 Roboto, Arial, sans-serif", color: T3.primary, marginRight: "8px" } }), ...buttons);
       const reacted = (check) => waitFor(check, { timeout: 6e3 });
       const openAlbum = async (id) => {
         const before = location.href;
@@ -13040,22 +13216,22 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       };
       const shelfRow = () => h("div", { style: { display: "flex", gap: "16px", overflowX: "auto", paddingBottom: "6px" } });
       const shelfCard = ({ img, title: title2, sub, highlight, song, onClick }) => {
-        const card2 = h(
+        const card = h(
           "div",
-          { "data-ytx-card": song ? "song" : "page", style: { flex: "none", width: "150px", cursor: "pointer", color: T2.primary, font: "400 13px/1.35 Roboto, Arial, sans-serif" } },
+          { "data-ytx-card": song ? "song" : "page", style: { flex: "none", width: "150px", cursor: "pointer", color: T3.primary, font: "400 13px/1.35 Roboto, Arial, sans-serif" } },
           img ? h("img", { src: img, loading: "eager", decoding: "async", alt: "", style: { width: "150px", height: "150px", borderRadius: "4px", objectFit: "cover", background: "rgba(255,255,255,.08)" } }) : h("div", { style: { width: "150px", height: "150px", borderRadius: "4px", background: "rgba(255,255,255,.08)" } }),
           h("div", { text: title2, style: { marginTop: "6px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: highlight ? "#ffc83d" : "inherit" } }),
-          h("div", { text: sub, title: sub, style: { color: T2.secondary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } })
+          h("div", { text: sub, title: sub, style: { color: T3.secondary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } })
         );
-        const im = card2.querySelector("img");
+        const im = card.querySelector("img");
         im?.addEventListener("error", () => {
           if (im.src.includes("/hq720.jpg")) im.src = im.src.replace("/hq720.jpg", "/mqdefault.jpg");
         }, { once: true });
-        card2.addEventListener("click", (e) => {
+        card.addEventListener("click", (e) => {
           e.preventDefault();
           setTimeout(onClick, 30);
         });
-        return card2;
+        return card;
       };
       const warmed = /* @__PURE__ */ new Set();
       function warmImages(items) {
@@ -13250,14 +13426,14 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           shuffle(target);
           return;
         }
-        const mix = iconButton({ icon: "↻", title: home.loading ? "Mischt …" : "Neu mischen", onClick: () => shuffle(target) });
+        const mix = iconButton({ icon: "refresh", title: home.loading ? "Mischt …" : "Neu mischen", onClick: () => shuffle(target) });
         mix.classList.toggle("ytx-m-spin", home.loading);
-        const play = iconButton({ icon: "▶", title: "Alle abspielen", onClick: () => home.picked.length && ytxQueue.play(home.picked, { title: modeLabel(home.mode) }) });
-        const more = iconButton({ icon: "⋯", title: "Mehr", onClick: (e, b) => moreMenu(b, target) });
+        const play = iconButton({ icon: "play", title: "Alle abspielen", onClick: () => home.picked.length && ytxQueue.play(home.picked, { title: modeLabel(home.mode) }) });
+        const more = iconButton({ icon: "more", title: "Mehr", onClick: (e, b) => moreMenu(b, target) });
         const head = h(
           "div",
           { style: { display: "flex", alignItems: "center", gap: "4px", margin: "4px 0 12px" } },
-          h("div", { text: modeLabel(home.mode), style: { flex: "1", minWidth: "0", font: "700 24px/1.3 Roboto, Arial, sans-serif", color: T2.primary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }),
+          h("div", { text: modeLabel(home.mode), style: { flex: "1", minWidth: "0", font: "700 24px/1.3 Roboto, Arial, sans-serif", color: T3.primary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }),
           mix,
           play,
           more
@@ -13273,7 +13449,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           } }));
         }
         const children = [chipBar(target), home.picking ? genrePicker(target) : null, head].filter(Boolean);
-        const hint = (text) => h("div", { text, style: { color: T2.secondary, font: "400 14px Roboto, Arial, sans-serif", margin: "0 0 16px" } });
+        const hint = (text) => h("div", { text, style: { color: T3.secondary, font: "400 14px Roboto, Arial, sans-serif", margin: "0 0 16px" } });
         if (home.note) children.push(hint(home.note));
         if (home.picked.length) children.push(row2);
         else if (!home.loading && home.mode !== "forYou") children.push(hint("Für diesen Mix gibt es gerade keine Titel. Probier einen anderen Chip."));
@@ -13414,11 +13590,14 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     return d.getTime();
   }
   var lastWeekStart = (now) => weekStart(weekStart(now) - DAY);
+  var MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
   function weekLabel(start) {
-    const end = new Date(start + 6 * DAY);
     const a = new Date(start);
-    const fmt = (d, withMonth) => `${d.getDate()}.${withMonth ? `${d.getMonth() + 1}.` : ""}`;
-    return `${fmt(a, a.getMonth() !== end.getMonth())}–${fmt(end, true)}${end.getFullYear()}`;
+    const b = new Date(start);
+    b.setDate(b.getDate() + 6);
+    const same2 = a.getMonth() === b.getMonth();
+    const year = a.getFullYear() === b.getFullYear() ? "" : ` ${a.getFullYear()}`;
+    return `${a.getDate()}.${same2 ? "" : ` ${MONTHS[a.getMonth()]}${year}`} bis ${b.getDate()}. ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
   }
   function weeklyRecap(plays, start, { limit = 5 } = {}) {
     const end = start + 7 * DAY;
@@ -13435,10 +13614,12 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     if (!week.length) return null;
     const artists = /* @__PURE__ */ new Map();
     const songs = /* @__PURE__ */ new Map();
+    const days = Array(7).fill(0);
     let listenedSec = 0;
     let skips = 0;
     for (const p of week) {
       listenedSec += p.listenedSec || 0;
+      days[(new Date(p.startedAt).getDay() + 6) % 7] += p.listenedSec || 0;
       if (p.skipped) skips++;
       const s2 = songs.get(p.videoId) || { videoId: p.videoId, title: p.title, artists: p.artists || [], plays: 0, listenedSec: 0 };
       s2.plays++;
@@ -13456,6 +13637,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       }
     }
     const byTime = (a, b) => b.listenedSec - a.listenedSec || b.plays - a.plays;
+    const byPlays = (a, b) => b.plays - a.plays || b.listenedSec - a.listenedSec;
     const all = [...artists.values()].sort(byTime);
     return {
       start,
@@ -13463,11 +13645,12 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       label: weekLabel(start),
       plays: week.length,
       listenedSec,
+      days,
       skipRate: week.length ? skips / week.length : 0,
       songCount: songs.size,
       artistCount: artists.size,
       topArtists: all.slice(0, limit),
-      topSongs: [...songs.values()].sort(byTime).slice(0, limit),
+      topSongs: [...songs.values()].sort(byPlays).slice(0, limit),
       newArtists: all.filter((a) => a.isNew).slice(0, 8),
       newArtistCount: all.filter((a) => a.isNew).length
     };
@@ -13482,62 +13665,87 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       ...r.topArtists.map((a, i) => `${i + 1}. ${a.name} (${fmt(a.listenedSec)})`),
       "",
       "Top-Songs",
-      ...r.topSongs.map((s2, i) => `${i + 1}. ${s2.title} – ${names(s2.artists)} (${s2.plays}×)`),
+      ...r.topSongs.map((s2, i) => `${i + 1}. ${s2.title}, ${names(s2.artists)} (${s2.plays}×)`),
       ...r.newArtists.length ? ["", `Neu entdeckt (${r.newArtistCount})`, names(r.newArtists)] : []
     ].join("\n");
   }
 
   // src/features/music/weekly.js
   var SEEN = "weeklySeen";
-  var card = null;
-  var CSS4 = `
-.ytx-m-recap { position: fixed; z-index: 2300; left: 16px; bottom: 88px; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 170px); overflow: auto; box-sizing: border-box; padding: 16px 18px; border-radius: 12px;
-  font: 400 13px/1.45 Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: var(--ytmusic-brand-background-solid, #212121); box-shadow: 0 8px 32px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.1); }
-.ytx-m-recap h3 { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
-.ytx-m-recap .sub { color: var(--ytmusic-text-secondary, #aaa); margin-bottom: 10px; }
-.ytx-m-recap .sec { margin: 10px 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ytmusic-text-secondary, #aaa); }
-.ytx-m-recap ol { margin: 0; padding-left: 20px; }
-.ytx-m-recap li { margin: 2px 0; }
-.ytx-m-recap .muted { color: var(--ytmusic-text-secondary, #aaa); }
-.ytx-m-recap .new { display: flex; flex-wrap: wrap; gap: 6px; }
-.ytx-m-recap .new button { all: initial; visibility: inherit; cursor: pointer; padding: 3px 9px; border-radius: 12px; font: 500 12px Roboto, Arial, sans-serif; color: #000; background: #ffc83d; }
-.ytx-m-recap .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-.ytx-m-recap .acts button { all: initial; visibility: inherit; cursor: pointer; padding: 6px 12px; border-radius: 16px; font: 500 12px Roboto, Arial, sans-serif; color: var(--ytmusic-text-primary, #fff); background: rgba(255,255,255,.12); }
-.ytx-m-recap .acts button.primary { color: #000; background: #fff; }
+  var DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  var CSS5 = `
+.ytx-rc-sum { font-size: 16px; }
+.ytx-rc-sum b { font-weight: 700; }
+.ytx-rc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 16px 0 0; }
+.ytx-rc-day { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--yx-fg2); }
+.ytx-rc-day i { display: flex; align-items: flex-end; width: 100%; height: 56px; border-radius: 6px; overflow: hidden; background: var(--yx-tone); }
+.ytx-rc-day i::after { content: ''; width: 100%; height: var(--v); background: color-mix(in srgb, var(--yx-fg) 45%, transparent); }
+.ytx-rc-day[data-top] { color: var(--yx-fg); font-weight: 500; }
+.ytx-rc-day[data-top] i::after { background: var(--yx-fg); }
+.ytx-rc h4 { margin: 28px 0 8px; font: 700 16px/1.3 Roboto, Arial, sans-serif; color: var(--yx-fg); }
+.ytx-rc-artist { padding: 7px 0; }
+.ytx-rc-artist > div { display: flex; gap: 12px; }
+.ytx-rc-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ytx-rc-num { flex: none; color: var(--yx-fg2); font-variant-numeric: tabular-nums; }
+.ytx-rc-artist > i { display: block; height: 4px; margin-top: 6px; border-radius: 2px; background: linear-gradient(var(--yx-fg), var(--yx-fg)) 0 0 / var(--v) 100% no-repeat var(--yx-tone); }
+.ytx-rc-song { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.ytx-rc-song img { flex: none; width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: var(--yx-tone); }
+.ytx-rc-song > div:not(.ytx-rc-num) { flex: 1; min-width: 0; }
+.ytx-rc-song .ytx-rc-name + .ytx-rc-name { font-size: 13px; color: var(--yx-fg2); }
+.ytx-rc-new { display: flex; flex-wrap: wrap; gap: 8px; }
+.ytx-rc-new > * { all: unset; box-sizing: border-box; max-width: 100%; height: 36px; padding: 0 14px; border-radius: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 500 14px/36px Roboto, Arial, sans-serif; color: var(--yx-fg); background: var(--yx-tone); }
+.ytx-rc-new > button { cursor: pointer; }
+.ytx-rc-new > button:hover, .ytx-rc-new > button:active { background: var(--yx-tone2); }
+.ytx-rc-new > button:focus-visible { outline: 2px solid var(--yx-fg); }
+.ytx-rc-new > span { padding: 0 4px; color: var(--yx-fg2); background: none; }
+.ytx-rc-empty { color: var(--yx-fg2); }
 `;
-  function closeRecap() {
-    card?.remove();
-    card = null;
+  var closeRecap = () => closeSheet();
+  var pct2 = (v, max) => `${max ? Math.max(v ? 4 : 0, Math.round(v / max * 100)) : 0}%`;
+  function recapBody(r) {
+    const line = (cls, text) => h("div", { class: cls, text });
+    const withVar = (el, v) => {
+      el.style.setProperty("--v", v);
+      return el;
+    };
+    const maxDay = Math.max(...r.days);
+    const maxArtist = r.topArtists[0]?.listenedSec || 0;
+    const more = r.newArtistCount - r.newArtists.length;
+    return h(
+      "div",
+      { class: "ytx-rc" },
+      h("div", { class: "ytx-rc-sum" }, h("b", { text: formatDuration(r.listenedSec) }), ` gehört, ${r.songCount} Titel von ${r.artistCount} Künstlern`),
+      h("div", { class: "ytx-rc-days" }, ...r.days.map((sec, i) => withVar(h("div", { class: "ytx-rc-day", "data-top": maxDay > 0 && sec === maxDay, title: formatDuration(sec) }, h("i"), DAYS[i]), pct2(sec, maxDay)))),
+      h("h4", { text: "Am längsten gehört" }),
+      ...r.topArtists.map((a) => withVar(h("div", { class: "ytx-rc-artist" }, h("div", null, line("ytx-rc-name", a.name), line("ytx-rc-num", formatDuration(a.listenedSec))), h("i")), pct2(a.listenedSec, maxArtist))),
+      h("h4", { text: "Am häufigsten gespielt" }),
+      ...r.topSongs.map((s2) => h(
+        "div",
+        { class: "ytx-rc-song" },
+        h("img", { src: `https://i.ytimg.com/vi/${encodeURIComponent(s2.videoId)}/mqdefault.jpg`, alt: "", loading: "lazy" }),
+        h("div", null, line("ytx-rc-name", s2.title), line("ytx-rc-name", s2.artists.map((a) => a.name).join(", "))),
+        line("ytx-rc-num", `${s2.plays}×`)
+      )),
+      h("h4", { text: "Neu entdeckt" }),
+      r.newArtists.length ? h(
+        "div",
+        { class: "ytx-rc-new" },
+        ...r.newArtists.map((a) => a.id ? h("button", { type: "button", text: a.name, onclick: () => {
+          closeSheet();
+          navigateEndpoint(endpoints.browse(a.id, null, "ARTIST"));
+        } }) : h("div", { text: a.name })),
+        more > 0 && h("span", { text: `und ${more} weitere` })
+      ) : line("ytx-rc-empty", "Diese Woche war kein neuer Künstler dabei.")
+    );
   }
   function render2(r) {
-    closeRecap();
-    const style = h("style", { text: CSS4 });
-    const who = (s2) => s2.artists.map((a) => a.name).join(", ");
-    const newBox = h("div", { class: "new" });
-    for (const a of r.newArtists) {
-      const b = h("button", { type: "button", title: a.id ? "Künstlerseite öffnen" : "", text: a.name });
-      if (a.id) b.addEventListener("click", () => navigateEndpoint(endpoints.browse(a.id, null, "ARTIST")));
-      newBox.append(b);
-    }
-    const copy = h("button", { type: "button", text: "Als Text kopieren" });
-    copy.addEventListener("click", async () => toast(await copyText(recapText(r, formatDuration)) ? "Rückblick kopiert" : "Kopieren fehlgeschlagen"));
-    const close = h("button", { type: "button", class: "primary", text: "Schließen" });
-    close.addEventListener("click", closeRecap);
-    card = h(
-      "div",
-      { class: "ytx-m-recap", role: "dialog", "data-ytx-own": "" },
-      style,
-      h("h3", { text: "Deine Musikwoche" }),
-      h("div", { class: "sub", text: `${r.label} · ${formatDuration(r.listenedSec)} · ${r.plays} Wiedergaben · ${r.artistCount} Künstler` }),
-      h("div", { class: "sec", text: "Top-Künstler" }),
-      h("ol", null, ...r.topArtists.map((a) => h("li", null, a.name, h("span", { class: "muted", text: ` · ${formatDuration(a.listenedSec)}` })))),
-      h("div", { class: "sec", text: "Top-Songs" }),
-      h("ol", null, ...r.topSongs.map((s2) => h("li", null, s2.title, h("span", { class: "muted", text: ` – ${who(s2)} · ${s2.plays}×` })))),
-      h("div", { class: "sec", text: r.newArtistCount ? `Neu entdeckt · ${r.newArtistCount}` : "Neu entdeckt" }),
-      r.newArtists.length ? newBox : h("div", { class: "muted", text: "Diese Woche keine neuen Künstler. Im Mix-Fenster unter „Noch nie gehört“ gibt es Vorschläge." }),
-      h("div", { class: "acts" }, copy, close)
-    );
-    document.body.append(card);
+    openSheet({
+      title: "Deine Musikwoche",
+      sub: r.label,
+      css: CSS5,
+      body: recapBody(r),
+      actions: [{ icon: "copy", label: "Als Text kopieren", run: async () => toast(await copyText(recapText(r, formatDuration)) ? "Rückblick kopiert" : "Kopieren fehlgeschlagen") }]
+    });
   }
   async function showRecap(start = lastWeekStart(Date.now())) {
     const plays = await music.history.list({ from: 0 });
@@ -13651,7 +13859,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         anchor: "m.bar.middleButtons",
         position: "prepend",
         when: () => s2.button,
-        create: () => iconButton({ icon: "☾", title: "Sleep-Timer", pressed: false, onClick: (e, b) => menu(b) }),
+        create: () => iconButton({ icon: "moon", title: "Sleep-Timer", pressed: false, onClick: (e, b) => menu(b) }),
         update: (node) => {
           node.setAttribute("aria-pressed", String(active()));
           const l = label();
@@ -13988,8 +14196,8 @@ ${data2.source}` : ""].join("\n").trim();
         position: "before",
         when: () => !!lyricsData()?.available,
         create: () => {
-          const main = h("button", { type: "button", class: "ytx-m-pill", text: "⧉ Songtext kopieren" });
-          const more = h("button", { type: "button", class: "ytx-m-pill", text: "▾", title: "Format wählen" });
+          const main = h("button", { type: "button", class: "ytx-m-pill", title: "Songtext kopieren" }, icon("copy", 18), "Songtext kopieren");
+          const more = h("button", { type: "button", class: "ytx-m-pill", title: "Format wählen" }, icon("down", 20));
           main.addEventListener("click", (e) => {
             e.stopPropagation();
             copy(s2.format);
@@ -14862,12 +15070,12 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
           collectDates(lastInit);
         }
         if (pageFromUrl(location.href) !== "watch") return;
-        for (const card2 of document.querySelectorAll(CARDS2)) {
-          if (card2.querySelector(".ytx-rdate")) continue;
-          const id = card2.querySelector('a[href*="watch?v="]')?.getAttribute("href")?.match(/v=([\w-]{11})/)?.[1];
+        for (const card of document.querySelectorAll(CARDS2)) {
+          if (card.querySelector(".ytx-rdate")) continue;
+          const id = card.querySelector('a[href*="watch?v="]')?.getAttribute("href")?.match(/v=([\w-]{11})/)?.[1];
           const t = id && dates.get(id);
           if (!t) continue;
-          const by = card2.querySelector("ytm-badge-and-byline-renderer");
+          const by = card.querySelector("ytm-badge-and-byline-renderer");
           if (!by || by.textContent.includes(t)) continue;
           const sep = document.createElement("span");
           sep.className = "ytmBadgeAndBylineRendererSeparator ytx-rdate";
@@ -14990,7 +15198,7 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
       document.addEventListener("touchmove", gone, { capture: true, passive: true });
     }, 0);
   }
-  var CSS5 = `
+  var CSS6 = `
 ${PANEL_ITEM} { position: relative; }
 ${PANEL_ITEM} .ytx-plmore { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; z-index: 2; }
 ${PANEL_ITEM} .YtmCompactMediaItemMetadata { padding-right: 36px; box-sizing: border-box; }
@@ -15007,7 +15215,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
     start() {
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
-      style.textContent = CSS5;
+      style.textContent = CSS6;
       document.head.append(style);
       const bound = /* @__PURE__ */ new WeakSet();
       const off = onSweep("playlistRemove", () => {
@@ -15122,7 +15330,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
     return href.match(/[?&]v=([\w-]{11})/)?.[1] || href.match(/\/shorts\/([\w-]{11})/)?.[1] || null;
   }
   var send = (token) => innertubePost("feedback", { feedbackTokens: [token], isFeedbackTokenUnencrypted: false, shouldMerge: false });
-  var CSS6 = `
+  var CSS7 = `
 /* ohne z-index und ohne eigene ebene je kachel, isolation machte das scrollen am handy sehr langsam */
 :is(${CARD}) { position: relative; }
 .ytx-ni { position: absolute; left: 8px; top: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0;
@@ -15152,7 +15360,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       const offResp = onYtResponse((j) => extractFeedback(j, map));
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
-      style.textContent = CSS6;
+      style.textContent = CSS7;
       document.head.append(style);
       const hide = async (el, id, kind) => {
         const t = map.get(id)?.[kind];
@@ -16085,14 +16293,18 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
   var behaviorById3 = Object.fromEntries(behaviors3.map((b) => [b.id, b]));
 
   // src/sites/miniMode.js
-  var CSS7 = `html[data-ytx-mini], html[data-ytx-mini] body { overflow: hidden !important; background: #000 !important; }
+  var CSS8 = `html[data-ytx-mini], html[data-ytx-mini] body { overflow: hidden !important; background: #000 !important; }
 html[data-ytx-mini] ytm-mobile-topbar-renderer, html[data-ytx-mini] .mobile-topbar-header-background, html[data-ytx-mini] ytm-pivot-bar-renderer,
 html[data-ytx-mini] .watch-below-the-player, html[data-ytx-mini] ytm-consent-bump-v2-renderer, html[data-ytx-mini] [data-ytx-mount], html[data-ytx-mini] .ytx-watch-row { display: none !important; }
 html[data-ytx-mini] #player-container-id { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483000 !important; }
 html[data-ytx-mini] #player, html[data-ytx-mini] #movie_player { width: 100% !important; height: 100% !important; padding: 0 !important; margin: 0 !important; }
 html[data-ytx-mini] .player-controls-top, html[data-ytx-mini] .player-controls-bottom, html[data-ytx-mini] yt-progress-bar, html[data-ytx-mini] .ytmA11yStylesHiddenButton { display: none !important; }
 html[data-ytx-mini] #movie_player .html5-video-container, html[data-ytx-mini] #movie_player video { width: 100% !important; height: 100% !important; left: 0 !important; top: 0 !important; }
-.ytx-mini-btn { all: initial; visibility: inherit; position: fixed; top: 6px; z-index: 2147483600; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,0,0,.6); color: var(--ytx-accent, #fff); font: 700 16px/36px sans-serif; text-align: center; cursor: pointer; }
+.ytx-mini-btn { all: initial; visibility: inherit; position: fixed; top: 6px; z-index: 2147483600; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; background: rgba(0,0,0,.6); color: var(--ytx-accent, #fff); cursor: pointer; }
+/* youtubes grosser knopf ton einschalten lag ueber dem vergroessern knopf, hier nur das symbol unten links */
+html[data-ytx-mini] .ytp-unmute { top: auto !important; left: 6px !important; right: auto !important; bottom: 6px !important; width: 36px !important; height: 36px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; }
+html[data-ytx-mini] .ytp-unmute-inner { width: 36px !important; height: 36px !important; min-width: 0 !important; padding: 0 !important; border-radius: 18px !important; background: rgba(0,0,0,.6) !important; overflow: hidden !important; }
+html[data-ytx-mini] .ytp-unmute-text, html[data-ytx-mini] .ytp-unmute-box { display: none !important; }
 #ytx-mini-ui { right: 6px; }
 #ytx-mini-expand { left: 6px; }`;
   var native = (a) => window.__ytxNative?.({ a });
@@ -16102,8 +16314,8 @@ html[data-ytx-mini] #movie_player .html5-video-container, html[data-ytx-mini] #m
     const isMini = () => innerWidth <= 480 && innerHeight <= 300;
     function build() {
       const box2 = h("div", { "data-ytx-own": "" });
-      const close = h("button", { id: "ytx-mini-ui", class: "ytx-mini-btn", type: "button", text: "✕", "aria-label": "Schließen" });
-      const expand = h("button", { id: "ytx-mini-expand", class: "ytx-mini-btn", type: "button", text: "⤢", "aria-label": "Vergrößern" });
+      const close = h("button", { id: "ytx-mini-ui", class: "ytx-mini-btn", type: "button", "aria-label": "Schließen" }, icon("close", 20));
+      const expand = h("button", { id: "ytx-mini-expand", class: "ytx-mini-btn", type: "button", "aria-label": "Vergrößern" }, icon("expand", 18));
       close.addEventListener("click", (e) => {
         e.stopPropagation();
         native("close");
@@ -16123,7 +16335,7 @@ html[data-ytx-mini] #movie_player .html5-video-container, html[data-ytx-mini] #m
       }
       html.toggleAttribute("data-ytx-mini", on);
       if (on) {
-        setCss("mobile.mini", CSS7);
+        setCss("mobile.mini", CSS8);
         ui = build();
         (document.body || html).append(ui);
       } else {
@@ -16234,14 +16446,14 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     if (!last3) return;
     let slot = last3;
     while (slot.parentElement && slot.parentElement !== bar && slot.parentElement.children.length < 3) slot = slot.parentElement;
-    const NS2 = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS2, "svg");
+    const NS3 = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS3, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    const path = document.createElementNS(NS2, "path");
+    const path = document.createElementNS(NS3, "path");
     path.setAttribute("d", "M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z");
     svg.append(path);
-    const icon = h("button", { class: "ytx-dl-icon", type: "button", title: "In der YouTube-App herunterladen", "aria-label": "In der YouTube-App herunterladen", "data-ytx-own": "" }, svg);
-    icon.addEventListener("click", (e) => {
+    const icon2 = h("button", { class: "ytx-dl-icon", type: "button", title: "In der YouTube-App herunterladen", "aria-label": "In der YouTube-App herunterladen", "data-ytx-own": "" }, svg);
+    icon2.addEventListener("click", (e) => {
       e.stopPropagation();
       const id = videoIdFromUrl(location.href);
       if (!id) return;
@@ -16249,7 +16461,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       addDownload(id, document.title.replace(/ - YouTube$/, ""));
       openInYoutubeApp(id);
     });
-    slot.after(icon);
+    slot.after(icon2);
   }
   function ensureWatchRow() {
     if (pageFromUrl(location.href) !== "watch") return;
@@ -16549,22 +16761,22 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const hint = h("span", { class: "ytx-hint", text: "aufklappen" });
     const bar = h("div", { class: "ytx-collapse-bar", "data-ytx-own": "", "data-ytx-bar": t.id, role: "button", tabindex: "0" }, arrow, h("span", { text: t.label }), hint);
     const toggle2 = () => {
-      const open = !el.hasAttribute("data-ytx-open");
-      if (open) {
+      const open2 = !el.hasAttribute("data-ytx-open");
+      if (open2) {
         el.setAttribute("data-ytx-open", "");
         bar.setAttribute("data-open", "");
       } else {
         el.removeAttribute("data-ytx-open");
         bar.removeAttribute("data-open");
       }
-      hint.textContent = open ? "zuklappen" : "aufklappen";
+      hint.textContent = open2 ? "zuklappen" : "aufklappen";
       const nudge = () => {
         window.dispatchEvent(new Event("resize"));
         window.dispatchEvent(new Event("scroll"));
         document.documentElement.dispatchEvent(new Event("scroll"));
       };
       nudge();
-      if (open) for (const ms of [60, 250, 700, 1500]) setTimeout(nudge, ms);
+      if (open2) for (const ms of [60, 250, 700, 1500]) setTimeout(nudge, ms);
     };
     bar.addEventListener("click", toggle2);
     bar.addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), toggle2()));
@@ -16834,7 +17046,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   var rules = null;
   var version = 0;
   var filterStats = { page: "", checked: 0, hits: 0, reasons: {}, unreadable: 0 };
-  var CSS8 = `
+  var CSS9 = `
 [${ATTR4}="hide"] { display: none !important; }
 [${ATTR4}="dim"]:not([data-ytx-f-open]) { opacity: var(--ytx-dim-opacity, .3) !important; transition: opacity .15s ease !important; }
 [${ATTR4}="dim"]:not([data-ytx-f-open]):hover { opacity: 1 !important; }
@@ -16921,7 +17133,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     sweep2();
   }
   function initFilters() {
-    setCss("filters", CSS8);
+    setCss("filters", CSS9);
     onSweep("filters", sweep2);
     onDispose(() => {
       for (const el of qsa(`[${ATTR4}]`)) clearCard(el);
@@ -17478,7 +17690,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     root.append(
       row("Kürzer als (Sekunden)", number(f.duration.minSec, (v) => update((c) => c.filters.duration.minSec = v), { min: 0, placeholder: "aus" }), { note: "61 filtert alles bis 1 Minute" }),
       row("Länger als (Minuten)", number(f.duration.maxSec != null ? f.duration.maxSec / 60 : null, (v) => update((c) => c.filters.duration.maxSec = v == null ? null : v * 60), { min: 0, placeholder: "aus" })),
-      row("Älter als (Tage)", number(f.age.maxDays, (v) => update((c) => c.filters.age.maxDays = v), { min: 0, placeholder: "aus" }), { note: "Liest „vor 3 Jahren“ – nur Deutsch und Englisch" }),
+      row("Älter als (Tage)", number(f.age.maxDays, (v) => update((c) => c.filters.age.maxDays = v), { min: 0, placeholder: "aus" }), { note: "Liest „vor 3 Jahren“, nur auf Deutsch und Englisch" }),
       row("Gesehene filtern", toggle(f.watched.hide, (v) => update((c) => c.filters.watched.hide = v)), { note: "Braucht Anmeldung" }),
       row("Gilt als gesehen ab %", number(f.watched.minPercent, (v) => update((c) => c.filters.watched.minPercent = v ?? 90), { min: 1, max: 100 }))
     );
@@ -17503,20 +17715,19 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         settings.append(row(def.label, settingControl(def, value, (v) => app.store.update((c) => c.features[m.id][key2] = v, "panel")), { stack: def.type === "multi" }));
       }
     };
+    const bad = health && (health.status === "warn" || health.status === "fail");
     const head = h(
       "div",
       { class: "head" },
-      health ? h("span", { class: `dot ${health.status}`, title: health.detail }) : h("span", { class: "dot" }),
       h("span", { class: "title", text: title2 || m.label }),
-      badge(m.stability),
       toggle(st.enabled, (v) => {
         app.store.update((c) => c.features[m.id].enabled = v, "panel");
         draw();
       })
     );
-    const card2 = h("div", { class: "card" }, head, h("div", { class: "desc" }, m.description, health && h("div", { class: "hint", text: health.detail })), settings);
+    const card = h("div", { class: "card" }, head, h("div", { class: "desc" }, m.description, bad && h("div", { class: "status" }, h("span", { class: `dot ${health.status}` }), h("div", { class: "txt", text: health.detail }))), settings);
     draw();
-    return card2;
+    return card;
   }
   function profilesTab(app) {
     const root = h("div", { class: "profiles" });
@@ -17559,7 +17770,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     );
     root.append(h("h3", { text: "Tastenkürzel" }));
     for (const a of listActions()) {
-      const b = btn(keyFor(a.id) || "—", () => {
+      const b = btn(keyFor(a.id) || "keins", () => {
         b.textContent = "Taste drücken …";
         b.classList.add("rec");
         const onKey = (e) => {
@@ -17575,7 +17786,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
             s2.hotkeys[a.id] = value;
           });
           app.applyHotkeys();
-          b.textContent = value || "—";
+          b.textContent = value || "keins";
         };
         window.addEventListener("keydown", onKey, true);
       }, "kbd");
@@ -17926,8 +18137,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       const label = { artist: "Künstler", song: "Song", album: "Album", playlist: "Playlist" };
       return favs.sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)).map((f) => {
         const w = select([["0.5", "½×"], ["1", "1×"], ["1.5", "1½×"], ["2", "2×"], ["3", "3×"]], String(f.weight ?? 1), (v) => music.favorites.setWeight(f.key, Number(v)));
-        const open = f.type === "artist" ? btn("↗", () => navigateEndpoint(endpoints.browse(f.id, null, "ARTIST")), "tiny") : null;
-        return listItem(h("span", null, badge(label[f.type]), " ", f.name), f.artists?.map((a) => a.name).join(", "), open, w, btn("✕", async () => {
+        const open2 = f.type === "artist" ? btn("↗", () => navigateEndpoint(endpoints.browse(f.id, null, "ARTIST")), "tiny") : null;
+        return listItem(h("span", null, badge(label[f.type]), " ", f.name), f.artists?.map((a) => a.name).join(", "), open2, w, btn("✕", async () => {
           await music.favorites.remove(f.key);
           app.rerender();
         }, "tiny"));
@@ -18376,8 +18587,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       return root;
     }
     for (const it of list) {
-      const open = h("button", { type: "button", class: "btn", text: "Öffnen" });
-      open.addEventListener("click", () => openInYoutubeApp(it.id));
+      const open2 = h("button", { type: "button", class: "btn", text: "Öffnen" });
+      open2.addEventListener("click", () => openInYoutubeApp(it.id));
       const del = h("button", { type: "button", class: "btn tiny danger", text: "✕", title: "Aus der Liste entfernen" });
       del.addEventListener("click", () => {
         removeDownload(it.id);
@@ -18388,7 +18599,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         { class: "row" },
         h("img", { src: `https://i.ytimg.com/vi/${it.id}/mqdefault.jpg`, alt: "", loading: "lazy", style: { width: "96px", height: "54px", objectFit: "cover", borderRadius: "6px", flex: "none" } }),
         h("div", { class: "label", text: it.title }),
-        open,
+        open2,
         del
       ));
     }
@@ -18425,6 +18636,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   function makeMovable(panel, handle, { load: load5, save: save3 }) {
     const vp = () => [document.documentElement.clientWidth || innerWidth, innerHeight];
     let rect = null;
+    const sheet = () => innerWidth <= 600;
     const apply = (r) => {
       rect = clampRect(r, ...vp());
       Object.assign(panel.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px`, right: "auto", bottom: "auto" });
@@ -18433,7 +18645,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const persist2 = debounce(() => rect && save3(rect), 300);
     let drag = null;
     listen(handle, "pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("select, button, input, a")) return;
+      if (sheet() || e.button !== 0 || e.target.closest("select, button, input, a")) return;
       drag = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
       handle.setPointerCapture(e.pointerId);
       e.preventDefault();
@@ -18455,7 +18667,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       apply(defaultRect(...vp()));
     });
     const ro = new ResizeObserver(() => {
-      if (panel.hidden || drag || !rect) return;
+      if (panel.hidden || drag || !rect || sheet()) return;
       const w = panel.offsetWidth;
       const h2 = panel.offsetHeight;
       if (Math.abs(w - rect.width) < 2 && Math.abs(h2 - rect.height) < 2) return;
@@ -18495,12 +18707,12 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     style.textContent = PANEL_CSS;
     shadow.append(style);
     const profileSelect = h("select", { title: "Aktives Profil" });
-    const closeBtn = h("button", { class: "iconbtn", title: "Schließen (Alt+Y)", text: "✕" });
+    const closeBtn = h("button", { class: "iconbtn", title: "Schließen (Alt+Y)", "aria-label": "Schließen" }, icon("close", 22));
     const nav2 = h("nav", { role: "tablist" });
     const main = h("main");
     const status = h("span");
     const footInfo = h("span");
-    const head = h("header", { title: "Ziehen zum Verschieben · Doppelklick setzt Position zurück" }, h("span", { class: "logo", text: site2.id === "music" ? "ytx ♫" : "ytx" }), profileSelect, closeBtn);
+    const head = h("header", { title: "Ziehen zum Verschieben · Doppelklick setzt Position zurück" }, h("span", { class: "logo", text: "ytx" }), profileSelect, closeBtn);
     const panel = h("div", { class: "panel", hidden: true }, head, nav2, main, h("footer", null, status, footInfo));
     shadow.append(panel);
     const rectKey = `panelRect.${site2.id}`;
@@ -18560,13 +18772,15 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         content = h("p", { class: "err", text: `Tab konnte nicht gezeichnet werden: ${e.message}` });
       }
       main.replaceChildren(content);
+      const b = tabButtons.get(def[0]);
+      if (b.offsetLeft < nav2.scrollLeft || b.offsetLeft + b.offsetWidth > nav2.scrollLeft + nav2.clientWidth) nav2.scrollLeft = b.offsetLeft - 40;
       main.scrollTop = scroll;
       fillProfiles();
       updateFooter();
     }
     function updateFooter() {
       const s2 = summarize2(runChecks());
-      footInfo.textContent = `v${app.version} · ${s2.fail ? `${s2.fail} Fehler · ` : ""}${s2.warn ? `${s2.warn} Warnungen` : "Diagnose ok"}`;
+      footInfo.textContent = `v${app.version} · ${s2.fail ? `${s2.fail} Fehler` : "Diagnose"}`;
     }
     app.rerender = render3;
     app.flash = (text) => {
@@ -18574,7 +18788,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       clearTimeout(flashTimer);
       flashTimer = setTimeout(() => status.textContent = "", 3500);
     };
-    function open() {
+    function open2() {
       if (!host2.isConnected) document.documentElement.append(host2);
       panel.hidden = false;
       geo.place();
@@ -18591,7 +18805,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       clearInterval(countTimer);
     }
     function toggle2() {
-      panel.hidden ? open() : close();
+      panel.hidden ? open2() : close();
     }
     app.store.subscribe((cfg, reason) => {
       if (panel.hidden) return;
@@ -18615,7 +18829,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       geo.stop();
       host2.remove();
     });
-    return { open, close, toggle: toggle2, render: render3, select: select2, shadow, get isOpen() {
+    return { open: open2, close, toggle: toggle2, render: render3, select: select2, shadow, get isOpen() {
       return !panel.hidden;
     } };
   }

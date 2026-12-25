@@ -91,7 +91,8 @@ test('wochenrueckblick: woche ab montag, neue kuenstler', () => {
   assert.equal(new Date(mon).getDate(), 21)
   const last = lastWeekStart(wed)
   assert.equal(new Date(last).getDate(), 14)
-  assert.equal(weekLabel(last), '14.–20.9.2026')
+  assert.equal(weekLabel(last), '14. bis 20. September 2026')
+  assert.equal(weekLabel(new Date(2026, 8, 28).getTime()), '28. September bis 4. Oktober 2026')
   const play = (daysAfter, a, sec, extra = {}) => ({ videoId: `${a}${daysAfter}${sec}`, title: `Song ${a}`, artists: [{ id: a, name: a }], startedAt: last + daysAfter * DAY + 3600e3, listenedSec: sec, ...extra })
   const plays = [play(-30, 'ALT', 100), play(1, 'ALT', 600), play(2, 'NEU', 300), play(3, 'NEU', 200, { skipped: true }), play(9, 'SPAETER', 900)]
   const r = weeklyRecap(plays, last)
@@ -100,6 +101,7 @@ test('wochenrueckblick: woche ab montag, neue kuenstler', () => {
   assert.deepEqual(r.topArtists.map((a) => a.name), ['ALT', 'NEU'])
   assert.deepEqual(r.newArtists.map((a) => a.name), ['NEU'])
   assert.equal(r.newArtistCount, 1)
+  assert.deepEqual(r.days, [0, 600, 300, 200, 0, 0, 0])
   assert.equal(Math.round(r.skipRate * 100), 33)
   assert.equal(weeklyRecap(plays, last - 14 * DAY), null)
 })

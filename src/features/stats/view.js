@@ -1,3 +1,4 @@
+import { icon } from '../../core/icons.js'
 import { h } from '../../core/dom.js'
 import { formatDate } from '../../core/format.js'
 import { PANEL_CSS } from '../../panel/styles.js'
@@ -15,13 +16,19 @@ const change = (cur, prev) => (prev ? `${cur >= prev ? '+' : '−'}${Math.round(
 
 const VIEW_CSS = `
 .st { display: flex; flex-direction: column; gap: 4px; }
-.st .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.st .nav { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
-.st .nav button { border: 1px solid var(--line); background: none; color: var(--fg); border-radius: 50%; width: 26px; height: 26px; cursor: pointer; }
-.st .nav span { min-width: 90px; text-align: center; font-weight: 500; }
-.st .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; margin: 6px 0; }
-.st .kpi { background: var(--hover); border-radius: 10px; padding: 8px 10px; }
-.st .kpi b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.st .bar { display: flex; flex-direction: column; gap: 10px; }
+.st .bar .chips { display: flex; gap: 6px; flex-wrap: nowrap; }
+.st .bar .chips .chip { flex: 1; justify-content: center; text-align: center; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
+.st .nav { display: flex; align-items: center; justify-content: space-between; }
+.st .nav button { border: 0; background: var(--hover); color: var(--fg); border-radius: 50%; width: 36px; height: 36px; font-size: 18px; line-height: 1; cursor: pointer; }
+.st .nav button:disabled { opacity: .35; }
+.st .nav span { font-weight: 600; }
+.st.full .bar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.st.full .nav { gap: 12px; }
+.st .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 6px; }
+.st.full .kpis { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.st .kpi { background: var(--hover); border-radius: 12px; padding: 12px 14px; }
+.st .kpi b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .st .kpi small { color: var(--fg2); }
 .st .kpi .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 .st .cols { display: grid; gap: 4px 20px; }
@@ -55,7 +62,7 @@ export function openFull() {
 .fullv header { cursor: default; }
 .fullv main { padding: 12px 16px 40px; max-width: 1100px; width: 100%; margin: 0 auto; }
 .fullv .chart:not(.small) { max-width: 760px; margin: 0 auto; }`
-  const close = h('button', { class: 'iconbtn', title: 'Schließen', text: '✕' })
+  const close = h('button', { class: 'iconbtn', title: 'Schließen', 'aria-label': 'Schließen' }, icon('close', 22))
   close.addEventListener('click', closeFull)
   const main = h('main')
   shadow.append(style, h('div', { class: 'panel fullv' }, h('header', null, h('span', { class: 'logo', text: 'ytx Statistik' }), h('span', { style: { flex: '1' } }), close), main))
@@ -89,7 +96,7 @@ export function renderStats(root, { full: isFull = false, onFull } = {}) {
       h('div', { class: 'chips' }, ...KINDS.map(([k, l]) => chip(l, ui.kind === k, () => ((ui.kind = k), (ui.offset = 0), draw())))),
       ui.kind === 'all' ? null : h('div', { class: 'nav' }, prev, h('span', { text: p.label }), next),
       noSrc ? null : h('div', { class: 'chips' }, ...SRCS.map(([k, l]) => chip(l, ui.src === k, () => ((ui.src = k), draw())))),
-      onFull ? h('button', { type: 'button', class: 'chip', text: '⤢ Groß', onclick: onFull }) : null
+      onFull ? h('button', { type: 'button', class: 'chip', text: 'Große Ansicht', onclick: onFull }) : null
     )
   }
 
@@ -105,7 +112,7 @@ export function renderStats(root, { full: isFull = false, onFull } = {}) {
   }
 
   function kpi(label, value, sub, color) {
-    return h('div', { class: 'kpi' }, h('b', { text: value }), h('small', null, color ? h('span', { class: 'dot', style: { background: color } }) : null, label, sub ? ` · ${sub}` : ''))
+    return h('div', { class: 'kpi' }, h('b', { text: value }), h('small', null, color ? h('span', { class: 'dot', style: { background: color } }) : null, label, sub ? h('small', { style: { display: 'block' }, text: sub }) : ''))
   }
 
   function sideSection(r, src) {

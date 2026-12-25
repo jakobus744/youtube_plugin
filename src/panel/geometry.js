@@ -30,6 +30,8 @@ export function defaultRect(vw, vh) {
 export function makeMovable(panel, handle, { load, save }) {
   const vp = () => [document.documentElement.clientWidth || innerWidth, innerHeight]
   let rect = null
+  // schmal bestimmt das css lage und groesse, davon nichts als eigene position merken
+  const sheet = () => innerWidth <= 600
 
   const apply = (r) => {
     rect = clampRect(r, ...vp())
@@ -42,7 +44,7 @@ export function makeMovable(panel, handle, { load, save }) {
   // ziehen an der kopfzeile, aber nicht an eingabefeldern und knoepfen
   let drag = null
   listen(handle, 'pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('select, button, input, a')) return
+    if (sheet() || e.button !== 0 || e.target.closest('select, button, input, a')) return
     drag = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top }
     handle.setPointerCapture(e.pointerId)
     e.preventDefault()
@@ -66,7 +68,7 @@ export function makeMovable(panel, handle, { load, save }) {
 
   // groesse ueber css resize, hier nur mitschreiben
   const ro = new ResizeObserver(() => {
-    if (panel.hidden || drag || !rect) return
+    if (panel.hidden || drag || !rect || sheet()) return
     const w = panel.offsetWidth
     const h = panel.offsetHeight
     if (Math.abs(w - rect.width) < 2 && Math.abs(h - rect.height) < 2) return

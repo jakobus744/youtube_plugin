@@ -178,7 +178,7 @@ export default {
             position: 'before',
             when: available,
             create: () => {
-              const sb = splitButton({ label: 'Transkript', icon: '⧉', title: 'Transkript kopieren (Alt+T)', onMain: () => copy(s.format, currentTrack(), sb.main), onMenu: (more) => openMenu(more) })
+              const sb = splitButton({ label: 'Transkript', icon: 'copy', title: 'Transkript kopieren (Alt+T)', onMain: () => copy(s.format, currentTrack(), sb.main), onMenu: (more) => openMenu(more) })
               return sb
             }
           })
@@ -192,7 +192,7 @@ export default {
             position: 'append',
             when: available,
             create: () => {
-              const b = button({ label: 'Kopieren', icon: '⧉', small: true, title: 'Komplettes Transkript kopieren', onClick: () => copy(s.format, currentTrack(), b) })
+              const b = button({ label: 'Kopieren', icon: 'copy', small: true, title: 'Komplettes Transkript kopieren', onClick: () => copy(s.format, currentTrack(), b) })
               b.style.marginLeft = '8px'
               return b
             }

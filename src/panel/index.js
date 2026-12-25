@@ -1,3 +1,4 @@
+import { icon } from '../core/icons.js'
 import { h } from '../core/dom.js'
 import { onDispose, listen } from '../core/lifecycle.js'
 import { PANEL_CSS } from './styles.js'
@@ -38,12 +39,12 @@ export function createPanel(app) {
   shadow.append(style)
 
   const profileSelect = h('select', { title: 'Aktives Profil' })
-  const closeBtn = h('button', { class: 'iconbtn', title: 'Schließen (Alt+Y)', text: '✕' })
+  const closeBtn = h('button', { class: 'iconbtn', title: 'Schließen (Alt+Y)', 'aria-label': 'Schließen' }, icon('close', 22))
   const nav = h('nav', { role: 'tablist' })
   const main = h('main')
   const status = h('span')
   const footInfo = h('span')
-  const head = h('header', { title: 'Ziehen zum Verschieben · Doppelklick setzt Position zurück' }, h('span', { class: 'logo', text: site.id === 'music' ? 'ytx ♫' : 'ytx' }), profileSelect, closeBtn)
+  const head = h('header', { title: 'Ziehen zum Verschieben · Doppelklick setzt Position zurück' }, h('span', { class: 'logo', text: 'ytx' }), profileSelect, closeBtn)
   const panel = h('div', { class: 'panel', hidden: true }, head, nav, main, h('footer', null, status, footInfo))
   shadow.append(panel)
   const rectKey = `panelRect.${site.id}`
@@ -109,6 +110,9 @@ export function createPanel(app) {
       content = h('p', { class: 'err', text: `Tab konnte nicht gezeichnet werden: ${e.message}` })
     }
     main.replaceChildren(content)
+    // der gewaehlte reiter kann rechts ausserhalb der leiste liegen
+    const b = tabButtons.get(def[0])
+    if (b.offsetLeft < nav.scrollLeft || b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = b.offsetLeft - 40
     main.scrollTop = scroll
     fillProfiles()
     updateFooter()
@@ -116,7 +120,7 @@ export function createPanel(app) {
 
   function updateFooter() {
     const s = summarize(runChecks())
-    footInfo.textContent = `v${app.version} · ${s.fail ? `${s.fail} Fehler · ` : ''}${s.warn ? `${s.warn} Warnungen` : 'Diagnose ok'}`
+    footInfo.textContent = `v${app.version} · ${s.fail ? `${s.fail} Fehler` : 'Diagnose'}`
   }
 
   app.rerender = render

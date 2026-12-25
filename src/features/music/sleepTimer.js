@@ -79,7 +79,7 @@ export const sleepTimerFeature = {
       anchor: 'm.bar.middleButtons',
       position: 'prepend',
       when: () => s.button,
-      create: () => iconButton({ icon: '☾', title: 'Sleep-Timer', pressed: false, onClick: (e, b) => menu(b) }),
+      create: () => iconButton({ icon: 'moon', title: 'Sleep-Timer', pressed: false, onClick: (e, b) => menu(b) }),
       update: (node) => {
         node.setAttribute('aria-pressed', String(active()))
         const l = label()

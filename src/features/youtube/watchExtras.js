@@ -165,7 +165,7 @@ export const copyInfo = {
       position: 'before',
       when: () => ctx.nav.page === 'watch',
       create: () => {
-        const b = button({ icon: '⎘', title: 'Titel, Link, Kapitel oder Beschreibung kopieren', onClick: () => open(b) })
+        const b = button({ icon: 'copy', title: 'Titel, Link, Kapitel oder Beschreibung kopieren', onClick: () => open(b) })
         b.style.marginLeft = '8px'
         return b
       }

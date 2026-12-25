@@ -491,6 +491,19 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
         return !path.startsWith("/redirect") && !path.startsWith("/attribution_link");
     }
 
+    // ziel eines youtube.com/redirect links, nur normale webadressen ausserhalb von youtube
+    private static String redirectTarget(Uri u) {
+        String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
+        if (!(host.equals("youtube.com") || host.endsWith(".youtube.com")) || !"/redirect".equals(u.getPath())) return null;
+        String q = u.getQueryParameter("q");
+        if (q == null) return null;
+        Uri t = Uri.parse(q);
+        String scheme = t.getScheme() == null ? "" : t.getScheme().toLowerCase(Locale.ROOT);
+        if (!scheme.equals("https") && !scheme.equals("http")) return null;
+        String to = t.getHost() == null ? "" : t.getHost().toLowerCase(Locale.ROOT);
+        return to.isEmpty() || to.equals("youtube.com") || to.endsWith(".youtube.com") || to.equals("youtu.be") ? null : q;
+    }
+
     // haeufige ursachen in einem satz
     private static String hint(WebRequestError e) {
         String t = null;
@@ -530,7 +543,7 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
                 if (s != MainActivity.this.session) return;
                 currentUrl = url;
                 // letzte seite die kein video ist, dorthin geht es beim verkleinern zurueck
-                if (url != null && url.startsWith("https://") && !url.contains("/watch")) lastBrowse = url;
+                if (url != null && isInside(url) && !url.contains("/watch")) lastBrowse = url;
                 if (url != null && url.contains("/watch") && mini != null) closeMini();
                 updatePip();
                 if (url != null && url.startsWith("https://") && isInside(url)) prefs().edit().putString("lastUrl", url).putLong("lastAt", System.currentTimeMillis()).apply();
@@ -561,6 +574,12 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
                 String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
                 if (!INSIDE.matcher(host).find()) {
                     runOnUiThread(() -> openOutside(req.uri));
+                    return GeckoResult.deny();
+                }
+                // links aus beschreibungen direkt im browser oeffnen, ohne youtubes zwischenseite
+                String outside = redirectTarget(u);
+                if (outside != null) {
+                    runOnUiThread(() -> openOutside(outside));
                     return GeckoResult.deny();
                 }
                 // music links aus youtube heraus im music fenster oeffnen und umgekehrt

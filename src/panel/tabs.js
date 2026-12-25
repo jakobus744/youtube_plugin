@@ -264,7 +264,7 @@ export function filterTab(app) {
   root.append(
     row('Kürzer als (Sekunden)', number(f.duration.minSec, (v) => update((c) => (c.filters.duration.minSec = v)), { min: 0, placeholder: 'aus' }), { note: '61 filtert alles bis 1 Minute' }),
     row('Länger als (Minuten)', number(f.duration.maxSec != null ? f.duration.maxSec / 60 : null, (v) => update((c) => (c.filters.duration.maxSec = v == null ? null : v * 60)), { min: 0, placeholder: 'aus' })),
-    row('Älter als (Tage)', number(f.age.maxDays, (v) => update((c) => (c.filters.age.maxDays = v)), { min: 0, placeholder: 'aus' }), { note: 'Liest „vor 3 Jahren“ – nur Deutsch und Englisch' }),
+    row('Älter als (Tage)', number(f.age.maxDays, (v) => update((c) => (c.filters.age.maxDays = v)), { min: 0, placeholder: 'aus' }), { note: 'Liest „vor 3 Jahren“, nur auf Deutsch und Englisch' }),
     row('Gesehene filtern', toggle(f.watched.hide, (v) => update((c) => (c.filters.watched.hide = v))), { note: 'Braucht Anmeldung' }),
     row('Gilt als gesehen ab %', number(f.watched.minPercent, (v) => update((c) => (c.filters.watched.minPercent = v ?? 90)), { min: 1, max: 100 }))
   )
@@ -294,18 +294,18 @@ export function featureCard(app, m, health = null, { title } = {}) {
       settings.append(row(def.label, settingControl(def, value, (v) => app.store.update((c) => (c.features[m.id][key] = v), 'panel')), { stack: def.type === 'multi' }))
     }
   }
+  // der technische zustand steht unter diagnose, hier nur wenn etwas nicht stimmt
+  const bad = health && (health.status === 'warn' || health.status === 'fail')
   const head = h(
     'div',
     { class: 'head' },
-    health ? h('span', { class: `dot ${health.status}`, title: health.detail }) : h('span', { class: 'dot' }),
     h('span', { class: 'title', text: title || m.label }),
-    badge(m.stability),
     toggle(st.enabled, (v) => {
       app.store.update((c) => (c.features[m.id].enabled = v), 'panel')
       draw()
     })
   )
-  const card = h('div', { class: 'card' }, head, h('div', { class: 'desc' }, m.description, health && h('div', { class: 'hint', text: health.detail })), settings)
+  const card = h('div', { class: 'card' }, head, h('div', { class: 'desc' }, m.description, bad && h('div', { class: 'status' }, h('span', { class: `dot ${health.status}` }), h('div', { class: 'txt', text: health.detail }))), settings)
   draw()
   return card
 }
@@ -354,7 +354,7 @@ export function profilesTab(app) {
 
   root.append(h('h3', { text: 'Tastenkürzel' }))
   for (const a of listActions()) {
-    const b = btn(keyFor(a.id) || '—', () => {
+    const b = btn(keyFor(a.id) || 'keins', () => {
       b.textContent = 'Taste drücken …'
       b.classList.add('rec')
       const onKey = (e) => {
@@ -370,7 +370,7 @@ export function profilesTab(app) {
           s.hotkeys[a.id] = value
         })
         app.applyHotkeys()
-        b.textContent = value || '—'
+        b.textContent = value || 'keins'
       }
       window.addEventListener('keydown', onKey, true)
     }, 'kbd')

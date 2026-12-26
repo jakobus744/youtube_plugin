@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261226.1142
+// @version      0.4.2.20261226.1206
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -3589,6 +3589,13 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
             if (!(id in c.display)) c.display[id] = "hide";
           }
         }
+      }
+    ],
+    [
+      // die funktion ist neu, ein false kann nur vom auffuellen fehlender werte kommen
+      "app-sound-on",
+      (d) => {
+        for (const p of Object.values(d.profiles || {})) if (p.config?.mobile) (p.config.mobile.behavior ||= {}).appSound = true;
       }
     ]
   ];

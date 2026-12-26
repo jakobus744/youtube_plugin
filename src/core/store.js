@@ -271,6 +271,13 @@ const MIGRATIONS = [
         }
       }
     }
+  ],
+  [
+    // die funktion ist neu, ein false kann nur vom auffuellen fehlender werte kommen
+    'app-sound-on',
+    (d) => {
+      for (const p of Object.values(d.profiles || {})) if (p.config?.mobile) (p.config.mobile.behavior ||= {}).appSound = true
+    }
   ]
 ]
 

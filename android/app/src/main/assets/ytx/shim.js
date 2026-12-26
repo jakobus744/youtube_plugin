@@ -4,13 +4,16 @@ if (window !== top) return
 // die verbindung bleibt in dieser funktion, skripte der seite kommen weder an die werte noch an die anfragen
 const native = window.ytxNative
 delete window.ytxNative
-const stringify = JSON.stringify
-const post = (m) => native?.postMessage(stringify({ ...m, token: TOKEN }))
+// vor der seite festgehalten. das geheimnis steht vor dem json, sonst liest es ein fremdes toJSON mit
+const { parse, stringify } = JSON
+const clone = structuredClone
+const send = native?.postMessage.bind(native)
+const post = (m) => send?.(TOKEN + stringify(m))
 const def = (name, value, on = window) => Object.defineProperty(on, name, { value, configurable: true, writable: true })
-const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)))
+const copy = (v) => clone(v)
 let values = {}
 try {
-  values = JSON.parse(window.ytxSync.values(TOKEN)) || {}
+  values = parse(window.ytxSync.values(TOKEN)) || {}
 } catch (e) {
   console.error('[ytx app] werte', e)
 }
@@ -26,7 +29,7 @@ const GM_info = { script: { name: 'ytx', version: VERSION }, scriptHandler: 'ytx
 const GM_getValue = (k, d) => (Object.hasOwn(values, k) ? copy(values[k]) : d)
 const GM_setValue = (k, v) => {
   values[k] = copy(v)
-  post({ t: 'set', k, v: JSON.stringify(v) })
+  post({ t: 'set', k, v: stringify(v) })
 }
 const GM_deleteValue = (k) => {
   delete values[k]
@@ -39,7 +42,7 @@ const GM_setClipboard = (text) => post({ t: 'clip', text: String(text) })
 const GM_xmlhttpRequest = (d) => {
   const id = nextId++
   xhrs.set(id, d)
-  const data = d.data == null ? null : typeof d.data === 'string' ? d.data : JSON.stringify(d.data)
+  const data = d.data == null ? null : typeof d.data === 'string' ? d.data : stringify(d.data)
   post({ t: 'xhr', id, url: d.url, method: d.method || 'GET', headers: d.headers || {}, data, timeout: d.timeout || 0 })
   return { abort: () => xhrs.delete(id) }
 }
@@ -132,11 +135,11 @@ if (window.ScreenOrientation) {
 
 if (native) {
   native.onmessage = (e) => {
-    const m = JSON.parse(e.data)
+    const m = parse(e.data)
     if (m.t === 'media') return mediaKey(m.a)
     if (m.t === 'changed') {
       const old = values[m.k]
-      const v = m.v === undefined ? undefined : JSON.parse(m.v)
+      const v = m.v === undefined ? undefined : parse(m.v)
       if (v === undefined) delete values[m.k]
       else values[m.k] = v
       for (const l of listeners.values()) {
@@ -156,7 +159,7 @@ if (native) {
       const r = { ...m, readyState: 4, response: m.responseText }
       if (d.responseType === 'json') {
         try {
-          r.response = JSON.parse(m.responseText)
+          r.response = parse(m.responseText)
         } catch {
           r.response = null
         }

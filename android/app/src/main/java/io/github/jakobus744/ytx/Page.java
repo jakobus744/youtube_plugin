@@ -96,8 +96,8 @@ final class Page extends FrameLayout {
         WebViewCompat.addWebMessageListener(web, "ytxNative", SITES, (v, msg, origin, main, r) -> {
             if (!main || msg.getData() == null) return;
             try {
-                JSONObject m = new JSONObject(msg.getData());
-                if (!Script.TOKEN.equals(m.optString("token"))) return;
+                if (!msg.getData().startsWith(Script.TOKEN)) return;
+                JSONObject m = new JSONObject(msg.getData().substring(Script.TOKEN.length()));
                 reply = r;
                 app.onMessage(this, m);
             } catch (JSONException e) {

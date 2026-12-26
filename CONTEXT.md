@@ -10,6 +10,7 @@ Version 0.4.x, in Benutzung am PC und Handy.
 - App-ID bleibt `io.github.jakobus744.ytx.probe`, damit Anmeldung und Daten erhalten bleiben. Name jetzt „ytx“ und „ytx Music“.
 - Behoben: Medienzeit ließ sich seitlich verschieben, Balken in der YouTuber-Liste fehlten, Music fragte beim Zurück „Seite verlassen?“ und lud neu.
 - Sicherheit: Skripte der YouTube-Seite kommen in der App nicht mehr an gespeicherte Werte oder Anfragen.
+- Nextcloud-Abgleich im Emulator gegen einen Testserver geprüft: Hochladen, Herunterladen, falsches Passwort und fremder Server abgewiesen.
 - Am Handy geprüft: Music mit Link, Zurück, Hintergrund, gesperrtem Bildschirm, Pause- und Play-Taste.
 
 ## Am 25.12.2026 (committet ab57230)
@@ -29,7 +30,7 @@ Version 0.4.x, in Benutzung am PC und Handy.
 ## Offen
 
 - Knistern mit Kopfhörern in Music: Jakob prüft nach Gehör, ob es mit der Chrome-Engine weg ist.
-- Noch ungeprüft in der App: Nextcloud-Abgleich, Dateiauswahl, lange gedrückte Vorschau, Drehen ins Vollbild, neue Google-Anmeldung.
+- Noch ungeprüft in der App: Nextcloud-Abgleich mit dem echten Server, Dateiauswahl, lange gedrückte Vorschau, Drehen ins Vollbild, neue Google-Anmeldung.
 - Die iOS-App (`ios/`, ungetestet) legt die GM-Funktionen noch offen auf `window`, vor einer Nutzung wie in `shim.js` der Android-App schließen.
 - Entscheidung: welche selten genutzten Funktionen wegfallen.
 - 71 noch nicht eingeordnete YouTube-Bausteine aus `npm run check:phone`.

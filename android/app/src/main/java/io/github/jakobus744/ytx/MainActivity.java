@@ -735,7 +735,8 @@ public class MainActivity extends Activity {
         }
         // wie in der youtube app: zurueck vom laufenden video verkleinert es, statt es zu beenden
         else if (backToMini == 1 && isWatch(url)) minimize(null);
-        else if (page.web.canGoBack()) page.web.goBack();
+        // goBack und canGoBack ueberspringen eintraege, die ohne fingertipp entstanden sind (startseite unter dem player), die seite selbst nicht
+        else if (page.web.copyBackForwardList().getCurrentIndex() > 0) page.web.evaluateJavascript("history.back()", null);
         // kein verlauf mehr, aber nicht auf der startseite: erst dorthin, dann erst app schliessen
         // spielt etwas, wuerde das neue laden der startseite die wiedergabe abbrechen
         else if ("stop".equals(page.media) && url != null && !plain(url).equals(plain(homeUrl()))) page.web.loadUrl(homeUrl());

@@ -8,7 +8,9 @@ delete window.ytxNative
 const { parse, stringify } = JSON
 const clone = structuredClone
 const send = native?.postMessage.bind(native)
-const post = (m) => send?.(TOKEN + stringify(m))
+// ohne prototyp, sonst tauscht ein fremdes toJSON die nachricht aus
+const bare = (o) => ({ __proto__: null, ...o })
+const post = (m) => send?.(TOKEN + stringify(bare(m)))
 const def = (name, value, on = window) => Object.defineProperty(on, name, { value, configurable: true, writable: true })
 const copy = (v) => clone(v)
 let values = {}
@@ -43,7 +45,7 @@ const GM_xmlhttpRequest = (d) => {
   const id = nextId++
   xhrs.set(id, d)
   const data = d.data == null ? null : typeof d.data === 'string' ? d.data : stringify(d.data)
-  post({ t: 'xhr', id, url: d.url, method: d.method || 'GET', headers: d.headers || {}, data, timeout: d.timeout || 0 })
+  post({ t: 'xhr', id, url: d.url, method: d.method || 'GET', headers: bare(d.headers), data, timeout: d.timeout || 0 })
   return { abort: () => xhrs.delete(id) }
 }
 def('__ytxNative', (o) => post({ t: 'app', a: String(o?.a).slice(0, 600) }))

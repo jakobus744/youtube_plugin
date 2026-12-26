@@ -18,5 +18,3 @@ dependencyResolutionManagement {
 
 rootProject.name = 'ytx-android'
 include ':app'
-// versuch mit der chrome engine, eigene app neben ytx
-include ':probe'

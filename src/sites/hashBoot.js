@@ -19,8 +19,9 @@ export function bootHashTokens(isDark, label, onMode) {
   }
   const t = setInterval(() => {
     const added = scan()
-    if (added < 0) dark = null
-    if (added >= 0 || ++tries > 40) {
+    // nichts gefunden: die seite ist noch nicht fertig, naechstes mal auch hell oder dunkel neu bestimmen
+    if (added <= 0) dark = null
+    if (added > 0 || ++tries > 40) {
       clearInterval(t)
       log.info(`${label} farben erkannt: ${Object.entries(tokenCount()).map(([k, v]) => `${k} ${v}`).join(', ') || 'keine'}`)
       for (const ms of [4000, 15000, 45000]) setTimeout(scan, ms)

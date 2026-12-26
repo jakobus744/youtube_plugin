@@ -35,7 +35,7 @@ export const targets = [
     label: '„Open App“ oben (abgemeldet)',
     group: 'Navigation',
     modes: SH,
-    sel: ['ytm-mobile-topbar-renderer ytm-button-renderer.icon-avatar_logged_out', 'ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button'],
+    sel: ['ytm-mobile-topbar-renderer ytm-button-renderer:has(> a[href^="intent:"])', 'ytm-mobile-topbar-renderer ytm-button-renderer.icon-avatar_logged_out', 'ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button'],
     note: 'Anmelden geht weiter über den Tab „Mein YouTube“'
   },
   {

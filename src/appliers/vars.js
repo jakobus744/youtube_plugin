@@ -2,10 +2,15 @@ import { site } from '../sites/index.js'
 import { setCss } from '../core/css.js'
 
 // farben ueber die tokens der jeweiligen seite, rest ueber extraCss der registry
-export function buildVarsCss(vars, look = site.look) {
+export function lookColors(vars, look = site.look) {
   const theme = look.themes.find((t) => t.id === vars.theme) || look.themes[0]
   const colors = { ...theme.values }
   for (const c of look.colorControls) if (vars[c.id]) colors[c.id] = vars[c.id]
+  return colors
+}
+
+export function buildVarsCss(vars, look = site.look) {
+  const colors = lookColors(vars, look)
 
   const out = []
   const decl = []

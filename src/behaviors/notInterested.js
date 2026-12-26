@@ -92,7 +92,7 @@ export const notInterested = {
     const style = document.createElement('style')
     style.setAttribute('data-ytx-own', '')
     style.textContent = CSS
-    document.head.append(style)
+    ;(document.head || document.documentElement).append(style)
 
     const hide = async (el, id, kind) => {
       const t = map.get(id)?.[kind]

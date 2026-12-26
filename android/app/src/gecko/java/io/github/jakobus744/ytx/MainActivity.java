@@ -38,6 +38,7 @@ import org.mozilla.geckoview.WebRequestError;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -46,7 +47,8 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
 
     private static final Pattern RGB = Pattern.compile("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)");
     // bleibt in der app: youtube und google anmeldung
-    private static final Pattern INSIDE = Pattern.compile("(^|\\.)(youtube\\.com|youtu\\.be|youtube-nocookie\\.com|ytimg\\.com|googlevideo\\.com|gstatic\\.com|googleusercontent\\.com|google\\.[a-z.]+)$");
+    private static final Pattern INSIDE = Pattern.compile("([a-z0-9-]+\\.)*youtube\\.com|youtu\\.be|(accounts|consent|myaccount|www)\\.google\\.(com|[a-z]{2}|co\\.[a-z]{2}|com\\.[a-z]{2})");
+    private static final Set<String> SITES = Set.of("m.youtube.com", "www.youtube.com", "music.youtube.com");
 
     private static final int REQ_FILE = 41;
     private GeckoResult<PromptResponse> pendingFile;
@@ -77,6 +79,8 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
     private static final java.util.Set<GeckoSession> playing = new java.util.HashSet<>();
     // die videoseite meldet, ob zurueck sie in den mini player schicken darf
     private int backToMini;
+    // offene ytx einstellungen: zurueck geht dort einen schritt zurueck, statt die app zu verlassen
+    private boolean panelOpen;
     private static final java.util.Map<GeckoSession, org.mozilla.geckoview.MediaSession> medias = new java.util.HashMap<>();
     // sitzung die zuletzt abgespielt hat, ihr gehoeren die tasten der benachrichtigung
     private static GeckoSession lastPlayed;
@@ -445,14 +449,21 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
 
     private String urlFrom(Intent intent) {
         if (intent == null) return null;
-        if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) return normalize(intent.getData().toString());
+        if (Intent.ACTION_VIEW.equals(intent.getAction()) && intent.getData() != null) return start(normalize(intent.getData().toString()));
         if (Intent.ACTION_SEND.equals(intent.getAction())) {
             String text = intent.getStringExtra(Intent.EXTRA_TEXT);
             if (text == null) return null;
             Matcher m = Pattern.compile("https?://\\S+").matcher(text);
-            return m.find() ? normalize(m.group()) : null;
+            return m.find() ? start(normalize(m.group())) : null;
         }
         return null;
+    }
+
+    // von anderen apps nur youtube seiten annehmen
+    private static String start(String url) {
+        Uri u = Uri.parse(url);
+        String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
+        return "https".equals(u.getScheme()) && SITES.contains(host) ? url : null;
     }
 
     // desktop links auf die mobilseite, music bleibt music
@@ -485,7 +496,7 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
         if (url == null) return false;
         Uri u = Uri.parse(url);
         String host = u.getHost();
-        if (host == null || !INSIDE.matcher(host.toLowerCase(Locale.ROOT)).find()) return false;
+        if (host == null || !"https".equalsIgnoreCase(u.getScheme()) || !INSIDE.matcher(host.toLowerCase(Locale.ROOT)).matches()) return false;
         // redirect links aus beschreibungen fuehren zu fremden seiten
         String path = u.getPath() == null ? "" : u.getPath();
         return !path.startsWith("/redirect") && !path.startsWith("/attribution_link");
@@ -519,6 +530,14 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
     private void openOutside(String uri) {
         try {
             Intent i = uri.startsWith("intent:") ? Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) : new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+            // links kommen von webseiten: keine bestimmte activity, keine extras, keine dateirechte, nichts aus dieser app
+            String scheme = i.getScheme() == null ? "" : i.getScheme().toLowerCase(Locale.ROOT);
+            if (!Intent.ACTION_VIEW.equals(i.getAction()) || scheme.isEmpty() || scheme.equals("file") || scheme.equals("content") || scheme.equals("javascript") || getPackageName().equals(i.getPackage())) throw new SecurityException("link abgelehnt");
+            i.setComponent(null);
+            i.setSelector(null);
+            i.setClipData(null);
+            i.replaceExtras((android.os.Bundle) null);
+            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             i.addCategory(Intent.CATEGORY_BROWSABLE);
             startActivity(i);
         } catch (Exception e) {
@@ -568,11 +587,11 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
                 if (!scheme.equals("http") && !scheme.equals("https")) {
                     // vnd.youtube und intent links nicht an die youtube app geben, alles andere schon
                     if (scheme.startsWith("vnd.youtube") || req.uri.contains("package=com.google.android.youtube")) return GeckoResult.deny();
-                    runOnUiThread(() -> openOutside(req.uri));
+                    if (req.hasUserGesture) runOnUiThread(() -> openOutside(req.uri));
                     return GeckoResult.deny();
                 }
                 String host = u.getHost() == null ? "" : u.getHost().toLowerCase(Locale.ROOT);
-                if (!INSIDE.matcher(host).find()) {
+                if (!scheme.equals("https") || !INSIDE.matcher(host).matches()) {
                     runOnUiThread(() -> openOutside(req.uri));
                     return GeckoResult.deny();
                 }
@@ -659,6 +678,7 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
     public void onApp(String action) {
         runOnUiThread(() -> {
             if (action != null && action.matches("backMini:[012]")) backToMini = action.charAt(9) - '0';
+            else if (action != null && action.matches("panel:[01]")) panelOpen = action.endsWith("1");
             else if ("minimize".equals(action)) minimize(null);
             // vom video auf eine andere seite (kanal usw.): video klein weiter, die seite oeffnet sich gross
             else if (action != null && action.startsWith("miniTo:") && isInside(action.substring(7))) minimize(action.substring(7));
@@ -692,6 +712,7 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
 
     // das video bleibt in seiner sitzung und spielt weiter, die hauptansicht geht zur vorherigen seite
     private void minimize(String target) {
+        panelOpen = false;
         if (session == null) return;
         if (fullscreen) {
             session.exitFullScreen();
@@ -1016,7 +1037,7 @@ public class MainActivity extends Activity implements YtxRuntime.Listener {
             setFullscreen(false);
         }
         // wie in der youtube app: zurueck vom laufenden video verkleinert es, statt es zu beenden
-        else if (backToMini == 2 && currentUrl != null && currentUrl.contains("/watch")) {
+        else if (panelOpen || backToMini == 2 && currentUrl != null && currentUrl.contains("/watch")) {
             // offene leiste auf der videoseite: die seite schliesst sie bei escape
             view.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_ESCAPE));
             view.dispatchKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_ESCAPE));

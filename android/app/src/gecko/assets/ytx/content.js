@@ -164,4 +164,31 @@ function pageShim(CH, VALUES, VERSION) {
   }
   setInterval(report, 1500)
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && ((last = ''), report()))
+
+  // verlauf dieser seite einmal am tag kopieren, fuer den umzug auf die chrome variante der app
+  const req = (r) => new Promise((ok, fail) => ((r.onsuccess = () => ok(r.result)), (r.onerror = () => fail(r.error))))
+  setTimeout(async () => {
+    const mark = `dumpAt:${location.host}`
+    try {
+      if (Date.now() - ((await browser.storage.local.get(mark))[mark] || 0) < 864e5) return
+      const out = []
+      for (const info of await indexedDB.databases()) {
+        if (!/^ytx/.test(info.name) || info.name === 'ytx-stats') continue
+        const db = await req(indexedDB.open(info.name))
+        const d = { name: info.name, version: db.version, stores: [] }
+        for (const name of db.objectStoreNames) {
+          const st = db.transaction(name).objectStore(name)
+          const indexes = [...st.indexNames].map((n) => ({ name: n, keyPath: st.index(n).keyPath, unique: st.index(n).unique, multiEntry: st.index(n).multiEntry }))
+          d.stores.push({ name, keyPath: st.keyPath, autoIncrement: st.autoIncrement, indexes, rows: await req(st.getAll()) })
+        }
+        db.close()
+        out.push(d)
+      }
+      if (!out.length) return
+      await browser.runtime.sendMessage({ t: 'dump', name: `idb-${location.host}`, data: JSON.stringify(out) })
+      await browser.storage.local.set({ [mark]: Date.now() })
+    } catch (e) {
+      browser.runtime.sendMessage({ t: 'log', text: `verlauf kopieren: ${e?.message || e}` }).catch(() => {})
+    }
+  }, 15000)
 })()

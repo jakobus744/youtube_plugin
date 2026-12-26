@@ -1,15 +1,35 @@
 # ytx Android-App: Aufbau, Entscheidungen, Betrieb
 
-Stand: 2026-10-10, Version 0.4.1. Die Kurzanleitung zum Installieren steht in der [README](../README.md), hier steht, wie es gebaut ist und warum.
+Stand: 2026-12-25, Version 0.4.2. Die Kurzanleitung zum Installieren steht in der [README](../README.md), hier steht, wie es gebaut ist und warum.
 
 ## 1. Aufbau
 
+Dieser Abschnitt beschreibt die Firefox-Fassung (`gecko`), die Chrome-Fassung steht in 1a.
+
 - **Engine**: GeckoView (Firefox). Zwei Einträge in der App-Übersicht: `MainActivity` (YouTube) und `MusicActivity` (erbt von `MainActivity`, andere Start-Adresse, eigene Einstellungen). Beide nutzen dieselbe `GeckoRuntime` und damit denselben Speicher.
-- **ytx selbst** läuft als eingebaute Erweiterung (`android/app/src/main/assets/ytx/`). `background.js` liefert Code und gespeicherte Werte, holt Updates von GitHub und leitet Anfragen weiter. `content.js` stellt die GM-Funktionen bereit (Speicher, `GM_xmlhttpRequest`, Zwischenablage) und eine Brücke zur App (`__ytxNative`, `__ytxAppLog`). Auf YouTube wird die Content-Security-Policy entfernt, sonst käme ytx nicht in die Seite.
+- **ytx selbst** läuft als eingebaute Erweiterung (`android/app/src/gecko/assets/ytx/`). `background.js` liefert Code und gespeicherte Werte, holt Updates von GitHub und leitet Anfragen weiter. `content.js` stellt die GM-Funktionen bereit (Speicher, `GM_xmlhttpRequest`, Zwischenablage) und eine Brücke zur App (`__ytxNative`, `__ytxAppLog`). Auf YouTube wird die Content-Security-Policy entfernt, sonst käme ytx nicht in die Seite.
 - **Seiten-Brücke**: Die Seite sendet kurze Texte (`minimize`, `expand`, `close`, `openyt:<ID>`) über die Erweiterung an `YtxRuntime`, das ruft `MainActivity.onApp`. Der Text ist auf 20 Zeichen begrenzt, deshalb steckt in `openyt:` nur die Video-ID.
 - **Werbeblocker**: `YtxRuntime.ensureAdblock` installiert beim ersten Start uBlock Origin (von Mozilla signiert, geladen von `addons.mozilla.org`) als zweite Erweiterung und fragt bei jedem Start nach einem Update. Nur diese eine Erweiterungs-ID wird zugelassen. uBlock wirkt nur auf Seiten, die nach seinem Start geladen wurden. Deshalb lädt `MainActivity.onCreate` die erste Seite erst über `YtxRuntime.whenAdblockReady` (Erweiterung bereit plus 0,5 s, höchstens 4 s Wartezeit). Beim allerersten Start nach der Installation kann deshalb noch Werbung kommen, ab dem zweiten Start nicht mehr. Einen Ausschalter gibt es nicht.
 - **Wartezeit nach geblockter Werbung** (`src/behaviors/adWait.js`): Ohne Premium schickt YouTube eine Wartezeit (`backoffTimeMs`) mit. Der SABR-Lader in `base.js` speichert sie als `this.D = jetzt + backoffTimeMs` und fragt vorher kein Video an. Der Server liefert auch auf frühere Anfragen keine Daten (am 14.11.2026 gemessen: erste Anfrage nach 1,2 s, Daten nach 16,8 s). Kürzen geht deshalb nicht. `adWait` liest die Frist mit (Accessor für `D` auf `Object.prototype`, nur der Lader wird an `loader`, `policy`, `Ka`, `Mb` erkannt, der Wert bleibt unverändert) und zeigt im Player „Werbung geblockt“ mit Countdown. Ab 1,5 s Wartezeit, sonst keine Anzeige. Bricht, wenn YouTube die Feldnamen ändert, dann fehlt nur die Anzeige.
 - **Chrome-Kennung** (`MainActivity.CHROME_UA`, gilt auch für Music): YouTube verhängt die Wartezeit nur bei Firefox-Kennung. Am 15.11.2026 abgemeldet gemessen: mit der normalen GeckoView-Kennung warteten Shape of You 14 s und Despacito 10 s trotz aktueller uBlock-Listen. Mit Chrome-Kennung starteten Shape of You, See You Again und Despacito sofort, Brave am Handy ebenso. Der Countdown bleibt als Rückfall, falls YouTube das ändert. Die Chrome-Version in der Kennung ist fest eingetragen und sollte gelegentlich angehoben werden.
+
+## 1a. Zwei Fassungen: Firefox und Chrome
+
+| | `gecko` | `chrome` |
+|---|---|---|
+| Bauen | `npm run apk` | `npm run apk:chrome` |
+| Größe | 98 MB | 1,8 MB |
+| App-ID | Haupt-ID | Haupt-ID plus `.probe`, beide nebeneinander installierbar |
+| Werbeblocker | uBlock Origin | keiner |
+| Scrollen (90-Hz-Handy) | 42 bis 76 Bilder/s | 78 bis 90 Bilder/s |
+
+- **Gemeinsam** (`android/app/src/main/`): Wiedergabe-Dienst, Updates, Verknüpfungen, `MusicActivity`. Je Fassung eigen: `MainActivity` und die Einbindung von ytx.
+- **ytx in Chrome**: `Script.java` setzt `shim.js` (GM-Funktionen, Medientasten, Teilen) und den ytx-Code als Startskript vor jede Seite. `Page.java` ist eine Ansicht samt Brücke, `Store.java` speichert die Werte. Die Brücke verlangt ein Geheimnis, das nur das Startskript kennt. Anfragen gehen nur an die Hosts aus `@connect`.
+- **Übernahme der Daten**: `ExportProvider` in der Firefox-Fassung gibt Werte und Verlauf nur lesend an Apps mit demselben Signaturschlüssel. Die Chrome-Fassung holt sie beim ersten Start. Geprüft: ein fremder Zugriff per adb wird abgewiesen.
+- **Links**: Von Webseiten kommende `intent:`-Links verlieren festes Ziel, Zusatzdaten und Rechte. Die eigene App ist als Ziel gesperrt (`openOutside`). Das gilt in beiden Fassungen. Von anderen Apps nimmt ytx nur https-Adressen der drei YouTube-Seiten an.
+- **Ton anderer Apps**: Das regelt die Chrome-Engine selbst. Die Einstellung „Wenn eine andere App Ton abspielt“ gibt es deshalb nur in der Firefox-Fassung.
+- **Messen**: `gradlew -Pinspect=true assembleChromeRelease` öffnet den Entwickler-Zugang. Nur zum Messen, nicht verteilen.
+- **Zurück-Taste im Panel**: Das Panel meldet `panel:1` oder `panel:0`, die App schickt dann Escape an die Seite.
 
 ## 2. Funktionen im Android-Teil
 
@@ -40,11 +60,11 @@ Stand: 2026-10-10, Version 0.4.1. Die Kurzanleitung zum Installieren steht in de
 - **Music zurück** (`src/behaviors/musicBack.js`): Öffnet Music den Player selbst, legt Music einen Verlaufseintrag `/watch` an, zurück klappt ihn dann zu. Startet die App aber direkt im Player (zuletzt gespielter Titel, geteilter Link), fehlte darunter jeder Eintrag. Zurück öffnete dann von der Startseite aus den Player wieder oder blieb nach der Künstlerseite wirkungslos. `musicBack` ersetzt deshalb beim Start den ersten Eintrag durch die Startseite (`ytxHome`) und legt den Player-Eintrag darüber. Ablauf jetzt: Player, zurück zur Startseite, zurück in den Hintergrund.
 - **Music-Aussehen auf dem Handy**
  (`src/features/music/ui.js`): Der Farbverlauf der Seite wiederholte sich auf Höhe des Titelbildes und erzeugte eine harte Kante. Er läuft jetzt in einem Stück, das Titelbild hinter der Kopfzeile ist aus. Die Playerleiste nimmt den Farbton der Seite an (`--ytx-tint`, alle 1,5 s aus dem Verlauf gelesen).
-- **Look koppeln**: Theme und Farben gelten für YouTube, Music und Mobil gemeinsam (Standard seit der Migration `link-look-default-on`, abschaltbar im Look-Tab).
+- **Look koppeln**: Theme und Farben gelten für YouTube, Music und Mobil gemeinsam (Standard seit der Migration `link-look-default-on`, abschaltbar unter „Design“).
 
 ## 4. Nextcloud-Abgleich der Profile
 
-- Modul `src/core/cloudSync.js`, Bedienung im Tab „Profile“. WebDAV: `MKCOL` auf `<Server>/remote.php/dav/files/<Benutzer>/ytx`, dann `PUT` und `GET` auf `profiles.json`. Anmeldung mit Nextcloud-App-Passwort per Basic-Auth.
+- Modul `src/core/cloudSync.js`, Bedienung unter „Einstellungen“ › „Profile“. WebDAV: `MKCOL` auf `<Server>/remote.php/dav/files/<Benutzer>/ytx`, dann `PUT` und `GET` auf `profiles.json`. Anmeldung mit Nextcloud-App-Passwort per Basic-Auth.
 - Standard-Adresse `http://pi.tail5f332e.ts.net:8181` (Tailscale). Auf dem Handy muss Tailscale an sein.
 - Das Passwort liegt nur in den lokalen Einstellungen und wird aus Export und Datei herausgehalten (`exportJson`).
 - Der Abgleich ist bewusst manuell: „Herunterladen“ überschreibt gleichnamige Profile, es gibt kein Zusammenführen. Nicht dabei: Verlauf, Abo-Gruppen, Downloads-Liste.

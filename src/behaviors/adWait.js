@@ -121,7 +121,7 @@ export const adWait = {
     let premium = null
     const style = document.createElement('style')
     style.textContent = CSS
-    document.head.append(style)
+    ;(document.head || document.documentElement).append(style)
     const hide = () => {
       clearInterval(timer)
       timer = 0

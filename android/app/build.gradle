@@ -22,9 +22,25 @@ android {
         targetSdk 35
         versionCode ytxCode
         versionName ytxVersion
-        // nur 64 bit arm, haelt die apk klein und passt fuer alle aktuellen handys
-        // fuer den emulator: -Pabi=x86_64
-        ndk { abiFilters((project.findProperty('abi') ?: 'arm64-v8a') as String) }
+        // messen ueber den laptop: -Pinspect=true, sonst bleibt der anschluss zu
+        buildConfigField 'boolean', 'INSPECT', "${project.findProperty('inspect') == 'true'}"
+    }
+
+    // dieselbe app auf zwei engines
+    flavorDimensions = ['engine']
+    productFlavors {
+        // firefox engine in der apk
+        gecko {
+            dimension = 'engine'
+            // nur 64 bit arm, haelt die apk klein und passt fuer alle aktuellen handys
+            // fuer den emulator: -Pabi=x86_64
+            ndk { abiFilters((project.findProperty('abi') ?: 'arm64-v8a') as String) }
+        }
+        // chrome engine von android, eigene id solange beide nebeneinander liegen
+        chrome {
+            dimension = 'engine'
+            applicationIdSuffix = '.probe'
+        }
     }
 
     buildTypes {
@@ -59,10 +75,13 @@ dependencies {
         }
     }
 
-    implementation 'org.mozilla.geckoview:geckoview:162.0.20261204170453'
+    geckoImplementation 'org.mozilla.geckoview:geckoview:162.0.20261204170453'
+    chromeImplementation 'androidx.webkit:webkit:1.16.0'
+    // nextcloud braucht webdav methoden, die android selbst nicht kann
+    chromeImplementation 'com.squareup.okhttp3:okhttp:5.5.1'
 }
 
-// das userscript aus dist kommt als datei in die eingebaute erweiterung
+// das userscript aus dist kommt als datei in die app
 def copyYtx = tasks.register('copyYtx', Copy) {
     from bundle
     into genAssets.map { it.dir('ytx') }
@@ -73,10 +92,12 @@ def copyYtx = tasks.register('copyYtx', Copy) {
 tasks.named('preBuild') { dependsOn copyYtx }
 
 // fertige apk mit version im namen nach android/apk legen
-tasks.register('apk', Copy) {
-    dependsOn 'assembleRelease'
-    from layout.buildDirectory.dir('outputs/apk/release')
-    include '*.apk'
-    into rootProject.file('apk')
-    rename { "ytx-${ytxVersion}.apk" }
+[apk: ['Gecko', ''], apkChrome: ['Chrome', '-chrome']].each { task, v ->
+    tasks.register(task, Copy) {
+        dependsOn "assemble${v[0]}Release"
+        from layout.buildDirectory.dir("outputs/apk/${v[0].toLowerCase()}/release")
+        include '*.apk'
+        into rootProject.file('apk')
+        rename { "ytx-${ytxVersion}${v[1]}.apk" }
+    }
 }

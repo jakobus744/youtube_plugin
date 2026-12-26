@@ -32,7 +32,7 @@ const noGlass = {
     style.setAttribute('data-ytx-own', '')
     style.textContent = `*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-baseline--base-background, var(--yt-spec-base-background, #0f0f0f)) !important; }`
-    document.head.append(style)
+    ;(document.head || document.documentElement).append(style)
     return () => style.remove()
   }
 }
@@ -621,6 +621,27 @@ const pipKeepPlaying = {
   }
 }
 
+// direkt geoeffnete videos startet youtube stumm, weil ein browser ton ohne beruehrung meist sperrt, die app erlaubt ihn
+const appSound = {
+  id: 'appSound',
+  label: 'Videos gleich mit Ton starten (App)',
+  description: 'Öffnest du ein Video über einen Link, startet es sonst stumm. Schaltest du es selbst stumm, bleibt es stumm',
+  type: 'toggle',
+  default: true,
+  start() {
+    if (!window.__ytxNative) return () => {}
+    let done = ''
+    return listen(document, 'playing', (e) => {
+      const p = document.getElementById('movie_player')
+      if (pageFromUrl(location.href) !== 'watch' || !p?.contains(e.target)) return
+      const vid = new URLSearchParams(location.search).get('v') || ''
+      if (vid === done) return
+      done = vid
+      if (p.isMuted?.()) p.unMute?.()
+    }, true)
+  }
+}
+
 // beim kippen des handys schaltet youtube auf eine seiteneigene vollbildansicht, die app blendet dazu die systemleisten aus
 const appFullscreen = {
   id: 'appFullscreen',
@@ -900,6 +921,6 @@ const appFullscreen = {
   }
 }
 
-export const behaviors = [...yt.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, audioFocus, pipKeepPlaying, adWait, heatmap, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck]
+export const behaviors = [...yt.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, audioFocus, pipKeepPlaying, appSound, adWait, heatmap, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck]
 
 export const behaviorById = Object.fromEntries(behaviors.map((b) => [b.id, b]))

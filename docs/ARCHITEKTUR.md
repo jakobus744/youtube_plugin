@@ -40,7 +40,9 @@ Kern-Module (`core/`, `appliers/`, `panel/`) lesen nur `site.*`. Kein Selektor, 
 
 ### Farben mit Hash-Namen
 
-YouTube benennt viele Farbvariablen nach einem Hash (`--t3e41d7b…`), am Rechner wie auf dem Handy. Die Namen wechseln mit jedem Build, Komponenten wie die feste Sortierleiste in Playlists oder der Chip-Streifen nutzen nur diese Variablen. `appliers/hashTokens.js` liest beim Start die Variablen am `html`-Element und ordnet sie über ihren Standardwert einer Rolle zu (Hintergrund, Text, Akzent …), transparente Varianten des Hintergrunds inklusive. Die Look-Registry überschreibt sie dann mit den Theme-Farben. Später geladenes CSS wird nach 4, 15 und 45 Sekunden nachgeholt.
+YouTube benennt viele Farbvariablen nach einem Hash (`--t3e41d7b…`), am Rechner wie auf dem Handy. Die Namen wechseln mit jedem Build, Komponenten wie die feste Sortierleiste in Playlists oder der Chip-Streifen nutzen nur diese Variablen. `appliers/hashTokens.js` liest beim Start die Variablen am `html`-Element und ordnet sie über ihren Standardwert einer Rolle zu (Hintergrund, Text, Akzent …), transparente Varianten des Hintergrunds inklusive. Die Look-Registry überschreibt sie dann mit den Theme-Farben. Später geladenes CSS wird nach 4, 15 und 45 Sekunden nachgeholt. Nicht zuordenbare Variablen werden jedes Mal neu gelesen, weil kurz nach dem Laden oft noch der helle Wert drinsteht.
+
+Fertige Designs stehen einmal in `registry/designs.js` und gelten für alle drei Seiten. `tests/design.test.mjs` prüft den Kontrast (mindestens 4,5).
 
 ## 3. Datenfluss Music
 

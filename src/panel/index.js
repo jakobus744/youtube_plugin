@@ -2,8 +2,11 @@ import { icon } from '../core/icons.js'
 import { h } from '../core/dom.js'
 import { onDispose, listen } from '../core/lifecycle.js'
 import { PANEL_CSS } from './styles.js'
-import { displayTab, lookTab, layoutTab, behaviorTab, filterTab, featuresTab, profilesTab, diagnoseTab } from './tabs.js'
+import { displayTab, lookTab, currentDesign, layoutTab, behaviorTab, filterTab, featuresTab, profilesTab, diagnoseTab } from './tabs.js'
+import { segmented } from './controls.js'
+import { lookColors } from '../appliers/vars.js'
 import { button } from '../features/ui.js'
+import { downloadList } from '../features/youtube/downloads.js'
 import { summarize, runChecks } from '../core/diagnose.js'
 import { musicTab, musicDataTab, musicStatsTab } from './musicTabs.js'
 import { subGroupsTab, watchStatsTab, downloadsTab } from './youtubeTabs.js'
@@ -11,28 +14,22 @@ import { statsTab } from './statsTab.js'
 import { site } from '../sites/index.js'
 import { makeMovable } from './geometry.js'
 
-// name, inhalt, symbol, gruppe auf der startseite
-const ALL_TABS = {
-  look: ['Farben & Schrift', lookTab, 'color', 0],
-  display: ['Ausblenden', displayTab, 'eye', 0],
-  layout: ['Anordnung', layoutTab, 'layout', 0],
-  behavior: ['Verhalten', behaviorTab, 'sliders', 0],
-  filters: ['Filter', filterTab, 'filter', 0],
-  features: ['Funktionen', featuresTab, 'grid', 0],
-  music: ['Empfehlungen', musicTab, 'note', 1],
-  musicData: ['Hörverlauf', musicDataTab, 'clock', 1],
-  subGroups: ['Abo-Gruppen', subGroupsTab, 'group', 1],
-  downloads: ['Downloads', downloadsTab, 'download', 1],
-  stats: ['Medienzeit', statsTab, 'chart', 1],
-  musicStats: ['Hörstatistik', musicStatsTab, 'chart', 1],
-  watchStats: ['Schauzeit', watchStatsTab, 'clock', 1],
-  profiles: ['Profile & Abgleich', profilesTab, 'user', 2],
-  diagnose: ['Diagnose', diagnoseTab, 'pulse', 2]
-}
+// name, symbol, teile der seite (id: name, inhalt), wann sie auftaucht
+const PAGES = [
+  ['look', 'Design', 'color', { look: ['Design', lookTab] }],
+  ['hide', 'Ausblenden', 'eye', { display: ['Elemente', displayTab], filters: ['Videos', filterTab] }],
+  ['use', 'Funktionen', 'grid', { features: ['Extras', featuresTab], behavior: ['Bedienung', behaviorTab], layout: ['Anordnung', layoutTab] }],
+  ['mix', 'Empfehlungen', 'note', { music: ['Für dich', musicTab], musicData: ['Hörverlauf', musicDataTab] }],
+  ['time', 'Medienzeit', 'chart', { stats: ['Alles', statsTab], watchStats: ['YouTube', watchStatsTab], musicStats: ['Music', musicStatsTab] }],
+  ['groups', 'Abo-Gruppen', 'group', { subGroups: ['Abo-Gruppen', subGroupsTab] }, (app) => app.store.config.features['subs.groups']?.enabled],
+  ['saved', 'Downloads', 'download', { downloads: ['Downloads', downloadsTab] }, () => downloadList().length],
+  ['more', 'Einstellungen', 'sliders', { profiles: ['Profile', profilesTab], diagnose: ['Diagnose', diagnoseTab] }]
+]
+  .map(([id, label, ico, parts, when]) => ({ id, label, ico, when, parts: Object.entries(parts).filter(([p]) => site.panelTabs.includes(p)) }))
+  .filter((p) => p.parts.length)
 // lange seiten: jeder abschnitt klappt auf, der genannte ist gleich offen
-const FOLD = { look: 'Theme', filters: 'Typen', profiles: 'Profile', music: 'Entdecken', musicData: 'Hörverlauf' }
-
-const TABS = Object.keys(ALL_TABS).filter((id) => site.panelTabs.includes(id)).map((id) => [id, ...ALL_TABS[id]])
+const FOLD = { look: '', filters: 'Typen', profiles: 'Profile', music: 'Entdecken', musicData: 'Hörverlauf' }
+const pageOf = (tab) => PAGES.find((p) => p.parts.some(([id]) => id === tab))
 
 export function createPanel(app) {
   const host = h('ytx-panel', { 'data-ytx-own': '' })
@@ -65,7 +62,7 @@ export function createPanel(app) {
   backBtn.addEventListener('click', () => select(null))
 
   function select(id) {
-    tab = TABS.some(([x]) => x === id) ? id : null
+    tab = pageOf(id) ? id : null
     render()
     main.scrollTop = 0
   }
@@ -73,17 +70,20 @@ export function createPanel(app) {
   function homePage() {
     const root = h('div', { class: 'home' })
     const sum = summarize(runChecks())
-    const extra = { profiles: app.store.profiles().find((p) => p.active)?.name, diagnose: sum.fail ? `${sum.fail} Fehler` : `v${app.version}` }
-    let box = null
-    let last = null
-    for (const [id, label, , ico, group] of TABS) {
-      if (group !== last) root.append((box = h('div', { class: 'block' })))
-      last = group
-      const b = h('button', { type: 'button', class: 'nav' }, icon(ico, 22), h('span', { class: 'name', text: label }), extra[id] && h('span', { class: 'extra', text: extra[id] }), icon('next', 20))
-      b.addEventListener('click', () => select(id))
-      box.append(b)
+    const extra = { look: currentDesign(app).label, more: sum.fail ? `${sum.fail} Fehler` : app.store.profiles().find((p) => p.active)?.name }
+    for (const p of PAGES) {
+      if (p.when && !p.when(app)) continue
+      const b = h('button', { type: 'button', class: 'nav' }, icon(p.ico, 22), h('span', { class: 'name', text: p.label }), extra[p.id] && h('span', { class: 'extra', text: extra[p.id] }), icon('next', 20))
+      b.addEventListener('click', () => select((app.ui.parts ||= {})[p.id] || p.parts[0][0]))
+      root.append(b)
     }
     return root
+  }
+
+  // seiten aus mehreren teilen: umschalter oben, der zuletzt offene teil bleibt gemerkt
+  function partBar(page) {
+    ;(app.ui.parts ||= {})[page.id] = tab
+    return page.parts.length > 1 ? h('div', { class: 'parts' }, segmented(page.parts.map(([id, d]) => [id, d[0]]), tab, select)) : null
   }
 
   // ueberschrift und alles bis zur naechsten wird ein aufklappbarer abschnitt
@@ -101,20 +101,30 @@ export function createPanel(app) {
     }
   }
 
+  // farben direkt aus dem design, die tokens der seiten kommen nicht ueberall an
+  function paint() {
+    const c = lookColors(app.store.config.vars)
+    const set = { '--bg': c.menu || c.raised || c.bg, '--bg2': c.raised, '--fg': c.text, '--fg2': c.textSecondary || (c.text && `color-mix(in srgb, ${c.text} 65%, transparent)`), '--line': c.outline || (c.text && `color-mix(in srgb, ${c.text} 14%, transparent)`), '--accent': c.accent || c.text }
+    for (const [k, v] of Object.entries(set)) v ? panel.style.setProperty(k, v) : panel.style.removeProperty(k)
+  }
+
   function render() {
     if (panel.hidden) return
+    paint()
     const scroll = main.scrollTop
-    const def = TABS.find(([id]) => id === tab)
-    backBtn.hidden = !def
-    heading.textContent = def ? def[1] : 'ytx'
+    const page = pageOf(tab)
+    backBtn.hidden = !page
+    heading.textContent = page ? page.label : 'ytx'
+    let bar = null
     try {
-      content = def ? def[2](app) : homePage()
-      if (def && FOLD[tab]) fold(content, tab)
+      bar = page && partBar(page)
+      content = page ? page.parts.find(([id]) => id === tab)[1][1](app) : homePage()
+      if (tab in FOLD) fold(content, tab)
     } catch (e) {
       app.log.error(`panel ${tab}`, e)
       content = h('p', { class: 'err', text: `Seite konnte nicht gezeichnet werden: ${e.message}` })
     }
-    main.replaceChildren(content)
+    main.replaceChildren(...[bar, content].filter(Boolean))
     main.scrollTop = scroll
   }
 
@@ -126,9 +136,20 @@ export function createPanel(app) {
     flashTimer = setTimeout(() => (status.hidden = true), 3500)
   }
 
+  // die zurueck geste der app schickt escape, solange das panel offen ist
+  const tellApp = () => window.__ytxNative?.({ a: `panel:${panel.hidden ? 0 : 1}` })
+  if (window.__ytxNative)
+    listen(window, 'keydown', (e) => {
+      if (e.key !== 'Escape' || panel.hidden) return
+      e.stopImmediatePropagation()
+      e.preventDefault()
+      tab ? select(null) : close()
+    }, true)
+
   function open() {
     if (!host.isConnected) document.documentElement.append(host)
     panel.hidden = false
+    tellApp()
     geo.place()
     render()
     clearInterval(countTimer)
@@ -141,6 +162,7 @@ export function createPanel(app) {
   function close() {
     panel.hidden = true
     tab = null
+    tellApp()
     clearInterval(countTimer)
   }
   function toggle() {
@@ -149,6 +171,7 @@ export function createPanel(app) {
 
   app.store.subscribe((cfg, reason) => {
     if (panel.hidden) return
+    paint()
     if (reason === 'panel') return
     if (reason !== 'settings' && !reason.startsWith('bucket:')) render()
   })
@@ -164,6 +187,7 @@ export function createPanel(app) {
   for (const type of ['keyup', 'keypress']) listen(shadow, type, (e) => e.stopPropagation())
 
   document.documentElement.append(host)
+  tellApp()
   onDispose(() => {
     clearInterval(countTimer)
     geo.stop()

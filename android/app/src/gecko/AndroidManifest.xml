@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- nur apps mit demselben signaturschluessel duerfen die daten lesen -->
+    <permission android:name="io.github.jakobus744.ytx.READ_EXPORT" android:protectionLevel="signature" />
+
+    <application>
+        <provider
+            android:name=".ExportProvider"
+            android:authorities="io.github.jakobus744.ytx.export"
+            android:exported="true"
+            android:readPermission="io.github.jakobus744.ytx.READ_EXPORT"
+            android:writePermission="io.github.jakobus744.ytx.READ_EXPORT" />
+    </application>
+</manifest>

@@ -142,6 +142,12 @@ final class YtxRuntime {
                     });
                     return null;
                 }
+                if ("dump".equals(type)) {
+                    String name = m.optString("name");
+                    String data = m.optString("data");
+                    new Thread(() -> ExportProvider.save(appContext, name, data)).start();
+                    return null;
+                }
                 if ("app".equals(type)) {
                     Listener target = listener;
                     if (target != null) target.onApp(m.optString("a"));

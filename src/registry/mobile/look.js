@@ -30,7 +30,7 @@ ytm-pivot-bar-renderer { background: color-mix(in srgb, ${v} 88%, transparent) !
     id: 'progress',
     label: 'Fortschrittsbalken',
     tokens: [],
-    extra: (v) => `#movie_player .ytp-play-progress, #movie_player .ytp-swatch-background-color, ytm-thumbnail-overlay-resume-playback-renderer [style*="width"], [class*="ResumePlayback"] [style*="width"] { background: ${v} !important; }`
+    extra: (v) => `#movie_player .ytp-play-progress, .ytProgressBarLineProgressBarPlayed, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, #movie_player .ytp-swatch-background-color, ytm-thumbnail-overlay-resume-playback-renderer [style*="width"], [class*="ResumePlayback"] [style*="width"] { background: ${v} !important; }`
   }
 ]
 

@@ -66,6 +66,17 @@ async function values() {
   return out
 }
 
+// kopie fuer den umzug auf die chrome variante der app
+let dumped = ''
+async function dumpValues() {
+  const data = JSON.stringify(await values())
+  if (data === dumped) return
+  dumped = data
+  native({ t: 'dump', name: 'values', data })
+}
+setTimeout(dumpValues, 12000)
+setInterval(dumpValues, 600000)
+
 // gm_xmlhttpRequest ueber die erweiterung, damit cors egal ist
 async function xhr(m) {
   let host = ''
@@ -89,7 +100,7 @@ async function xhr(m) {
 browser.runtime.onMessage.addListener((m) => {
   if (m?.t === 'boot') return ready.then(async () => ({ code, version, values: await values() }))
   if (m?.t === 'xhr') return xhr(m)
-  if (m?.t === 'theme' || m?.t === 'clip' || m?.t === 'log' || m?.t === 'app') native(m)
+  if (m?.t === 'theme' || m?.t === 'clip' || m?.t === 'log' || m?.t === 'app' || m?.t === 'dump') native(m)
   if (m?.t === 'update') return checkUpdate().then(() => ({ version }))
   return undefined
 })

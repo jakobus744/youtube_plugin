@@ -174,7 +174,9 @@ export const mobileSite = {
   playback: { activePlayback, pauseActive, playActive },
   panelTabs: ['display', 'look', 'behavior', 'filters', 'features', 'subGroups', 'watchStats', 'stats', 'downloads', 'profiles', 'diagnose'],
   boot() {
-    setCss('mobile.baseTokens', BASE_TOKENS + OPEN_YT_CSS)
+    // in der ytx app fuehrt „App oeffnen“ nur zur anderen app
+    const noOpen = window.__ytxNative ? '\nytm-mobile-topbar-renderer ytm-button-renderer:has(> a[href^="intent:"]) { display: none !important; }' : ''
+    setCss('mobile.baseTokens', BASE_TOKENS + OPEN_YT_CSS + noOpen)
     initTimedtextCapture()
     initMiniMode()
     onSweep('mobile.watchRow', ensureWatchRow)

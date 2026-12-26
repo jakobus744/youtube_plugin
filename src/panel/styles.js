@@ -24,8 +24,6 @@ header .logo { flex: 1; min-width: 0; font-weight: 700; font-size: 20px; line-he
 header .back { margin-left: -8px; }
 .iconbtn { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--fg2); cursor: pointer; font-size: 16px; }
 .iconbtn:hover { background: var(--hover); color: var(--fg); }
-.block { padding: 6px 0; }
-.block + .block { border-top: 1px solid var(--line); }
 .nav { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--fg); cursor: pointer; font: 500 15px/1.3 inherit; font-family: inherit; text-align: left; }
 .nav .name { flex: 1; min-width: 0; }
 .nav .extra { color: var(--fg2); font-weight: 400; font-size: 13px; }
@@ -37,6 +35,20 @@ header .back { margin-left: -8px; }
 .why { display: inline-flex; vertical-align: middle; margin: -8px 0 -8px -2px; padding: 8px; border: 0; background: none; color: var(--fg2); opacity: .7; cursor: pointer; }
 .why[aria-expanded="true"] { color: var(--accent); opacity: 1; }
 .pick:focus-visible, .nav:focus-visible, .why:focus-visible, .title:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.parts { margin: 0 0 12px; }
+.parts .seg { display: flex; }
+.parts .seg button { flex: 1; padding: 9px 8px; font-size: 13px; }
+.designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; margin: 4px 0 12px; }
+.design { padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; font: 500 13px/1.3 inherit; font-family: inherit; text-align: left; }
+.design .mini { display: flex; flex-direction: column; gap: 5px; padding: 8px 8px 10px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+.design i { display: block; height: 4px; border-radius: 2px; }
+.design .pic { position: relative; height: 40px; margin-bottom: 3px; overflow: hidden; }
+.design .bar { position: absolute; left: 0; bottom: 0; width: 45%; height: 3px; border-radius: 0; }
+.design .pill { width: 30px; height: 9px; margin-top: 3px; border-radius: 5px; }
+.design[aria-pressed="true"] .mini { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.design .name { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.design:focus-visible { outline: none; }
+.design:focus-visible .mini { outline: 2px solid var(--fg); outline-offset: 5px; }
 main { flex: 1 1 auto; min-height: 120px; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
 .flash { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; }
 h3 { margin: 28px 0 8px; font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--fg); }

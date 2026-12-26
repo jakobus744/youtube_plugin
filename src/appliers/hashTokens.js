@@ -50,6 +50,7 @@ export function discovered() {
 }
 
 // liest die hash variablen am html element, neue namen werden ergaenzt, bekannte bleiben
+// nicht passende werden jedes mal neu gelesen: kurz nach dem laden steht oft noch der helle wert drin
 // liefert die zahl neu gefundener variablen oder -1 wenn das css noch fehlt
 export function scanPage(dark) {
   const cs = getComputedStyle(document.documentElement)
@@ -71,8 +72,6 @@ export function scanPage(dark) {
       added++
     }
   }
-  // auch nicht passende namen merken, damit spaetere scans nur neue lesen
-  for (const [n] of vars) known.add(n)
   return added
 }
 

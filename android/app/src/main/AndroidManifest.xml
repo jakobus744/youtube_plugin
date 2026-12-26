@@ -60,7 +60,7 @@
             android:label="@string/music_name"
             android:icon="@mipmap/ic_music"
             android:roundIcon="@mipmap/ic_music"
-            android:taskAffinity="io.github.jakobus744.ytx.music"
+            android:taskAffinity="${applicationId}.music"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"

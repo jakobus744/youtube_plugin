@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261225.1115
+// @version      0.4.2.20261225.1446
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -50,6 +50,7 @@
       serve: "node tools/serve.mjs",
       test: 'node --test "tests/*.test.mjs"',
       apk: "node build.mjs && cd android && .\\gradlew.bat --no-daemon apk",
+      "apk:chrome": "node build.mjs && cd android && .\\gradlew.bat --no-daemon apkChrome",
       "ios:sync": "node build.mjs && node tools/ios-sync.mjs",
       canary: "node tools/canary.mjs",
       audit: "node tools/selector-audit.mjs",
@@ -1005,7 +1006,6 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
         added++;
       }
     }
-    for (const [n] of vars) known.add(n);
     return added;
   }
   function tokenCount() {
@@ -1020,6 +1020,24 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
     }
     return decl;
   }
+
+  // src/registry/designs.js
+  var D = (id, label, radius, bg, raised, menu, text, textSecondary, accent, outline, progress = accent) => ({
+    id,
+    label,
+    radius,
+    design: true,
+    values: { bg, raised, menu, text, textSecondary, accent, outline, playerBar: raised, progress }
+  });
+  var designs = [
+    D("schwarz", "Schwarz", 8, "#000000", "#141414", "#1c1c1c", "#f2f2f2", "#9c9c9c", "#f2f2f2", "#2a2a2a", "#ff3b30"),
+    D("graphit", "Graphit", 12, "#17191d", "#23262c", "#2b2f36", "#eceef2", "#9aa1ad", "#8ab4f8", "#363b44"),
+    D("flieder", "Flieder", 16, "#1a1625", "#2b2340", "#332a4b", "#f4ecfb", "#ab9fc0", "#ff8fd8", "#41365c"),
+    D("mitternacht", "Mitternacht", 12, "#0c1326", "#18223d", "#1f2b4b", "#e8eeff", "#8f9dc2", "#ffc857", "#2b3a61"),
+    D("tanne", "Tanne", 12, "#0f1915", "#1b2a23", "#22352c", "#e7f1ea", "#92a89b", "#7fd6a2", "#2f473b"),
+    D("kakao", "Kakao", 16, "#1c1512", "#2b211c", "#362a23", "#f5e9df", "#b7a193", "#f0965a", "#47372e")
+  ];
+  var designsFor = (colorIds) => designs.map((d) => ({ ...d, values: Object.fromEntries(Object.entries(d.values).filter(([k]) => colorIds.includes(k))) }));
 
   // src/registry/youtube/look.js
   var HASH_ROLES = ["bg", "raised", "menu", "text", "textSecondary", "accent"];
@@ -1039,7 +1057,7 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
       id: "progress",
       label: "Fortschrittsbalken",
       tokens: [],
-      extra: (v) => `#movie_player .ytp-play-progress, #movie_player .ytp-swatch-background-color, ytd-thumbnail-overlay-resume-playback-renderer #progress, [class*="ProgressBarSegment"] { background: ${v} !important; } #movie_player .ytp-scrubber-button { background: ${v} !important; }`
+      extra: (v) => `#movie_player .ytp-play-progress, .ytProgressBarLineProgressBarPlayed, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, #movie_player .ytp-swatch-background-color, ytd-thumbnail-overlay-resume-playback-renderer #progress, [class*="ProgressBarSegment"] { background: ${v} !important; } #movie_player .ytp-scrubber-button { background: ${v} !important; }`
     }
   ];
   function searchboxCss(colors) {
@@ -1079,7 +1097,8 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
     return out.join("\n");
   }
   var themes = [
-    { id: "", label: "YouTube (unverändert)", values: {} },
+    { id: "", label: "Original", values: {} },
+    ...designsFor(colorControls.map((c) => c.id)),
     { id: "oled", label: "OLED Schwarz", values: { bg: "#000000", raised: "#0e0e0e", menu: "#161616", text: "#ededed", textSecondary: "#9a9a9a", accent: "#5aa9ff", outline: "#262626", progress: "#e53935" } },
     { id: "nord", label: "Nord", values: { bg: "#2e3440", raised: "#3b4252", menu: "#434c5e", text: "#eceff4", textSecondary: "#a9b1c1", accent: "#88c0d0", outline: "#4c566a", progress: "#88c0d0" } },
     { id: "gruvbox", label: "Gruvbox", values: { bg: "#282828", raised: "#3c3836", menu: "#504945", text: "#ebdbb2", textSecondary: "#a89984", accent: "#fabd2f", outline: "#504945", progress: "#fe8019" } },
@@ -5830,8 +5849,6 @@ header .logo { flex: 1; min-width: 0; font-weight: 700; font-size: 20px; line-he
 header .back { margin-left: -8px; }
 .iconbtn { display: inline-flex; align-items: center; justify-content: center; padding: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--fg2); cursor: pointer; font-size: 16px; }
 .iconbtn:hover { background: var(--hover); color: var(--fg); }
-.block { padding: 6px 0; }
-.block + .block { border-top: 1px solid var(--line); }
 .nav { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px 0; border: 0; background: none; color: var(--fg); cursor: pointer; font: 500 15px/1.3 inherit; font-family: inherit; text-align: left; }
 .nav .name { flex: 1; min-width: 0; }
 .nav .extra { color: var(--fg2); font-weight: 400; font-size: 13px; }
@@ -5843,6 +5860,20 @@ header .back { margin-left: -8px; }
 .why { display: inline-flex; vertical-align: middle; margin: -8px 0 -8px -2px; padding: 8px; border: 0; background: none; color: var(--fg2); opacity: .7; cursor: pointer; }
 .why[aria-expanded="true"] { color: var(--accent); opacity: 1; }
 .pick:focus-visible, .nav:focus-visible, .why:focus-visible, .title:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.parts { margin: 0 0 12px; }
+.parts .seg { display: flex; }
+.parts .seg button { flex: 1; padding: 9px 8px; font-size: 13px; }
+.designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; margin: 4px 0 12px; }
+.design { padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; font: 500 13px/1.3 inherit; font-family: inherit; text-align: left; }
+.design .mini { display: flex; flex-direction: column; gap: 5px; padding: 8px 8px 10px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+.design i { display: block; height: 4px; border-radius: 2px; }
+.design .pic { position: relative; height: 40px; margin-bottom: 3px; overflow: hidden; }
+.design .bar { position: absolute; left: 0; bottom: 0; width: 45%; height: 3px; border-radius: 0; }
+.design .pill { width: 30px; height: 9px; margin-top: 3px; border-radius: 5px; }
+.design[aria-pressed="true"] .mini { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.design .name { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.design:focus-visible { outline: none; }
+.design:focus-visible .mini { outline: 2px solid var(--fg); outline-offset: 5px; }
 main { flex: 1 1 auto; min-height: 120px; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
 .flash { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; }
 h3 { margin: 28px 0 8px; font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--fg); }
@@ -8847,10 +8878,14 @@ ${chaptersText(true)}
   var featureManifests = [transcript_default, copyInfo, duration_default, search_default, sort_default, subGroups_default, watchtime_default, dimWatched_default, endsAt, publishDate, progressBadge, proxyButtons];
 
   // src/appliers/vars.js
-  function buildVarsCss(vars, look = site2.look) {
+  function lookColors(vars, look = site2.look) {
     const theme = look.themes.find((t) => t.id === vars.theme) || look.themes[0];
     const colors = { ...theme.values };
     for (const c of look.colorControls) if (vars[c.id]) colors[c.id] = vars[c.id];
+    return colors;
+  }
+  function buildVarsCss(vars, look = site2.look) {
+    const colors = lookColors(vars, look);
     const out = [];
     const decl = [];
     for (const c of look.colorControls) {
@@ -8888,8 +8923,8 @@ ${chaptersText(true)}
     };
     const t = setInterval(() => {
       const added = scan2();
-      if (added < 0) dark = null;
-      if (added >= 0 || ++tries > 40) {
+      if (added <= 0) dark = null;
+      if (added > 0 || ++tries > 40) {
         clearInterval(t);
         log.info(`${label} farben erkannt: ${Object.entries(tokenCount()).map(([k, v]) => `${k} ${v}`).join(", ") || "keine"}`);
         for (const ms of [4e3, 15e3, 45e3]) setTimeout(scan2, ms);
@@ -9698,7 +9733,8 @@ ${chaptersText(true)}
     }
   ];
   var themes2 = [
-    { id: "", label: "YouTube Music (unverändert)", values: {} },
+    { id: "", label: "Original", values: {} },
+    ...designsFor(colorControls2.map((c) => c.id)),
     { id: "oled", label: "OLED Schwarz", values: { bg: "#000000", raised: "#0e0e0e", menu: "#161616", text: "#ededed", textSecondary: "#9a9a9a", accent: "#5aa9ff", outline: "#262626", playerBar: "#0a0a0a", progress: "#e53935" } },
     { id: "nord", label: "Nord", values: { bg: "#2e3440", raised: "#3b4252", menu: "#434c5e", text: "#eceff4", textSecondary: "#a9b1c1", accent: "#88c0d0", outline: "#4c566a", playerBar: "#3b4252", progress: "#88c0d0" } },
     { id: "gruvbox", label: "Gruvbox", values: { bg: "#282828", raised: "#3c3836", menu: "#504945", text: "#ebdbb2", textSecondary: "#a89984", accent: "#fabd2f", outline: "#504945", playerBar: "#32302f", progress: "#fe8019" } },
@@ -10880,7 +10916,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       let premium = null;
       const style = document.createElement("style");
       style.textContent = CSS4;
-      document.head.append(style);
+      (document.head || document.documentElement).append(style);
       const hide = () => {
         clearInterval(timer3);
         timer3 = 0;
@@ -11823,7 +11859,7 @@ ytmusic-responsive-header-renderer .action-buttons { flex-wrap: wrap !important;
   function syncTint() {
     const g = document.querySelector(".background-gradient");
     if (!g) return;
-    const all = getComputedStyle(g).backgroundImage.match(/rgb([^)]*)/g);
+    const all = getComputedStyle(g).backgroundImage.match(/rgba?\([^)]*\)/g);
     const c = all?.[all.length - 1];
     if (c && document.documentElement.style.getPropertyValue("--ytx-tint") !== c) document.documentElement.style.setProperty("--ytx-tint", c);
   }
@@ -14686,7 +14722,7 @@ ${data2.source}` : ""].join("\n").trim();
       label: "„Open App“ oben (abgemeldet)",
       group: "Navigation",
       modes: SH,
-      sel: ["ytm-mobile-topbar-renderer ytm-button-renderer.icon-avatar_logged_out", "ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button"],
+      sel: ['ytm-mobile-topbar-renderer ytm-button-renderer:has(> a[href^="intent:"])', "ytm-mobile-topbar-renderer ytm-button-renderer.icon-avatar_logged_out", "ytm-mobile-topbar-renderer .mobile-topbar-header-sign-in-button"],
       note: "Anmelden geht weiter über den Tab „Mein YouTube“"
     },
     {
@@ -14995,7 +15031,7 @@ ytm-pivot-bar-renderer { background: color-mix(in srgb, ${v} 88%, transparent) !
       id: "progress",
       label: "Fortschrittsbalken",
       tokens: [],
-      extra: (v) => `#movie_player .ytp-play-progress, #movie_player .ytp-swatch-background-color, ytm-thumbnail-overlay-resume-playback-renderer [style*="width"], [class*="ResumePlayback"] [style*="width"] { background: ${v} !important; }`
+      extra: (v) => `#movie_player .ytp-play-progress, .ytProgressBarLineProgressBarPlayed, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, #movie_player .ytp-swatch-background-color, ytm-thumbnail-overlay-resume-playback-renderer [style*="width"], [class*="ResumePlayback"] [style*="width"] { background: ${v} !important; }`
     }
   ];
   var themes3 = themes;
@@ -15244,7 +15280,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
       style.textContent = CSS6;
-      document.head.append(style);
+      (document.head || document.documentElement).append(style);
       const bound = /* @__PURE__ */ new WeakSet();
       const off = onSweep("playlistRemove", () => {
         if (!listId()) return;
@@ -15389,7 +15425,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
       style.textContent = CSS7;
-      document.head.append(style);
+      (document.head || document.documentElement).append(style);
       const hide = async (el, id, kind) => {
         const t = map.get(id)?.[kind];
         if (!t) return;
@@ -15502,7 +15538,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       style.setAttribute("data-ytx-own", "");
       style.textContent = `*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-baseline--base-background, var(--yt-spec-base-background, #0f0f0f)) !important; }`;
-      document.head.append(style);
+      (document.head || document.documentElement).append(style);
       return () => style.remove();
     }
   };
@@ -16063,6 +16099,26 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
       };
     }
   };
+  var appSound = {
+    id: "appSound",
+    label: "Videos gleich mit Ton starten (App)",
+    description: "Öffnest du ein Video über einen Link, startet es sonst stumm. Schaltest du es selbst stumm, bleibt es stumm",
+    type: "toggle",
+    default: true,
+    start() {
+      if (!window.__ytxNative) return () => {
+      };
+      let done2 = "";
+      return listen(document, "playing", (e) => {
+        const p = document.getElementById("movie_player");
+        if (pageFromUrl(location.href) !== "watch" || !p?.contains(e.target)) return;
+        const vid = new URLSearchParams(location.search).get("v") || "";
+        if (vid === done2) return;
+        done2 = vid;
+        if (p.isMuted?.()) p.unMute?.();
+      }, true);
+    }
+  };
   var appFullscreen = {
     id: "appFullscreen",
     label: "Echtes Vollbild beim Kippen (App)",
@@ -16317,7 +16373,7 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
       };
     }
   };
-  var behaviors3 = [...behaviors.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, audioFocus, pipKeepPlaying, adWait, heatmap2, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck];
+  var behaviors3 = [...behaviors.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, audioFocus, pipKeepPlaying, appSound, adWait, heatmap2, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck];
   var behaviorById3 = Object.fromEntries(behaviors3.map((b) => [b.id, b]));
 
   // src/sites/miniMode.js
@@ -16539,7 +16595,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     playback: { activePlayback: activePlayback2, pauseActive: pauseActive2, playActive: playActive2 },
     panelTabs: ["display", "look", "behavior", "filters", "features", "subGroups", "watchStats", "stats", "downloads", "profiles", "diagnose"],
     boot() {
-      setCss("mobile.baseTokens", BASE_TOKENS + OPEN_YT_CSS);
+      const noOpen = window.__ytxNative ? '\nytm-mobile-topbar-renderer ytm-button-renderer:has(> a[href^="intent:"]) { display: none !important; }' : "";
+      setCss("mobile.baseTokens", BASE_TOKENS + OPEN_YT_CSS + noOpen);
       initTimedtextCapture();
       initMiniMode();
       onSweep("mobile.watchRow", ensureWatchRow);
@@ -17568,45 +17625,79 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     root.refreshCounts = render3;
     return root;
   }
+  var ownLook = (app) => app.store.bucket("look")?.own || null;
+  function designCard(label, v, on, pick2) {
+    const line = (w, c) => h("i", { style: { width: w, background: c } });
+    const b = h(
+      "button",
+      { type: "button", class: "design", "aria-pressed": String(on) },
+      h(
+        "span",
+        { class: "mini", style: { background: v.bg || "#0f0f0f" } },
+        h("i", { class: "pic", style: { background: v.raised || "#272727", borderRadius: `${Math.min(10, Math.round((v.radius ?? 12) / 2))}px` } }, h("i", { class: "bar", style: { background: v.progress || "#ff0033" } })),
+        line("78%", v.text || "#f1f1f1"),
+        line("52%", v.textSecondary || v.text || "#aaaaaa"),
+        h("i", { class: "pill", style: { background: v.accent || v.text || "#f1f1f1" } })
+      ),
+      h("span", { class: "name" }, on && icon("check", 16), label)
+    );
+    b.addEventListener("click", pick2);
+    return b;
+  }
+  function currentDesign(app) {
+    const { themes: themes4, colorControls: colorControls4 } = site2.look;
+    const vars = app.store.config.vars;
+    if (colorControls4.some((c) => vars[c.id])) return { own: true, label: "Eigenes" };
+    return themes4.find((t) => t.id === vars.theme) || themes4[0];
+  }
   function lookTab(app) {
     const cfg = app.store.config;
     const root = h("div");
     const update = (fn) => app.store.update(fn, "panel");
     const { themes: themes4, colorControls: colorControls4, controls: controls4, LOOK_GROUPS: LOOK_GROUPS4 } = site2.look;
     const theme = themes4.find((t) => t.id === cfg.vars.theme) || themes4[0];
+    const now = currentDesign(app);
     const others = app.store.otherLooks();
+    const use = (vars, radius) => {
+      if (now.own) app.store.updateBucket("look", (d) => d.own = { ...cfg.vars });
+      update((c) => {
+        for (const x of colorControls4) delete c.vars[x.id];
+        const free = c.vars.radius === void 0 || c.vars.radius === now.radius;
+        if (free) delete c.vars.radius;
+        Object.assign(c.vars, vars);
+        if (free && radius) c.vars.radius = radius;
+      });
+      app.rerender();
+    };
+    const card = (t) => designCard(t.label, { ...t.values, radius: t.radius }, now === t, () => {
+      if (now !== t) use({ theme: t.id }, t.radius);
+    });
+    const own = now.own ? cfg.vars : ownLook(app);
+    const main = themes4.filter((t) => !t.id || t.design);
+    const rest = themes4.filter((t) => t.id && !t.design);
+    root.append(h(
+      "div",
+      { class: "designs" },
+      own && designCard("Eigenes", { ...themes4.find((t) => t.id === own.theme)?.values, ...own }, !!now.own, () => !now.own && use(own)),
+      ...main.map(card),
+      ...app.ui.allDesigns || rest.includes(now) ? rest.map(card) : []
+    ));
+    if (!app.ui.allDesigns && !rest.includes(now)) root.append(h("div", { class: "btns" }, btn("Weitere zeigen", () => {
+      app.ui.allDesigns = true;
+      app.rerender();
+    })));
     if (others.length) {
-      if (!app.store.linkLook) root.append(
-        h(
-          "div",
-          { class: "btns" },
-          ...others.map(
-            (o) => btn(`Von ${o.label} übernehmen`, () => {
-              update((c) => c.vars = { ...c.vars, ...o.vars });
-              app.rerender();
-            }, "tiny")
-          )
-        )
-      );
       root.append(
-        row(`Mit ${others.map((o) => o.label).join(", ")} koppeln`, toggle(app.store.linkLook, (v) => {
+        row("Auf allen Seiten gleich", toggle(app.store.linkLook, (v) => {
           app.store.setLinkLook(v);
           app.rerender();
-        }), { note: "Theme und Farben gelten dann automatisch für beide Seiten, in allen Profilen. Beim Einschalten wird dieser Look übernommen" })
+        }), { note: `Gilt dann auch für ${others.map((o) => o.label).join(" und ")}. Beim Einschalten wird dieses Design übernommen` })
       );
     }
-    root.append(h("h3", { text: "Theme" }));
-    root.append(
-      row("Farbschema", select(themes4.map((t) => [t.id, t.label]), cfg.vars.theme, (v) => {
-        update((c) => c.vars.theme = v);
-        app.rerender();
-      }), { note: `Einzelne Farben unten überschreiben das Schema. Gedacht für den dunklen Modus von ${site2.label}` })
-    );
-    const colorsBody = h("div");
+    root.append(h("h3", { text: "Farben" }));
     for (const c of colorControls4) {
-      colorsBody.append(row(c.label, color(cfg.vars[c.id], theme.values[c.id] || "#000000", (v) => update((x) => v ? x.vars[c.id] = v : delete x.vars[c.id]))));
+      root.append(row(c.label, color(cfg.vars[c.id], theme.values[c.id] || "#000000", (v) => update((x) => v ? x.vars[c.id] = v : delete x.vars[c.id]))));
     }
-    root.append(colorsBody);
     for (const group of LOOK_GROUPS4.filter((g) => g !== "Farben")) {
       const items = controls4.filter((c) => c.group === group);
       if (!items.length) continue;
@@ -17619,10 +17710,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         root.append(row(c.label, ctl));
       }
     }
-    root.append(h("div", { class: "btns" }, btn("Look komplett zurücksetzen", () => {
-      update((c) => c.vars = { theme: "" });
-      app.rerender();
-    }, "danger")));
     return root;
   }
   function layoutTab(app) {
@@ -17675,18 +17762,26 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     }
     return root;
   }
+  var TECHNICAL = ["noGlass", "pipKeepPlaying", "appSound", "appFullscreen", "adWait", "typeRadar", "experimentalFlags", "appCheck", "m.keepPlaying", "m.lazyQueue", "m.tapFeedback", "m.rowTap"];
+  var NOT_CHROME = ["appAudioFocus", "adWait"];
+  var visible = (b) => window.__ytxNative ? !(window.__ytxEngine === "chrome" && NOT_CHROME.includes(b.id)) : !b.label.endsWith("(App)");
   function behaviorTab(app) {
     const cfg = app.store.config;
     const root = h("div");
     const update = (fn) => app.store.update(fn, "panel");
-    for (const b of site2.behaviors) {
+    const line = (b) => {
       const value = cfg.behavior[b.id] ?? b.default;
       const set = (v) => update((c) => c.behavior[b.id] = v);
-      const badges = b.radical ? [badge("radikal", "radical")] : [];
-      if (b.type === "toggle") root.append(row(b.label, toggle(value, set), { note: b.description, badges }));
-      else if (b.type === "select") root.append(row(b.label, select(b.options, value, set), { note: b.description, badges }));
-      else if (b.type === "textarea") root.append(row(b.label, textarea(value, set, "kevlar_example_flag=true"), { note: b.description, badges, stack: true }));
-    }
+      const opts = { note: b.description, badges: b.radical ? [badge("radikal", "radical")] : [] };
+      const label = b.label.replace(/ \(App\)$/, "");
+      if (b.type === "toggle") return row(label, toggle(value, set), opts);
+      if (b.type === "select") return row(label, select(b.options, value, set), opts);
+      return row(label, textarea(value, set, "kevlar_example_flag=true"), { ...opts, stack: true });
+    };
+    const list = site2.behaviors.filter(visible);
+    root.append(...list.filter((b) => !TECHNICAL.includes(b.id)).map(line));
+    const tech = list.filter((b) => TECHNICAL.includes(b.id));
+    if (tech.length) root.append(h("details", null, h("summary", null, "Technisches"), h("div", { class: "body" }, ...tech.map(line))));
     return root;
   }
   function filterTab(app) {
@@ -17813,8 +17908,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         app.rerender();
       }))
     );
-    root.append(h("h3", { text: "Tastenkürzel" }));
-    for (const a of listActions()) {
+    if (!window.__ytxNative) root.append(h("h3", { text: "Tastenkürzel" }));
+    for (const a of window.__ytxNative ? [] : listActions()) {
       const b = btn(keyFor(a.id) || "keins", () => {
         b.textContent = "Taste drücken …";
         b.classList.add("rec");
@@ -18724,25 +18819,18 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   }
 
   // src/panel/index.js
-  var ALL_TABS = {
-    look: ["Farben & Schrift", lookTab, "color", 0],
-    display: ["Ausblenden", displayTab, "eye", 0],
-    layout: ["Anordnung", layoutTab, "layout", 0],
-    behavior: ["Verhalten", behaviorTab, "sliders", 0],
-    filters: ["Filter", filterTab, "filter", 0],
-    features: ["Funktionen", featuresTab, "grid", 0],
-    music: ["Empfehlungen", musicTab, "note", 1],
-    musicData: ["Hörverlauf", musicDataTab, "clock", 1],
-    subGroups: ["Abo-Gruppen", subGroupsTab, "group", 1],
-    downloads: ["Downloads", downloadsTab, "download", 1],
-    stats: ["Medienzeit", statsTab, "chart", 1],
-    musicStats: ["Hörstatistik", musicStatsTab, "chart", 1],
-    watchStats: ["Schauzeit", watchStatsTab, "clock", 1],
-    profiles: ["Profile & Abgleich", profilesTab, "user", 2],
-    diagnose: ["Diagnose", diagnoseTab, "pulse", 2]
-  };
-  var FOLD = { look: "Theme", filters: "Typen", profiles: "Profile", music: "Entdecken", musicData: "Hörverlauf" };
-  var TABS2 = Object.keys(ALL_TABS).filter((id) => site2.panelTabs.includes(id)).map((id) => [id, ...ALL_TABS[id]]);
+  var PAGES = [
+    ["look", "Design", "color", { look: ["Design", lookTab] }],
+    ["hide", "Ausblenden", "eye", { display: ["Elemente", displayTab], filters: ["Videos", filterTab] }],
+    ["use", "Funktionen", "grid", { features: ["Extras", featuresTab], behavior: ["Bedienung", behaviorTab], layout: ["Anordnung", layoutTab] }],
+    ["mix", "Empfehlungen", "note", { music: ["Für dich", musicTab], musicData: ["Hörverlauf", musicDataTab] }],
+    ["time", "Medienzeit", "chart", { stats: ["Alles", statsTab], watchStats: ["YouTube", watchStatsTab], musicStats: ["Music", musicStatsTab] }],
+    ["groups", "Abo-Gruppen", "group", { subGroups: ["Abo-Gruppen", subGroupsTab] }, (app) => app.store.config.features["subs.groups"]?.enabled],
+    ["saved", "Downloads", "download", { downloads: ["Downloads", downloadsTab] }, () => downloadList().length],
+    ["more", "Einstellungen", "sliders", { profiles: ["Profile", profilesTab], diagnose: ["Diagnose", diagnoseTab] }]
+  ].map(([id, label, ico, parts, when2]) => ({ id, label, ico, when: when2, parts: Object.entries(parts).filter(([p]) => site2.panelTabs.includes(p)) })).filter((p) => p.parts.length);
+  var FOLD = { look: "", filters: "Typen", profiles: "Profile", music: "Entdecken", musicData: "Hörverlauf" };
+  var pageOf = (tab) => PAGES.find((p) => p.parts.some(([id]) => id === tab));
   function createPanel(app) {
     const host2 = h("ytx-panel", { "data-ytx-own": "" });
     const shadow = host2.attachShadow({ mode: "closed" });
@@ -18769,24 +18857,26 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     closeBtn.addEventListener("click", () => close());
     backBtn.addEventListener("click", () => select2(null));
     function select2(id) {
-      tab = TABS2.some(([x]) => x === id) ? id : null;
+      tab = pageOf(id) ? id : null;
       render3();
       main.scrollTop = 0;
     }
     function homePage() {
       const root = h("div", { class: "home" });
       const sum = summarize2(runChecks());
-      const extra = { profiles: app.store.profiles().find((p) => p.active)?.name, diagnose: sum.fail ? `${sum.fail} Fehler` : `v${app.version}` };
-      let box2 = null;
-      let last3 = null;
-      for (const [id, label, , ico, group] of TABS2) {
-        if (group !== last3) root.append(box2 = h("div", { class: "block" }));
-        last3 = group;
-        const b = h("button", { type: "button", class: "nav" }, icon(ico, 22), h("span", { class: "name", text: label }), extra[id] && h("span", { class: "extra", text: extra[id] }), icon("next", 20));
-        b.addEventListener("click", () => select2(id));
-        box2.append(b);
+      const extra = { look: currentDesign(app).label, more: sum.fail ? `${sum.fail} Fehler` : app.store.profiles().find((p) => p.active)?.name };
+      for (const p of PAGES) {
+        if (p.when && !p.when(app)) continue;
+        const b = h("button", { type: "button", class: "nav" }, icon(p.ico, 22), h("span", { class: "name", text: p.label }), extra[p.id] && h("span", { class: "extra", text: extra[p.id] }), icon("next", 20));
+        b.addEventListener("click", () => select2((app.ui.parts ||= {})[p.id] || p.parts[0][0]));
+        root.append(b);
       }
       return root;
+    }
+    function partBar(page) {
+      ;
+      (app.ui.parts ||= {})[page.id] = tab;
+      return page.parts.length > 1 ? h("div", { class: "parts" }, segmented(page.parts.map(([id, d]) => [id, d[0]]), tab, select2)) : null;
     }
     function fold(root, id) {
       const opened = (app.ui.folds ||= {})[id] ||= /* @__PURE__ */ new Set([FOLD[id]]);
@@ -18801,20 +18891,28 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         } else if (body) body.append(el);
       }
     }
+    function paint() {
+      const c = lookColors(app.store.config.vars);
+      const set = { "--bg": c.menu || c.raised || c.bg, "--bg2": c.raised, "--fg": c.text, "--fg2": c.textSecondary || c.text && `color-mix(in srgb, ${c.text} 65%, transparent)`, "--line": c.outline || c.text && `color-mix(in srgb, ${c.text} 14%, transparent)`, "--accent": c.accent || c.text };
+      for (const [k, v] of Object.entries(set)) v ? panel.style.setProperty(k, v) : panel.style.removeProperty(k);
+    }
     function render3() {
       if (panel.hidden) return;
+      paint();
       const scroll = main.scrollTop;
-      const def = TABS2.find(([id]) => id === tab);
-      backBtn.hidden = !def;
-      heading.textContent = def ? def[1] : "ytx";
+      const page = pageOf(tab);
+      backBtn.hidden = !page;
+      heading.textContent = page ? page.label : "ytx";
+      let bar = null;
       try {
-        content = def ? def[2](app) : homePage();
-        if (def && FOLD[tab]) fold(content, tab);
+        bar = page && partBar(page);
+        content = page ? page.parts.find(([id]) => id === tab)[1][1](app) : homePage();
+        if (tab in FOLD) fold(content, tab);
       } catch (e) {
         app.log.error(`panel ${tab}`, e);
         content = h("p", { class: "err", text: `Seite konnte nicht gezeichnet werden: ${e.message}` });
       }
-      main.replaceChildren(content);
+      main.replaceChildren(...[bar, content].filter(Boolean));
       main.scrollTop = scroll;
     }
     app.rerender = render3;
@@ -18824,9 +18922,18 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       clearTimeout(flashTimer);
       flashTimer = setTimeout(() => status.hidden = true, 3500);
     };
+    const tellApp = () => window.__ytxNative?.({ a: `panel:${panel.hidden ? 0 : 1}` });
+    if (window.__ytxNative)
+      listen(window, "keydown", (e) => {
+        if (e.key !== "Escape" || panel.hidden) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        tab ? select2(null) : close();
+      }, true);
     function open2() {
       if (!host2.isConnected) document.documentElement.append(host2);
       panel.hidden = false;
+      tellApp();
       geo.place();
       render3();
       clearInterval(countTimer);
@@ -18838,6 +18945,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     function close() {
       panel.hidden = true;
       tab = null;
+      tellApp();
       clearInterval(countTimer);
     }
     function toggle2() {
@@ -18845,6 +18953,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     }
     app.store.subscribe((cfg, reason) => {
       if (panel.hidden) return;
+      paint();
       if (reason === "panel") return;
       if (reason !== "settings" && !reason.startsWith("bucket:")) render3();
     });
@@ -18857,6 +18966,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     });
     for (const type of ["keyup", "keypress"]) listen(shadow, type, (e) => e.stopPropagation());
     document.documentElement.append(host2);
+    tellApp();
     onDispose(() => {
       clearInterval(countTimer);
       geo.stop();

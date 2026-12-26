@@ -38,6 +38,8 @@ final class AppUpdater {
 
     // hoechstens alle 12 stunden, egal ob youtube oder music gestartet wird
     static void maybeCheck(Activity a) {
+        // die releases gehoeren zur app mit der hauptkennung
+        if (!"io.github.jakobus744.ytx".equals(BuildConfig.APPLICATION_ID)) return;
         SharedPreferences prefs = a.getSharedPreferences("app", Activity.MODE_PRIVATE);
         long now = System.currentTimeMillis();
         if (busy || now - prefs.getLong("updateCheckedAt", 0) < EVERY) return;

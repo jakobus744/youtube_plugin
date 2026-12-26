@@ -106,7 +106,7 @@ export const playlistRemove = {
     const style = document.createElement('style')
     style.setAttribute('data-ytx-own', '')
     style.textContent = CSS
-    document.head.append(style)
+    ;(document.head || document.documentElement).append(style)
 
     // blockierender touchmove nur an den eintraegen, auf der ganzen seite wuerde jedes scrollen auf die seite warten
     const bound = new WeakSet()

@@ -6,10 +6,12 @@ Version 0.4.x, in Benutzung am PC und Handy.
 
 ## Zuletzt (25.12.2026, noch nicht committet)
 
-- Panel: Startseite mit Symbolen statt Reiterleiste, Erklärungen hinter einem i, lange Seiten als Klapp-Abschnitte, Funktionen als eine Zeile.
-- Prototyp `android/probe` (App-ID `io.github.jakobus744.ytx.probe`): ytx auf Android WebView. Bauen mit `gradlew :probe:assembleRelease`. Werte liegen dort nur im localStorage, kein Mini-Player, kein uBlock, keine Mediensteuerung, Debug-Anschluss offen. Nicht verteilen.
-- Gemessen (Wischen, Bilder/s): Suchergebnisse YouTube WebView 87 bis 89, Gecko 77 bis 82. Startseite Music WebView 73 bis 86 (abgemeldet), Gecko 45 bis 65 (angemeldet).
-- Kopfhörer (Bluetooth): 0 Aussetzer zwischen App und Android in beiden Engines, auch beim Scrollen (Gecko) und bei gesperrtem Bildschirm (WebView).
+- Die App gibt es in zwei Fassungen aus demselben Projekt: `gecko` (Firefox, bisherige Haupt-App, 98 MB) und `chrome` (Android WebView, 1,8 MB, App-ID mit `.probe`, Name „ytx Test“). `npm run apk` und `npm run apk:chrome`. Der Prototyp `android/probe` ist gelöscht. Aufbau in `docs/ANDROID-APP.md`, Abschnitt 1a.
+- Google-Anmeldung klappt in der Chrome-Fassung. Einstellungen und Verlauf hat sie aus der Firefox-Fassung übernommen.
+- Gemessen (angemeldet, Startseite wischen, Bilder/s): YouTube Chrome 90, Firefox 61 bis 76. Music Chrome 78 bis 88, Firefox 42 bis 63. YouTube mit laufender Musik im Hintergrund in Chrome 89 bis 90.
+- Panel: sechs bis sieben Einträge statt elf, verwandte Seiten liegen hinter einem Umschalter. Technische Schalter eingeklappt. Keine Funktion entfernt.
+- Fertige Designs (`src/registry/designs.js`) mit Vorschau. Eigene Farben bleiben als „Eigenes“ erhalten.
+- Behoben: Zurück-Taste schließt das Panel statt der App. Textfarbe blieb manchmal weiß (Farbvariablen wurden zu früh gelesen).
 
 ## Davor (24.12.2026, committet 9222ba3)
 
@@ -21,8 +23,9 @@ Version 0.4.x, in Benutzung am PC und Handy.
 
 ## Offen
 
-- Knistern mit Kopfhörern in Music: Ursache offen, kein Pufferproblem messbar. Jakob vergleicht nach Gehör ytx und Prototyp mit demselben Song.
-- Prototyp WebView: Google-Anmeldung durch Jakob prüfen (die Seite erscheint, Google kann nach der E-Mail ablehnen, die Kennung wird nicht verfälscht). Klappt sie: angemeldet nachmessen, dann Umstieg planen. Klappt sie nicht: verwerfen, `android/probe` löschen.
+- Knistern mit Kopfhörern in Music: Ursache offen, kein Pufferproblem messbar. Jakob vergleicht nach Gehör ytx Music und ytx Music Test mit demselben Song.
+- Chrome-Fassung zur Haupt-App machen: Jakob testet sie zuerst im Alltag. Sie hat keinen Werbeblocker, ohne Premium kommt also Werbung. Nach dem Umstieg ist eine neue Anmeldung nötig.
+- Chrome-Fassung noch ungeprüft: Nextcloud-Abgleich, Dateiauswahl, lange gedrückte Vorschau, Drehen ins Vollbild, Wiedergabe bei gesperrtem Bildschirm.
 - Entscheidung: welche selten genutzten Funktionen wegfallen.
 - 71 noch nicht eingeordnete YouTube-Bausteine aus `npm run check:phone`.
 

@@ -124,7 +124,7 @@ function fixImages() {
 function syncTint() {
   const g = document.querySelector('.background-gradient')
   if (!g) return
-  const all = getComputedStyle(g).backgroundImage.match(/rgb([^)]*)/g)
+  const all = getComputedStyle(g).backgroundImage.match(/rgba?\([^)]*\)/g)
   const c = all?.[all.length - 1]
   if (c && document.documentElement.style.getPropertyValue('--ytx-tint') !== c) document.documentElement.style.setProperty('--ytx-tint', c)
 }

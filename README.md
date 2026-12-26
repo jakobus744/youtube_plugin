@@ -57,7 +57,7 @@ Eine richtige App mit zwei Icons, **ytx** (YouTube) und **ytx Music**, ohne Fire
 - **Countdown bei geblockter Werbung**: Ohne Premium hält YouTube das Video nach geblockter Werbung einige Sekunden zurück. Im schwarzen Bild steht dann „Werbung geblockt“ mit der Restzeit.
 - **Mini-Player**: Video nach unten wischen verkleinert es unten rechts, ein neues Video ersetzt es, Tippen holt es zurück. Nach oben wischen öffnet den Vollbildmodus.
 - **Hintergrund**: Solange etwas spielt, läuft der Ton weiter, mit Titel, Vorschaubild und Tasten in der Benachrichtigung, auf dem Sperrbildschirm und an Kopfhörern. Beim Verlassen der App schwebt das Video als Bild-in-Bild über anderen Apps.
-- **Nextcloud-Abgleich** der Profile: Panel › Profile › Nextcloud-Abgleich. Adresse, Benutzer und ein in Nextcloud erzeugtes App-Passwort eintragen, dann Hochladen oder Herunterladen. Die Datei liegt unter `ytx/profiles.json`, das Passwort bleibt auf dem Gerät. Auf dem Handy muss Tailscale an sein. Erlaubte Server stehen in `build.mjs` (`@connect`), `background.js` und `manifest.json`.
+- **Nextcloud-Abgleich** der Profile: Panel › Einstellungen › Nextcloud-Abgleich. Adresse, Benutzer und ein in Nextcloud erzeugtes App-Passwort eintragen, dann Hochladen oder Herunterladen. Die Datei liegt unter `ytx/profiles.json`, das Passwort bleibt auf dem Gerät. Auf dem Handy muss Tailscale an sein. Erlaubte Server stehen in `build.mjs` (`@connect`), `background.js` und `manifest.json`.
 - **Downloads**: Der Knopf „Herunterladen (YouTube-App)“ öffnet das Video in der offiziellen App und merkt es im Panel unter „Downloads“. Der Download selbst läuft dort.
 - **Music**: Wischen auf dem Cover oder der Playerleiste wechselt den Titel, der Mond-Knopf neben dem Stern ist der Sleep-Timer (15 bis 60 Minuten oder Titelende).
 - **Vorschau**: Wie in der YouTube-App spielt ein Video, das in Ruhe mitten im Bild liegt, von selbst eine stumme Vorschau mit Untertiteln direkt auf dem Thumbnail. Sie bleibt beim Scrollen bestehen und folgt dem Video. Bis der Player läuft, zeigen drei Standbilder des Videos (von YouTube) sofort eine Vorschau. Gedrückt halten startet sie sofort, ab 1,5 Sekunden läuft sie auch ohne Finger weiter. Über die Vorschau nach links oder rechts ziehen spult. Einstellbar unter Verhalten › „Video-Vorschau auf Thumbnails“. Die Bedienfelder des YouTube-Players (Pause, Teilen, Logo) blendet die App-Erweiterung im Vorschau-Player aus (`assets/ytx/embed.js`).
@@ -114,11 +114,9 @@ Mobil gibt es: Ausblenden (Shorts-Tab, Shorts-Regale, Werbung, Empfehlungen, Kom
 
 Kürzel lassen sich unter **Profile › Tastenkürzel** ändern.
 
-Panel-Tabs YouTube: **Anzeige · Look · Layout · Verhalten · Filter · Features · Abo-Gruppen · Schauzeit · Profile · Diagnose**
-Panel-Tabs mobil: **Anzeige · Look · Verhalten · Filter · Features · Abo-Gruppen · Schauzeit · Profile · Diagnose**
-Panel-Tabs Music: **Anzeige · Look · Layout · Verhalten · Features · Musik · Verlauf & Daten · Statistik · Profile · Diagnose**
+Das Panel: **Design · Ausblenden · Funktionen · Empfehlungen** (nur Music) **· Medienzeit · Abo-Gruppen** (wenn eingeschaltet) **· Downloads** (wenn etwas gemerkt ist) **· Einstellungen**. Seiten mit mehreren Teilen haben oben einen Umschalter.
 
-Profile gelten für beide Seiten (jede Seite hat ihren eigenen Abschnitt). Sind YouTube und Music gleichzeitig offen, gleichen sich die Tabs live ab. Im **Look**-Tab lässt sich der Style der anderen Seite übernehmen oder dauerhaft koppeln.
+Profile gelten für beide Seiten (jede Seite hat ihren eigenen Abschnitt). Sind YouTube und Music gleichzeitig offen, gleichen sich die Tabs live ab. Unter **Design** gibt es fertige Designs zum Antippen, „Auf allen Seiten gleich“ koppelt YouTube und Music. Eigene Farben bleiben als „Eigenes“ erhalten.
 
 Das Panel lässt sich an der Kopfzeile verschieben (Doppelklick = zurück), unten rechts in der Größe ändern und bleibt immer im sichtbaren Bereich.
 

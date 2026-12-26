@@ -81,46 +81,81 @@ export function displayTab(app) {
 
 // ---------- look ----------
 
+// eigene farben ueberleben das ausprobieren fertiger designs
+const ownLook = (app) => app.store.bucket('look')?.own || null
+
+// verkleinerte seite in den farben des designs: bild, titel, zeile darunter, knopf
+function designCard(label, v, on, pick) {
+  const line = (w, c) => h('i', { style: { width: w, background: c } })
+  const b = h('button', { type: 'button', class: 'design', 'aria-pressed': String(on) },
+    h('span', { class: 'mini', style: { background: v.bg || '#0f0f0f' } },
+      h('i', { class: 'pic', style: { background: v.raised || '#272727', borderRadius: `${Math.min(10, Math.round((v.radius ?? 12) / 2))}px` } }, h('i', { class: 'bar', style: { background: v.progress || '#ff0033' } })),
+      line('78%', v.text || '#f1f1f1'),
+      line('52%', v.textSecondary || v.text || '#aaaaaa'),
+      h('i', { class: 'pill', style: { background: v.accent || v.text || '#f1f1f1' } })
+    ),
+    h('span', { class: 'name' }, on && icon('check', 16), label)
+  )
+  b.addEventListener('click', pick)
+  return b
+}
+
+export function currentDesign(app) {
+  const { themes, colorControls } = site.look
+  const vars = app.store.config.vars
+  if (colorControls.some((c) => vars[c.id])) return { own: true, label: 'Eigenes' }
+  return themes.find((t) => t.id === vars.theme) || themes[0]
+}
+
 export function lookTab(app) {
   const cfg = app.store.config
   const root = h('div')
   const update = (fn) => app.store.update(fn, 'panel')
   const { themes, colorControls, controls, LOOK_GROUPS } = site.look
   const theme = themes.find((t) => t.id === cfg.vars.theme) || themes[0]
-
+  const now = currentDesign(app)
   const others = app.store.otherLooks()
+
+  const use = (vars, radius) => {
+    if (now.own) app.store.updateBucket('look', (d) => (d.own = { ...cfg.vars }))
+    update((c) => {
+      for (const x of colorControls) delete c.vars[x.id]
+      // rundung nur anfassen, wenn sie vom bisherigen design stammt
+      const free = c.vars.radius === undefined || c.vars.radius === now.radius
+      if (free) delete c.vars.radius
+      Object.assign(c.vars, vars)
+      if (free && radius) c.vars.radius = radius
+    })
+    app.rerender()
+  }
+  const card = (t) => designCard(t.label, { ...t.values, radius: t.radius }, now === t, () => {
+    if (now !== t) use({ theme: t.id }, t.radius)
+  })
+  const own = now.own ? cfg.vars : ownLook(app)
+  const main = themes.filter((t) => !t.id || t.design)
+  const rest = themes.filter((t) => t.id && !t.design)
+  root.append(h('div', { class: 'designs' },
+    own && designCard('Eigenes', { ...themes.find((t) => t.id === own.theme)?.values, ...own }, !!now.own, () => !now.own && use(own)),
+    ...main.map(card),
+    ...(app.ui.allDesigns || rest.includes(now) ? rest.map(card) : [])
+  ))
+  if (!app.ui.allDesigns && !rest.includes(now)) root.append(h('div', { class: 'btns' }, btn('Weitere zeigen', () => {
+    app.ui.allDesigns = true
+    app.rerender()
+  })))
   if (others.length) {
-    if (!app.store.linkLook) root.append(
-      h('div', { class: 'btns' },
-        ...others.map((o) =>
-          btn(`Von ${o.label} übernehmen`, () => {
-            update((c) => (c.vars = { ...c.vars, ...o.vars }))
-            app.rerender()
-          }, 'tiny')
-        )
-      )
-    )
     root.append(
-      row(`Mit ${others.map((o) => o.label).join(', ')} koppeln`, toggle(app.store.linkLook, (v) => {
+      row('Auf allen Seiten gleich', toggle(app.store.linkLook, (v) => {
         app.store.setLinkLook(v)
         app.rerender()
-      }), { note: 'Theme und Farben gelten dann automatisch für beide Seiten, in allen Profilen. Beim Einschalten wird dieser Look übernommen' })
+      }), { note: `Gilt dann auch für ${others.map((o) => o.label).join(' und ')}. Beim Einschalten wird dieses Design übernommen` })
     )
   }
 
-  root.append(h('h3', { text: 'Theme' }))
-  root.append(
-    row('Farbschema', select(themes.map((t) => [t.id, t.label]), cfg.vars.theme, (v) => {
-      update((c) => (c.vars.theme = v))
-      app.rerender()
-    }), { note: `Einzelne Farben unten überschreiben das Schema. Gedacht für den dunklen Modus von ${site.label}` })
-  )
-  const colorsBody = h('div')
+  root.append(h('h3', { text: 'Farben' }))
   for (const c of colorControls) {
-    colorsBody.append(row(c.label, color(cfg.vars[c.id], theme.values[c.id] || '#000000', (v) => update((x) => (v ? (x.vars[c.id] = v) : delete x.vars[c.id])))))
+    root.append(row(c.label, color(cfg.vars[c.id], theme.values[c.id] || '#000000', (v) => update((x) => (v ? (x.vars[c.id] = v) : delete x.vars[c.id])))))
   }
-  root.append(colorsBody)
-
   for (const group of LOOK_GROUPS.filter((g) => g !== 'Farben')) {
     const items = controls.filter((c) => c.group === group)
     if (!items.length) continue
@@ -133,10 +168,6 @@ export function lookTab(app) {
       root.append(row(c.label, ctl))
     }
   }
-  root.append(h('div', { class: 'btns' }, btn('Look komplett zurücksetzen', () => {
-    update((c) => (c.vars = { theme: '' }))
-    app.rerender()
-  }, 'danger')))
   return root
 }
 
@@ -199,18 +230,29 @@ export function layoutTab(app) {
 
 // ---------- verhalten ----------
 
+// laeuft einfach mit, abschalten braucht man nur bei der fehlersuche
+const TECHNICAL = ['noGlass', 'pipKeepPlaying', 'appSound', 'appFullscreen', 'adWait', 'typeRadar', 'experimentalFlags', 'appCheck', 'm.keepPlaying', 'm.lazyQueue', 'm.tapFeedback', 'm.rowTap']
+// das regelt die chrome engine selbst
+const NOT_CHROME = ['appAudioFocus', 'adWait']
+const visible = (b) => (window.__ytxNative ? !(window.__ytxEngine === 'chrome' && NOT_CHROME.includes(b.id)) : !b.label.endsWith('(App)'))
+
 export function behaviorTab(app) {
   const cfg = app.store.config
   const root = h('div')
   const update = (fn) => app.store.update(fn, 'panel')
-  for (const b of site.behaviors) {
+  const line = (b) => {
     const value = cfg.behavior[b.id] ?? b.default
     const set = (v) => update((c) => (c.behavior[b.id] = v))
-    const badges = b.radical ? [badge('radikal', 'radical')] : []
-    if (b.type === 'toggle') root.append(row(b.label, toggle(value, set), { note: b.description, badges }))
-    else if (b.type === 'select') root.append(row(b.label, select(b.options, value, set), { note: b.description, badges }))
-    else if (b.type === 'textarea') root.append(row(b.label, textarea(value, set, 'kevlar_example_flag=true'), { note: b.description, badges, stack: true }))
+    const opts = { note: b.description, badges: b.radical ? [badge('radikal', 'radical')] : [] }
+    const label = b.label.replace(/ \(App\)$/, '')
+    if (b.type === 'toggle') return row(label, toggle(value, set), opts)
+    if (b.type === 'select') return row(label, select(b.options, value, set), opts)
+    return row(label, textarea(value, set, 'kevlar_example_flag=true'), { ...opts, stack: true })
   }
+  const list = site.behaviors.filter(visible)
+  root.append(...list.filter((b) => !TECHNICAL.includes(b.id)).map(line))
+  const tech = list.filter((b) => TECHNICAL.includes(b.id))
+  if (tech.length) root.append(h('details', null, h('summary', null, 'Technisches'), h('div', { class: 'body' }, ...tech.map(line))))
   return root
 }
 
@@ -355,8 +397,9 @@ export function profilesTab(app) {
     }))
   )
 
-  root.append(h('h3', { text: 'Tastenkürzel' }))
-  for (const a of listActions()) {
+  // in der app gibt es keine tastatur
+  if (!window.__ytxNative) root.append(h('h3', { text: 'Tastenkürzel' }))
+  for (const a of window.__ytxNative ? [] : listActions()) {
     const b = btn(keyFor(a.id) || 'keins', () => {
       b.textContent = 'Taste drücken …'
       b.classList.add('rec')

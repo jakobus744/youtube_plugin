@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- einstellungen und verlauf aus der firefox app uebernehmen -->
+    <uses-permission android:name="io.github.jakobus744.ytx.READ_EXPORT" />
+    <queries>
+        <provider android:authorities="io.github.jakobus744.ytx.export" />
+    </queries>
+
+    <!-- der abgleich im eigenen netz laeuft ueber http, seiten selbst laedt die app nur ueber https -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

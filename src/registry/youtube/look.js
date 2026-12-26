@@ -1,4 +1,5 @@
 import { hashTokenDecls } from '../../appliers/hashTokens.js'
+import { designsFor } from '../designs.js'
 
 // look einstellungen
 // config speichert nur control ids nie youtube variablennamen
@@ -27,7 +28,7 @@ export const colorControls = [
     label: 'Fortschrittsbalken',
     tokens: [],
     extra: (v) =>
-      `#movie_player .ytp-play-progress, #movie_player .ytp-swatch-background-color, ytd-thumbnail-overlay-resume-playback-renderer #progress, [class*="ProgressBarSegment"] { background: ${v} !important; } #movie_player .ytp-scrubber-button { background: ${v} !important; }`
+      `#movie_player .ytp-play-progress, .ytProgressBarLineProgressBarPlayed, .ytThumbnailOverlayProgressBarHostWatchedProgressBarSegment, #movie_player .ytp-swatch-background-color, ytd-thumbnail-overlay-resume-playback-renderer #progress, [class*="ProgressBarSegment"] { background: ${v} !important; } #movie_player .ytp-scrubber-button { background: ${v} !important; }`
   }
 ]
 
@@ -82,7 +83,8 @@ export function cardTextCss(colors) {
 }
 
 export const themes = [
-  { id: '', label: 'YouTube (unverändert)', values: {} },
+  { id: '', label: 'Original', values: {} },
+  ...designsFor(colorControls.map((c) => c.id)),
   { id: 'oled', label: 'OLED Schwarz', values: { bg: '#000000', raised: '#0e0e0e', menu: '#161616', text: '#ededed', textSecondary: '#9a9a9a', accent: '#5aa9ff', outline: '#262626', progress: '#e53935' } },
   { id: 'nord', label: 'Nord', values: { bg: '#2e3440', raised: '#3b4252', menu: '#434c5e', text: '#eceff4', textSecondary: '#a9b1c1', accent: '#88c0d0', outline: '#4c566a', progress: '#88c0d0' } },
   { id: 'gruvbox', label: 'Gruvbox', values: { bg: '#282828', raised: '#3c3836', menu: '#504945', text: '#ebdbb2', textSecondary: '#a89984', accent: '#fabd2f', outline: '#504945', progress: '#fe8019' } },

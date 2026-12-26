@@ -73,11 +73,6 @@ final class Page extends FrameLayout {
         public String values(String token) {
             return Script.TOKEN.equals(token) ? Store.get(app).all() : "{}";
         }
-
-        @JavascriptInterface
-        public String history(String token, String host) {
-            return Script.TOKEN.equals(token) ? Store.get(app).history(host) : "";
-        }
     }
 
     Page(MainActivity a) {
@@ -100,9 +95,11 @@ final class Page extends FrameLayout {
         web.addJavascriptInterface(new Sync(), "ytxSync");
         WebViewCompat.addWebMessageListener(web, "ytxNative", SITES, (v, msg, origin, main, r) -> {
             if (!main || msg.getData() == null) return;
-            reply = r;
             try {
-                app.onMessage(this, new JSONObject(msg.getData()));
+                JSONObject m = new JSONObject(msg.getData());
+                if (!Script.TOKEN.equals(m.optString("token"))) return;
+                reply = r;
+                app.onMessage(this, m);
             } catch (JSONException e) {
                 android.util.Log.w("ytx", "nachricht", e);
             }

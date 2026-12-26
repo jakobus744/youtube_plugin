@@ -10,9 +10,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const PKG = 'io.github.jakobus744.ytx'
-const YT = `${PKG}/.MainActivity`
-const MUSIC = `${PKG}/.MusicActivity`
+const CODE = 'io.github.jakobus744.ytx'
+const PKG = `${CODE}.probe`
+const YT = `${PKG}/${CODE}.MainActivity`
+const MUSIC = `${PKG}/${CODE}.MusicActivity`
 
 const sdkAdb = process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Android/Sdk/platform-tools/adb.exe') : ''
 const ADB = process.env.ADB || (sdkAdb && existsSync(sdkAdb) ? sdkAdb : 'adb')
@@ -114,9 +115,6 @@ async function youtube() {
   expect('Video läuft', t1 != null && t2 != null && t2 > t1, `${t1} s → ${t2} s`)
   expect('Keine Werbe-Kacheln sichtbar', !r2?.promo?.shown?.length, r2?.promo?.shown?.join(', ') || '')
   expect('Graph-Daten vorhanden', !!r2?.heatmap, r2?.heatmap ? '' : 'keine heatmap in den Seitendaten', 'info')
-  const seen = r2?.adWaitSeen
-  expect('Werbe-Countdown erkennt den Videolader', seen?.count > 0, seen ? `${seen.count} Fristen, zuletzt ${seen.lastMs} ms` : 'kein Wert')
-  if (r?.adWait || r2?.adWait) note('Countdown nach geblockter Werbung wurde angezeigt')
   sh('input keyevent 127')
 }
 

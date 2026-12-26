@@ -31,15 +31,15 @@ const VIEW_CSS = `
 .st .kpi b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .st .kpi small { color: var(--fg2); }
 .st .kpi .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
-.st .cols { display: grid; gap: 4px 20px; }
-.st.full .cols { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.st .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 20px; }
+.st.full .cols { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
 .st .sec h3 { display: flex; align-items: center; gap: 6px; }
 .st .sec h3 i { width: 8px; height: 8px; border-radius: 50%; }
 .st .note { color: var(--fg2); font-size: 11px; }
 .st .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .st .pill { background: var(--hover); border-radius: 12px; padding: 4px 10px; }
 .st .back { align-self: flex-start; }
-.st .heat2 { display: grid; gap: 8px; }
+.st .heat2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .st.full .heat2 { grid-template-columns: 1fr 1fr; }
 .st .heat2 small { color: var(--fg2); }
 `
@@ -124,7 +124,7 @@ export function renderStats(root, { full: isFull = false, onFull } = {}) {
       sec.append(h('p', { class: 'muted', text: 'Keine Daten in diesem Zeitraum.' }))
       return sec
     }
-    sec.append(h('h3', { text: isYt ? 'YouTuber' : 'Künstler' }), rankList(side.top, { color, onPick: (x) => openDetail({ src, key: x.key }), sub: (x) => `${x.count} ${isYt ? 'Videos' : 'Songs'}` }))
+    sec.append(h('h3', { text: isYt ? 'YouTuber' : 'Künstler' }), rankList(side.top, { color, onPick: (x) => openDetail({ src, key: x.key }), sub: (x) => `${x.count} ${isYt ? 'Video' : 'Song'}${x.count === 1 ? '' : 's'}` }))
     sec.append(h('h3', { text: isYt ? 'Videos' : 'Songs' }), rankList(side.items.slice(0, limit), { color, sub: (x) => `${x.by} · ${x.count}×` }))
     sec.append(h('h3', { text: isYt ? 'Kategorien & Gruppen' : 'Genres' }))
     if (side.cats.list.length) sec.append(shareBar(side.cats, { onPick: (cat) => openDetail({ src, cat }) }))

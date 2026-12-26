@@ -33,7 +33,6 @@ function boot() {
     version: VERSION,
     site: site.id,
     debug: site.debug,
-    store,
     nav,
     panel: null,
     sweep: sweepNow,

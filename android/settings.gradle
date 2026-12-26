@@ -11,8 +11,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // geckoview kommt von mozilla
-        maven { url 'https://maven.mozilla.org/maven2/' }
     }
 }
 

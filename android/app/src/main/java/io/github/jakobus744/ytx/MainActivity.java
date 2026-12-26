@@ -23,6 +23,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.ConsoleMessage;
+import android.webkit.JsResult;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -65,6 +66,7 @@ public class MainActivity extends Activity {
     // laufendes video im kleinen fenster, daneben laedt die hauptansicht weiter
     private Page mini;
     private String lastBrowse;
+    private String freshUrl;
     private ValueCallback<Uri[]> pendingFile;
     private View full;
     private WebChromeClient.CustomViewCallback fullDone;
@@ -144,6 +146,8 @@ public class MainActivity extends Activity {
         String url = urlFrom(intent);
         // nur die startseite angefragt: app ist schon offen, nichts neu laden
         if (url == null || plain(url).equals(plain(homeUrl()))) return;
+        // music: der verlauf beginnt mit dem neuen titel, sonst laedt zurueck die alte seite neu und die musik ist weg
+        if (!ownsHost("m.youtube.com")) freshUrl = plain(url);
         page.web.loadUrl(url);
     }
 
@@ -254,9 +258,6 @@ public class MainActivity extends Activity {
                 for (Page o : pages) if (o != p) o.send(out);
                 break;
             }
-            case "historyDone":
-                Store.get(this).historyDone(m.optString("host"));
-                break;
             case "xhr":
                 Script.request(m, r -> runOnUiThread(() -> p.send(r)));
                 break;
@@ -314,7 +315,6 @@ public class MainActivity extends Activity {
         else if ("close".equals(action)) closeMini();
         else if ("fsOn".equals(action) && mini == null) setFullscreen(true);
         else if ("fsOff".equals(action) && fullscreen) setFullscreen(false);
-        // af0 und af1 entfallen: den vorrang beim ton regelt die engine selbst, ein zweiter antrag wuerde sie pausieren
         else if (action.startsWith("openyt:")) openInYoutubeApp(action.substring(7));
     }
 
@@ -606,6 +606,10 @@ public class MainActivity extends Activity {
         @Override
         public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
             if (p != page || !isInside(url)) return;
+            if (freshUrl != null && plain(url).equals(freshUrl)) {
+                freshUrl = null;
+                v.clearHistory();
+            }
             // letzte seite die kein video ist, dorthin geht es beim verkleinern zurueck
             if (!isWatch(url)) lastBrowse = url;
             else if (mini != null) closeMini();
@@ -649,6 +653,13 @@ public class MainActivity extends Activity {
         @Override
         public boolean onConsoleMessage(ConsoleMessage m) {
             if (BuildConfig.INSPECT && m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.w("ytx-page", m.message());
+            return true;
+        }
+
+        // seite verlassen ohne rueckfrage, wie in den original apps
+        @Override
+        public boolean onJsBeforeUnload(WebView v, String url, String msg, JsResult r) {
+            r.confirm();
             return true;
         }
 

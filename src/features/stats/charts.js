@@ -100,7 +100,7 @@ export function rankList(list, { color, onPick, sub } = {}) {
     if (x.prevPlace == null && x.place) trend = h('span', { class: 'tr new', text: 'neu' })
     else if (x.prevPlace && x.prevPlace > x.place) trend = h('span', { class: 'tr up', text: `▲${x.prevPlace - x.place}` })
     else if (x.prevPlace && x.prevPlace < x.place) trend = h('span', { class: 'tr down', text: `▼${x.place - x.prevPlace}` })
-    const row = h('li', { class: onPick ? 'pick' : null },
+    const row = h('li', { class: onPick ? 'can' : null },
       h('div', { class: 'rl' }, h('span', { class: 'nm', text: x.name }), trend, h('span', { class: 'val', text: mins(x.sec) })),
       sub ? h('small', { text: sub(x) }) : null,
       h('div', { class: 'rb' }, h('span', { style: { width: `${(x.sec / max) * 100}%`, background: color } }))
@@ -154,7 +154,7 @@ export const CHART_CSS = `
 .leg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .leg small, .rank small { color: var(--fg2); }
 .rank { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.rank li.pick { cursor: pointer; }
+.rank li.can { cursor: pointer; }
 .rank .rl { display: flex; align-items: baseline; gap: 6px; }
 .rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank .val { color: var(--fg2); font-variant-numeric: tabular-nums; white-space: nowrap; }

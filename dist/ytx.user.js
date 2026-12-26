@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261225.1446
+// @version      0.4.2.20261226.1142
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -50,7 +50,6 @@
       serve: "node tools/serve.mjs",
       test: 'node --test "tests/*.test.mjs"',
       apk: "node build.mjs && cd android && .\\gradlew.bat --no-daemon apk",
-      "apk:chrome": "node build.mjs && cd android && .\\gradlew.bat --no-daemon apkChrome",
       "ios:sync": "node build.mjs && node tools/ios-sync.mjs",
       canary: "node tools/canary.mjs",
       audit: "node tools/selector-audit.mjs",
@@ -5874,7 +5873,7 @@ header .back { margin-left: -8px; }
 .design .name { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
 .design:focus-visible { outline: none; }
 .design:focus-visible .mini { outline: 2px solid var(--fg); outline-offset: 5px; }
-main { flex: 1 1 auto; min-height: 120px; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
+main { flex: 1 1 auto; min-height: 120px; overflow: hidden auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
 .flash { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; }
 h3 { margin: 28px 0 8px; font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--fg); }
 h3:first-child { margin-top: 4px; }
@@ -6137,7 +6136,7 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
       else if (x.prevPlace && x.prevPlace < x.place) trend = h("span", { class: "tr down", text: `▼${x.place - x.prevPlace}` });
       const row2 = h(
         "li",
-        { class: onPick ? "pick" : null },
+        { class: onPick ? "can" : null },
         h("div", { class: "rl" }, h("span", { class: "nm", text: x.name }), trend, h("span", { class: "val", text: mins(x.sec) })),
         sub ? h("small", { text: sub(x) }) : null,
         h("div", { class: "rb" }, h("span", { style: { width: `${x.sec / max * 100}%`, background: color2 } }))
@@ -6186,7 +6185,7 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
 .leg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .leg small, .rank small { color: var(--fg2); }
 .rank { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.rank li.pick { cursor: pointer; }
+.rank li.can { cursor: pointer; }
 .rank .rl { display: flex; align-items: baseline; gap: 6px; }
 .rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank .val { color: var(--fg2); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -6220,15 +6219,15 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
 .st .kpi b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .st .kpi small { color: var(--fg2); }
 .st .kpi .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
-.st .cols { display: grid; gap: 4px 20px; }
-.st.full .cols { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.st .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 20px; }
+.st.full .cols { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
 .st .sec h3 { display: flex; align-items: center; gap: 6px; }
 .st .sec h3 i { width: 8px; height: 8px; border-radius: 50%; }
 .st .note { color: var(--fg2); font-size: 11px; }
 .st .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .st .pill { background: var(--hover); border-radius: 12px; padding: 4px 10px; }
 .st .back { align-self: flex-start; }
-.st .heat2 { display: grid; gap: 8px; }
+.st .heat2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .st.full .heat2 { grid-template-columns: 1fr 1fr; }
 .st .heat2 small { color: var(--fg2); }
 `;
@@ -6307,7 +6306,7 @@ ${VIEW_CSS}` });
         sec.append(h("p", { class: "muted", text: "Keine Daten in diesem Zeitraum." }));
         return sec;
       }
-      sec.append(h("h3", { text: isYt ? "YouTuber" : "Künstler" }), rankList(side.top, { color: color2, onPick: (x) => openDetail({ src: src2, key: x.key }), sub: (x) => `${x.count} ${isYt ? "Videos" : "Songs"}` }));
+      sec.append(h("h3", { text: isYt ? "YouTuber" : "Künstler" }), rankList(side.top, { color: color2, onPick: (x) => openDetail({ src: src2, key: x.key }), sub: (x) => `${x.count} ${isYt ? "Video" : "Song"}${x.count === 1 ? "" : "s"}` }));
       sec.append(h("h3", { text: isYt ? "Videos" : "Songs" }), rankList(side.items.slice(0, limit), { color: color2, sub: (x) => `${x.by} · ${x.count}×` }));
       sec.append(h("h3", { text: isYt ? "Kategorien & Gruppen" : "Genres" }));
       if (side.cats.list.length) sec.append(shareBar(side.cats, { onPick: (cat) => openDetail({ src: src2, cat }) }));
@@ -10609,23 +10608,6 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     }
   };
 
-  // src/behaviors/appAudio.js
-  var audioFocus = {
-    id: "appAudioFocus",
-    label: "Wenn eine andere App Ton abspielt (App)",
-    description: "Weiterspielen: ytx läuft weiter, bis du selbst stoppst. Pausieren: wie bei normalen Musik-Apps, eine andere Wiedergabe (Spotify, Anruf, Sprachnachricht) pausiert ytx, nach kurzen Unterbrechungen geht es weiter",
-    type: "select",
-    options: [
-      ["", "Weiterspielen, bis ich stoppe"],
-      ["pause", "Pausieren, wenn etwas anderes spielt"]
-    ],
-    default: "",
-    start(ctx, mode) {
-      window.__ytxNative?.({ a: mode === "pause" ? "af1" : "af0" });
-      return () => window.__ytxNative?.({ a: "af0" });
-    }
-  };
-
   // src/core/diagnose.js
   var checks = /* @__PURE__ */ new Map();
   function registerCheck(id, group, label, run2) {
@@ -10812,185 +10794,6 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     }
   };
 
-  // src/behaviors/adWait.js
-  var has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-  function isLoader(o) {
-    return !!o && typeof o === "object" && has(o, "loader") && has(o, "policy") && has(o, "audioTrack") && has(o, "videoTrack");
-  }
-  function watchDeadline(proto, onDeadline) {
-    if (has(proto, "D")) return () => {
-    };
-    let on = true;
-    const plain = (o, v) => {
-      try {
-        Object.defineProperty(o, "D", { value: v, writable: true, configurable: true, enumerable: true });
-      } catch {
-      }
-    };
-    Object.defineProperty(proto, "D", {
-      configurable: true,
-      get() {
-        return void 0;
-      },
-      set(v) {
-        if (!on || !isLoader(this)) return plain(this, v);
-        let val = v;
-        const report2 = (x) => {
-          if (on && typeof x === "number") {
-            try {
-              onDeadline(x);
-            } catch {
-            }
-          }
-        };
-        try {
-          Object.defineProperty(this, "D", {
-            configurable: true,
-            enumerable: true,
-            get: () => val,
-            set: (x) => {
-              val = x;
-              report2(x);
-            }
-          });
-        } catch {
-        }
-        report2(v);
-      }
-    });
-    return () => {
-      on = false;
-      delete proto.D;
-    };
-  }
-  function secondsLeft(deadline, now) {
-    return Math.max(0, Math.ceil((deadline - now) / 1e3));
-  }
-  function premiumState({ loggedIn, logoType, backgroundable, label }) {
-    if (loggedIn === false) return false;
-    if (/PREMIUM/.test(logoType || "") || /premium/i.test(label || "")) return true;
-    if (loggedIn === true && backgroundable === true) return true;
-    return logoType || label ? false : null;
-  }
-  function logoTypeOf(data2) {
-    try {
-      return JSON.stringify(data2?.topbar || null).match(/"iconType":"(YOUTUBE_(?:[A-Z]+_)*LOGO)"/)?.[1] || "";
-    } catch {
-      return "";
-    }
-  }
-  function readPremium() {
-    let pr = null;
-    try {
-      pr = player()?.getPlayerResponse() || pageWindow.ytInitialPlayerResponse;
-    } catch {
-    }
-    return premiumState({
-      loggedIn: ytcfg("LOGGED_IN"),
-      logoType: logoTypeOf(pageWindow.ytInitialData),
-      backgroundable: pr?.playabilityStatus?.backgroundability?.backgroundabilityRenderer?.backgroundable,
-      label: document.querySelector("ytm-home-logo [aria-label]")?.getAttribute("aria-label")
-    });
-  }
-  var adWaitSeen = { count: 0, lastMs: null };
-  var MIN_WAIT_MS = 1500;
-  var CSS4 = `
-.ytx-adwait{position:absolute;inset:0;z-index:60;display:grid;grid-template-rows:1fr 70px 1fr;justify-items:center;pointer-events:none;color:#fff;font:500 15px/1.3 Roboto,Arial,sans-serif;text-align:center;background:rgba(0,0,0,.55)}
-.ytx-adwait>div{display:flex;flex-direction:column;align-items:center;gap:4px}
-.ytx-adwait>div:first-child{grid-row:1;align-self:end}
-.ytx-adwait>div:last-child{grid-row:3;align-self:start}
-.ytx-adwait b{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
-.ytx-adwait small{opacity:.8;font-size:12px}
-`;
-  var adWait = {
-    id: "adWait",
-    label: "Countdown statt Schwarzbild bei geblockter Werbung",
-    description: "Ohne Premium hält YouTube das Video nach geblockter Werbung einige Sekunden zurück. ytx zeigt in dieser Zeit an, wie lange es noch dauert. Mit Premium-Konto erscheint der Hinweis nie",
-    type: "toggle",
-    default: true,
-    start() {
-      const w = pageWindow;
-      let deadline = 0;
-      let box2 = null;
-      let timer3 = 0;
-      let premium = null;
-      const style = document.createElement("style");
-      style.textContent = CSS4;
-      (document.head || document.documentElement).append(style);
-      const hide = () => {
-        clearInterval(timer3);
-        timer3 = 0;
-        box2?.remove();
-        box2 = null;
-      };
-      const draw = () => {
-        if (!box2) return;
-        const s2 = secondsLeft(deadline, Date.now());
-        box2.querySelector("b").textContent = s2 > 0 ? `${s2} s` : "gleich";
-      };
-      const mount2 = () => {
-        const v = document.querySelector("#movie_player video, .html5-video-player video");
-        const host2 = document.querySelector("#movie_player") || v?.closest(".html5-video-player");
-        if (!host2 || v && v.readyState >= 2) return false;
-        if (!box2) {
-          box2 = document.createElement("div");
-          box2.className = "ytx-adwait";
-          box2.setAttribute("data-ytx-own", "");
-          const top2 = document.createElement("div");
-          const bottom = document.createElement("div");
-          for (const [parent, tag2, text] of [[top2, "span", "Werbung geblockt"], [top2, "small", "YouTube hält das Video so lange zurück"], [bottom, "b", ""]]) {
-            const el = document.createElement(tag2);
-            el.textContent = text;
-            parent.append(el);
-          }
-          box2.append(top2, bottom);
-          host2.append(box2);
-        }
-        return true;
-      };
-      const tick2 = () => {
-        if (pageFromUrl(location.href) !== "watch") return hide();
-        if (premium !== true) premium = readPremium();
-        if (premium) return hide();
-        if (premium === null) return Date.now() > deadline ? hide() : void 0;
-        if (box2 ? !box2.isConnected : !mount2()) return hide();
-        draw();
-      };
-      const show = () => {
-        clearInterval(timer3);
-        timer3 = setInterval(tick2, 250);
-        tick2();
-      };
-      let off = () => {
-      };
-      try {
-        off = watchDeadline(w.Object.prototype, (d) => {
-          adWaitSeen.count++;
-          adWaitSeen.lastMs = d - Date.now();
-          if (d - Date.now() < MIN_WAIT_MS) return;
-          deadline = d;
-          setTimeout(show, 0);
-        });
-      } catch {
-      }
-      const done2 = (e) => {
-        if (e.target?.tagName === "VIDEO" && timer3) hide();
-      };
-      const offs = [
-        listen(document, "playing", done2, true),
-        listen(document, "loadeddata", done2, true),
-        listen(document, "emptied", done2, true),
-        listen(window, "yt-navigate-start", hide, true)
-      ];
-      return () => {
-        hide();
-        off();
-        style.remove();
-        offs.forEach((o) => o());
-      };
-    }
-  };
-
   // src/behaviors/appCheck.js
   var KEY4 = "ytx.appCheck";
   try {
@@ -11060,8 +10863,6 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       r.feed = document.querySelectorAll("ytm-rich-item-renderer, ytm-video-with-context-renderer, ytm-compact-video-renderer").length;
       r.player = box(document.getElementById("movie_player"));
       r.heatmap = id ? !!heatmapFor(id) : null;
-      r.adWait = !!document.querySelector(".ytx-adwait");
-      r.adWaitSeen = { ...adWaitSeen };
       r.promo = promo();
     }
     return r;
@@ -11309,7 +11110,6 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
         };
       }
     },
-    audioFocus,
     shareClean,
     musicBack,
     musicByline,
@@ -13737,7 +13537,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   // src/features/music/weekly.js
   var SEEN = "weeklySeen";
   var DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-  var CSS5 = `
+  var CSS4 = `
 .ytx-rc-sum { font-size: 16px; }
 .ytx-rc-sum b { font-weight: 700; }
 .ytx-rc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 16px 0 0; }
@@ -13806,7 +13606,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     openSheet({
       title: "Deine Musikwoche",
       sub: r.label,
-      css: CSS5,
+      css: CSS4,
       body: recapBody(r),
       actions: [{ icon: "copy", label: "Als Text kopieren", run: async () => toast(await copyText(recapText(r, formatDuration)) ? "Rückblick kopiert" : "Kopieren fehlgeschlagen") }]
     });
@@ -15262,7 +15062,7 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
       document.addEventListener("touchmove", gone, { capture: true, passive: true });
     }, 0);
   }
-  var CSS6 = `
+  var CSS5 = `
 ${PANEL_ITEM} { position: relative; }
 ${PANEL_ITEM} .ytx-plmore { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; background: none; color: inherit; font-size: 22px; line-height: 1; z-index: 2; }
 ${PANEL_ITEM} .YtmCompactMediaItemMetadata { padding-right: 36px; box-sizing: border-box; }
@@ -15279,7 +15079,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
     start() {
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
-      style.textContent = CSS6;
+      style.textContent = CSS5;
       (document.head || document.documentElement).append(style);
       const bound = /* @__PURE__ */ new WeakSet();
       const off = onSweep("playlistRemove", () => {
@@ -15394,7 +15194,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
     return href.match(/[?&]v=([\w-]{11})/)?.[1] || href.match(/\/shorts\/([\w-]{11})/)?.[1] || null;
   }
   var send = (token) => innertubePost("feedback", { feedbackTokens: [token], isFeedbackTokenUnencrypted: false, shouldMerge: false });
-  var CSS7 = `
+  var CSS6 = `
 /* ohne z-index und ohne eigene ebene je kachel, isolation machte das scrollen am handy sehr langsam */
 :is(${CARD}) { position: relative; }
 .ytx-ni { position: absolute; left: 8px; top: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; padding: 0;
@@ -15424,7 +15224,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       const offResp = onYtResponse((j) => extractFeedback(j, map));
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
-      style.textContent = CSS7;
+      style.textContent = CSS6;
       (document.head || document.documentElement).append(style);
       const hide = async (el, id, kind) => {
         const t = map.get(id)?.[kind];
@@ -16373,11 +16173,11 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
       };
     }
   };
-  var behaviors3 = [...behaviors.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, audioFocus, pipKeepPlaying, appSound, adWait, heatmap2, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck];
+  var behaviors3 = [...behaviors.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, pipKeepPlaying, appSound, heatmap2, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck];
   var behaviorById3 = Object.fromEntries(behaviors3.map((b) => [b.id, b]));
 
   // src/sites/miniMode.js
-  var CSS8 = `html[data-ytx-mini], html[data-ytx-mini] body { overflow: hidden !important; background: #000 !important; }
+  var CSS7 = `html[data-ytx-mini], html[data-ytx-mini] body { overflow: hidden !important; background: #000 !important; }
 html[data-ytx-mini] ytm-mobile-topbar-renderer, html[data-ytx-mini] .mobile-topbar-header-background, html[data-ytx-mini] ytm-pivot-bar-renderer,
 html[data-ytx-mini] .watch-below-the-player, html[data-ytx-mini] ytm-consent-bump-v2-renderer, html[data-ytx-mini] [data-ytx-mount], html[data-ytx-mini] .ytx-watch-row { display: none !important; }
 html[data-ytx-mini] #player-container-id { position: fixed !important; top: 0 !important; left: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483000 !important; }
@@ -16419,7 +16219,7 @@ html[data-ytx-mini] .ytp-unmute-text, html[data-ytx-mini] .ytp-unmute-box { disp
       }
       html.toggleAttribute("data-ytx-mini", on);
       if (on) {
-        setCss("mobile.mini", CSS8);
+        setCss("mobile.mini", CSS7);
         ui = build();
         (document.body || html).append(ui);
       } else {
@@ -17131,7 +16931,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   var rules = null;
   var version = 0;
   var filterStats = { page: "", checked: 0, hits: 0, reasons: {}, unreadable: 0 };
-  var CSS9 = `
+  var CSS8 = `
 [${ATTR4}="hide"] { display: none !important; }
 [${ATTR4}="dim"]:not([data-ytx-f-open]) { opacity: var(--ytx-dim-opacity, .3) !important; transition: opacity .15s ease !important; }
 [${ATTR4}="dim"]:not([data-ytx-f-open]):hover { opacity: 1 !important; }
@@ -17218,7 +17018,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     sweep2();
   }
   function initFilters() {
-    setCss("filters", CSS9);
+    setCss("filters", CSS8);
     onSweep("filters", sweep2);
     onDispose(() => {
       for (const el of qsa(`[${ATTR4}]`)) clearCard(el);
@@ -17762,9 +17562,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     }
     return root;
   }
-  var TECHNICAL = ["noGlass", "pipKeepPlaying", "appSound", "appFullscreen", "adWait", "typeRadar", "experimentalFlags", "appCheck", "m.keepPlaying", "m.lazyQueue", "m.tapFeedback", "m.rowTap"];
-  var NOT_CHROME = ["appAudioFocus", "adWait"];
-  var visible = (b) => window.__ytxNative ? !(window.__ytxEngine === "chrome" && NOT_CHROME.includes(b.id)) : !b.label.endsWith("(App)");
+  var TECHNICAL = ["noGlass", "pipKeepPlaying", "appSound", "appFullscreen", "typeRadar", "experimentalFlags", "appCheck", "m.keepPlaying", "m.lazyQueue", "m.tapFeedback", "m.rowTap"];
+  var visible = (b) => window.__ytxNative || !b.label.endsWith("(App)");
   function behaviorTab(app) {
     const cfg = app.store.config;
     const root = h("div");
@@ -18998,7 +18797,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       version: VERSION,
       site: site2.id,
       debug: site2.debug,
-      store,
       nav,
       panel: null,
       sweep: sweepNow,

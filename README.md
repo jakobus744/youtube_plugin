@@ -33,16 +33,16 @@ Startprofil ist **„Aufgeräumt“**. **„YouTube (Original)“** schaltet auf
 
 ### Android: eigene ytx-App
 
-Eine richtige App mit zwei Icons, **ytx** (YouTube) und **ytx Music**, ohne Firefox und ohne Browserleiste. Drin steckt die Firefox-Engine (GeckoView), ytx ist fest eingebaut.
+Eine richtige App mit zwei Icons, **ytx** (YouTube) und **ytx Music**, ohne Browserleiste. Sie nutzt die Chrome-Engine von Android (WebView), ytx ist fest eingebaut. Einen Werbeblocker hat sie nicht.
 
 **Installieren**
 1. Am Rechner in PowerShell bauen. Node kommt über nvm, ist oft nicht aktiv und fehlt dann im Suchpfad (`npm` wird nicht erkannt). Die erste Zeile hängt Node für dieses Fenster vorne an den Suchpfad an:
    ```powershell
-   $env:Path = "C:\Users\jarot\AppData\Local\nvm\v26.7.0;$env:Path"
-   cd C:\Nextcloud\Entwicklung\ytx
+   $env:Path = "$env:LOCALAPPDATA\nvm\v26.7.0;$env:Path"
+   cd <ytx-Ordner>
    npm run apk
    ```
-   Die fertige Datei liegt in `android/apk/ytx-<version>.apk` (nicht im Git, rund 95 MB). Vorher die neue Version committen und pushen, spätere Updates kommen über GitHub.
+   Die fertige Datei liegt in `android/apk/ytx-<version>.apk` (nicht im Git, rund 2 MB). Vorher die neue Version committen und pushen, spätere Updates kommen über GitHub.
 2. Die APK aufs Handy bringen, z. B. über den Nextcloud-Ordner, und antippen. Beim ersten Mal fragt Android, ob die Nextcloud- oder Dateien-App Apps installieren darf: erlauben. Play Protect warnt vor einem unbekannten Entwickler, weil die App nicht aus dem Play Store kommt: „Weitere Details“ › „Trotzdem installieren“.
 3. **ytx** öffnen, bei YouTube anmelden (Tab „Mein YouTube“). **ytx Music** nutzt dieselbe Anmeldung.
 
@@ -53,14 +53,13 @@ Eine richtige App mit zwei Icons, **ytx** (YouTube) und **ytx Music**, ohne Fire
 - Lange auf das Icon drücken: **Abos**, **Später ansehen**, **ytx Music**.
 - YouTube-Links aus anderen Apps (WhatsApp, Teilen-Menü) öffnen sich in ytx. Fremde Links gehen an den normalen Browser.
 - Statusleiste in der Farbe der Seite, also auch im ytx-Theme. Vollbild bei Videos, Zurück-Taste, Teilen über das Android-Menü.
-- Profile, Einstellungen und Verlauf gelten gemeinsam für YouTube und Music in der App (getrennt von Firefox).
-- **Countdown bei geblockter Werbung**: Ohne Premium hält YouTube das Video nach geblockter Werbung einige Sekunden zurück. Im schwarzen Bild steht dann „Werbung geblockt“ mit der Restzeit.
+- Profile, Einstellungen und Verlauf gelten gemeinsam für YouTube und Music in der App (getrennt vom Browser).
 - **Mini-Player**: Video nach unten wischen verkleinert es unten rechts, ein neues Video ersetzt es, Tippen holt es zurück. Nach oben wischen öffnet den Vollbildmodus.
 - **Hintergrund**: Solange etwas spielt, läuft der Ton weiter, mit Titel, Vorschaubild und Tasten in der Benachrichtigung, auf dem Sperrbildschirm und an Kopfhörern. Beim Verlassen der App schwebt das Video als Bild-in-Bild über anderen Apps.
-- **Nextcloud-Abgleich** der Profile: Panel › Einstellungen › Nextcloud-Abgleich. Adresse, Benutzer und ein in Nextcloud erzeugtes App-Passwort eintragen, dann Hochladen oder Herunterladen. Die Datei liegt unter `ytx/profiles.json`, das Passwort bleibt auf dem Gerät. Auf dem Handy muss Tailscale an sein. Erlaubte Server stehen in `build.mjs` (`@connect`), `background.js` und `manifest.json`.
+- **Nextcloud-Abgleich** der Profile: Panel › Einstellungen › Nextcloud-Abgleich. Adresse, Benutzer und ein in Nextcloud erzeugtes App-Passwort eintragen, dann Hochladen oder Herunterladen. Die Datei liegt unter `ytx/profiles.json`, das Passwort bleibt auf dem Gerät. Auf dem Handy muss Tailscale an sein. Erlaubte Server stehen in `build.mjs` (`@connect`).
 - **Downloads**: Der Knopf „Herunterladen (YouTube-App)“ öffnet das Video in der offiziellen App und merkt es im Panel unter „Downloads“. Der Download selbst läuft dort.
 - **Music**: Wischen auf dem Cover oder der Playerleiste wechselt den Titel, der Mond-Knopf neben dem Stern ist der Sleep-Timer (15 bis 60 Minuten oder Titelende).
-- **Vorschau**: Wie in der YouTube-App spielt ein Video, das in Ruhe mitten im Bild liegt, von selbst eine stumme Vorschau mit Untertiteln direkt auf dem Thumbnail. Sie bleibt beim Scrollen bestehen und folgt dem Video. Bis der Player läuft, zeigen drei Standbilder des Videos (von YouTube) sofort eine Vorschau. Gedrückt halten startet sie sofort, ab 1,5 Sekunden läuft sie auch ohne Finger weiter. Über die Vorschau nach links oder rechts ziehen spult. Einstellbar unter Verhalten › „Video-Vorschau auf Thumbnails“. Die Bedienfelder des YouTube-Players (Pause, Teilen, Logo) blendet die App-Erweiterung im Vorschau-Player aus (`assets/ytx/embed.js`).
+- **Vorschau**: Wie in der YouTube-App spielt ein Video, das in Ruhe mitten im Bild liegt, von selbst eine stumme Vorschau mit Untertiteln direkt auf dem Thumbnail. Sie bleibt beim Scrollen bestehen und folgt dem Video. Bis der Player läuft, zeigen drei Standbilder des Videos (von YouTube) sofort eine Vorschau. Gedrückt halten startet sie sofort, ab 1,5 Sekunden läuft sie auch ohne Finger weiter. Über die Vorschau nach links oder rechts ziehen spult. Einstellbar unter Verhalten › „Video-Vorschau auf Thumbnails“. Die Bedienfelder des YouTube-Players (Pause, Teilen, Logo) blendet die App im Vorschau-Player aus (`assets/ytx/embed.js`).
 - **Zeitleiste**: Ein kurzer Tipp springt an die Stelle, Halten und Ziehen zeigt die Vorschaubilder von YouTube.
 - **Neu laden**: Ist die Startseite ganz oben, lädt Herunterziehen und Loslassen neue Videos (Kreispfeil beim Ziehen).
 - **Vollbild**: Kippen und der Vollbild-Knopf zeigen dieselbe Ansicht. Wer mit dem Knopf ins Vollbild geht, verlässt es durch einmal quer und dann wieder hochkant Halten.
@@ -78,10 +77,10 @@ Eine richtige App mit zwei Icons, **ytx** (YouTube) und **ytx Music**, ohne Fire
 
 **Updates**
 - **ytx selbst** aktualisiert sich wie bei Violentmonkey: Die App schaut alle 6 Stunden nach einer neueren `dist/ytx.user.js` auf GitHub und lädt sie. Sie gilt ab dem nächsten Seitenwechsel.
-- **Die App** (Engine, Icons, Farbwähler) braucht nur bei Änderungen am `android`-Ordner eine neue APK. Die App schaut alle 12 Stunden unter GitHub **Releases** nach. Liegt dort ein neueres Release mit `ytx-<version>.apk`, fragt sie „Installieren?“. Beim ersten Mal will Android die Freigabe „Apps aus dieser Quelle zulassen“. Ein Release anlegen: GitHub › Releases › Draft a new release › Tag `v0.4.1` › APK aus `android/apk` hineinziehen › Publish.
+- **Die App** (Icons, Mini-Player, Benachrichtigung) braucht nur bei Änderungen am `android`-Ordner eine neue APK. Die App schaut alle 12 Stunden unter GitHub **Releases** nach. Liegt dort ein neueres Release mit `ytx-<version>.apk`, fragt sie „Installieren?“. Beim ersten Mal will Android die Freigabe „Apps aus dieser Quelle zulassen“. Ein Release anlegen: GitHub › Releases › Draft a new release › Tag `v0.4.1` › APK aus `android/apk` hineinziehen › Publish.
 - Ohne Release geht es per Kabel: USB-Debugging an, dann `adb install -r android\apk\ytx-<version>.apk` (adb liegt in `%LOCALAPPDATA%\Android\Sdk\platform-tools`). Immer auf demselben Rechner bauen, denn die App ist mit dessen Schlüssel signiert.
 
-**Technik**: Aufbau, Entscheidungen und Testweg stehen in [docs/ANDROID-APP.md](docs/ANDROID-APP.md). `android/app/src/main/assets/ytx/` ist eine eingebaute Erweiterung. Sie stellt die GM-Funktionen bereit (Speicher, Live-Abgleich, Anfragen, Zwischenablage) und entfernt auf YouTube die Content-Security-Policy, weil ytx sonst nicht in die Seite darf. Bauen braucht Android SDK und JDK 17, Build-Dateien landen in `%LOCALAPPDATA%/ytx-android-build`, nicht in Nextcloud.
+**Technik**: Aufbau, Entscheidungen und Testweg stehen in [docs/ANDROID-APP.md](docs/ANDROID-APP.md). `android/app/src/main/assets/ytx/shim.js` stellt die GM-Funktionen bereit (Speicher, Live-Abgleich, Anfragen, Zwischenablage). Bauen braucht Android SDK und JDK 17, Build-Dateien landen in `%LOCALAPPDATA%/ytx-android-build`, nicht in Nextcloud.
 
 ### iOS: eigene ytx-App (ungetestet)
 

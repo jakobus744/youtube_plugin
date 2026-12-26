@@ -1,7 +1,11 @@
 // laeuft vor ytx in der seite: gm funktionen, mediensteuerung und verbindung zur app
 // TOKEN und VERSION setzt die app davor
 if (window !== top) return
-const post = (m) => window.ytxNative?.postMessage(JSON.stringify(m))
+// die verbindung bleibt in dieser funktion, skripte der seite kommen weder an die werte noch an die anfragen
+const native = window.ytxNative
+delete window.ytxNative
+const stringify = JSON.stringify
+const post = (m) => native?.postMessage(stringify({ ...m, token: TOKEN }))
 const def = (name, value, on = window) => Object.defineProperty(on, name, { value, configurable: true, writable: true })
 const copy = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)))
 let values = {}
@@ -14,60 +18,31 @@ const listeners = new Map()
 const xhrs = new Map()
 let nextId = 1
 
-// ---------- verlauf aus der firefox app, einmal je seite ----------
-
-// die auftraege stehen vor denen von ytx in der reihe, ytx oeffnet danach die gefuellte datenbank
-try {
-  const dump = window.ytxSync.history(TOKEN, location.host)
-  if (dump) {
-    const all = JSON.parse(dump)
-    let left = all.length
-    for (const d of all) {
-      indexedDB.deleteDatabase(d.name)
-      const r = indexedDB.open(d.name, d.version)
-      r.onupgradeneeded = () => {
-        for (const s of d.stores) {
-          const st = r.result.createObjectStore(s.name, { keyPath: s.keyPath, autoIncrement: s.autoIncrement })
-          for (const i of s.indexes) st.createIndex(i.name, i.keyPath, { unique: i.unique, multiEntry: i.multiEntry })
-          for (const row of s.rows) st.put(row)
-        }
-      }
-      r.onsuccess = () => {
-        r.result.close()
-        if (!--left) post({ t: 'historyDone', host: location.host })
-      }
-      r.onerror = () => console.error('[ytx app] verlauf', d.name, r.error?.message)
-    }
-  }
-} catch (e) {
-  console.error('[ytx app] verlauf', e)
-}
-
 // ---------- gm funktionen ----------
 
-def('unsafeWindow', window)
-def('GM_info', { script: { name: 'ytx', version: VERSION }, scriptHandler: 'ytx-app', version: VERSION })
-def('GM_getValue', (k, d) => (Object.hasOwn(values, k) ? copy(values[k]) : d))
-def('GM_setValue', (k, v) => {
+// nur fuer ytx sichtbar, das im selben block steht
+const unsafeWindow = window
+const GM_info = { script: { name: 'ytx', version: VERSION }, scriptHandler: 'ytx-app', version: VERSION }
+const GM_getValue = (k, d) => (Object.hasOwn(values, k) ? copy(values[k]) : d)
+const GM_setValue = (k, v) => {
   values[k] = copy(v)
   post({ t: 'set', k, v: JSON.stringify(v) })
-})
-def('GM_deleteValue', (k) => {
+}
+const GM_deleteValue = (k) => {
   delete values[k]
   post({ t: 'set', k })
-})
-def('GM_listValues', () => Object.keys(values))
-def('GM_addValueChangeListener', (k, fn) => (listeners.set(nextId, { k, fn }), nextId++))
-def('GM_removeValueChangeListener', (id) => listeners.delete(id))
-def('GM_setClipboard', (text) => post({ t: 'clip', text: String(text) }))
-def('GM_xmlhttpRequest', (d) => {
+}
+const GM_listValues = () => Object.keys(values)
+const GM_addValueChangeListener = (k, fn) => (listeners.set(nextId, { k, fn }), nextId++)
+const GM_removeValueChangeListener = (id) => listeners.delete(id)
+const GM_setClipboard = (text) => post({ t: 'clip', text: String(text) })
+const GM_xmlhttpRequest = (d) => {
   const id = nextId++
   xhrs.set(id, d)
   const data = d.data == null ? null : typeof d.data === 'string' ? d.data : JSON.stringify(d.data)
   post({ t: 'xhr', id, url: d.url, method: d.method || 'GET', headers: d.headers || {}, data, timeout: d.timeout || 0 })
   return { abort: () => xhrs.delete(id) }
-})
-def('__ytxEngine', 'chrome')
+}
 def('__ytxNative', (o) => post({ t: 'app', a: String(o?.a).slice(0, 600) }))
 def('__ytxAppLog', (...a) => post({ t: 'log', text: a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ').slice(0, 3000) }))
 
@@ -155,8 +130,8 @@ if (window.ScreenOrientation) {
 
 // ---------- nachrichten der app ----------
 
-if (window.ytxNative) {
-  window.ytxNative.onmessage = (e) => {
+if (native) {
+  native.onmessage = (e) => {
     const m = JSON.parse(e.data)
     if (m.t === 'media') return mediaKey(m.a)
     if (m.t === 'changed') {

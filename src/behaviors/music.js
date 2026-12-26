@@ -6,7 +6,6 @@ import { musicTap } from './musicTap.js'
 import { musicQueue } from './musicQueue.js'
 import { setCss } from '../core/css.js'
 import { listen } from '../core/lifecycle.js'
-import { audioFocus } from './appAudio.js'
 import { appCheck } from './appCheck.js'
 import { typeRadar } from './typeRadar.js'
 import { statsSync } from './statsSync.js'
@@ -232,7 +231,6 @@ export const behaviors = [
       return () => {}
     }
   },
-  audioFocus,
   shareClean,
   musicBack,
   musicByline,

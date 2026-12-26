@@ -231,10 +231,8 @@ export function layoutTab(app) {
 // ---------- verhalten ----------
 
 // laeuft einfach mit, abschalten braucht man nur bei der fehlersuche
-const TECHNICAL = ['noGlass', 'pipKeepPlaying', 'appSound', 'appFullscreen', 'adWait', 'typeRadar', 'experimentalFlags', 'appCheck', 'm.keepPlaying', 'm.lazyQueue', 'm.tapFeedback', 'm.rowTap']
-// das regelt die chrome engine selbst
-const NOT_CHROME = ['appAudioFocus', 'adWait']
-const visible = (b) => (window.__ytxNative ? !(window.__ytxEngine === 'chrome' && NOT_CHROME.includes(b.id)) : !b.label.endsWith('(App)'))
+const TECHNICAL = ['noGlass', 'pipKeepPlaying', 'appSound', 'appFullscreen', 'typeRadar', 'experimentalFlags', 'appCheck', 'm.keepPlaying', 'm.lazyQueue', 'm.tapFeedback', 'm.rowTap']
+const visible = (b) => window.__ytxNative || !b.label.endsWith('(App)')
 
 export function behaviorTab(app) {
   const cfg = app.store.config

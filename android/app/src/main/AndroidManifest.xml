@@ -13,7 +13,9 @@
     <!-- merkt einen Screenshot, dann geht das Video nicht ins kleine Fenster, wenn man ihn ansieht -->
     <uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
 
+    <!-- der abgleich im eigenen netz laeuft ueber http, seiten selbst laedt die app nur ueber https -->
     <application
+        android:usesCleartextTraffic="true"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"

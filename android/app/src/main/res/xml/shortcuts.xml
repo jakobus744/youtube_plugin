@@ -8,7 +8,7 @@
         android:shortcutShortLabel="@string/shortcut_subs">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="io.github.jakobus744.ytx"
+            android:targetPackage="io.github.jakobus744.ytx.probe"
             android:targetClass="io.github.jakobus744.ytx.ShortcutActivity"
             android:data="https://m.youtube.com/feed/subscriptions" />
     </shortcut>
@@ -19,7 +19,7 @@
         android:shortcutShortLabel="@string/shortcut_later">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="io.github.jakobus744.ytx"
+            android:targetPackage="io.github.jakobus744.ytx.probe"
             android:targetClass="io.github.jakobus744.ytx.ShortcutActivity"
             android:data="https://m.youtube.com/playlist?list=WL" />
     </shortcut>
@@ -30,7 +30,7 @@
         android:shortcutShortLabel="@string/music_name">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="io.github.jakobus744.ytx"
+            android:targetPackage="io.github.jakobus744.ytx.probe"
             android:targetClass="io.github.jakobus744.ytx.ShortcutActivity"
             android:data="https://music.youtube.com/" />
     </shortcut>

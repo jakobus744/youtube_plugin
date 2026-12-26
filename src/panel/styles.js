@@ -49,7 +49,7 @@ header .back { margin-left: -8px; }
 .design .name { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
 .design:focus-visible { outline: none; }
 .design:focus-visible .mini { outline: 2px solid var(--fg); outline-offset: 5px; }
-main { flex: 1 1 auto; min-height: 120px; overflow: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
+main { flex: 1 1 auto; min-height: 120px; overflow: hidden auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
 .flash { position: absolute; left: 16px; right: 16px; bottom: 16px; padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; }
 h3 { margin: 28px 0 8px; font-size: 16px; line-height: 1.3; font-weight: 700; color: var(--fg); }
 h3:first-child { margin-top: 4px; }

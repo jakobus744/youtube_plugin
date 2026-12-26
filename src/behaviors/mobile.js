@@ -1,14 +1,12 @@
 import { behaviors as yt } from './youtube.js'
 import { listen } from '../core/lifecycle.js'
 import { pageFromUrl } from '../registry/youtube/pages.js'
-import { audioFocus } from './appAudio.js'
 import { discovered, normColor, DARK_REFS, LIGHT_REFS } from '../appliers/hashTokens.js'
 import { log } from '../core/log.js'
 import { relatedDates } from './relatedDates.js'
 import { playlistRemove } from './playlistRemove.js'
 import { heatmap, progressBarOf } from './heatmap.js'
 import { pageWindow } from '../core/bridge.js'
-import { adWait } from './adWait.js'
 import { appCheck } from './appCheck.js'
 import { typeRadar } from './typeRadar.js'
 import { notInterested } from './notInterested.js'
@@ -700,7 +698,7 @@ const appFullscreen = {
       // also wieder oben festsetzen, an der Stelle, an der er ohne Scrollen steht (die Seite hat dafuer schon Platz gelassen)
       pinPlayer()
     }
-    // ohne frische beruehrung verweigert Gecko das echte Vollbild, dann fuellt der player selbst die ganze Seite
+    // ohne frische beruehrung verweigert der browser das echte Vollbild, dann fuellt der player selbst die ganze Seite
     let faux = false
     const setFaux = (on) => {
       if (faux === on) return
@@ -921,6 +919,6 @@ const appFullscreen = {
   }
 }
 
-export const behaviors = [...yt.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, audioFocus, pipKeepPlaying, appSound, adWait, heatmap, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck]
+export const behaviors = [...yt.filter((b) => SHARED.includes(b.id)), swipeDownBack, miniOnLeave, noGlass, tapSeek, thumbPreview, pullRefresh, appFullscreen, pipKeepPlaying, appSound, heatmap, relatedDates, playlistRemove, notInterested, typeRadar, statsSync, appCheck]
 
 export const behaviorById = Object.fromEntries(behaviors.map((b) => [b.id, b]))

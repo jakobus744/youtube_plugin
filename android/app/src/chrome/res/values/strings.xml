@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- solange beide apps nebeneinander liegen -->
-    <string name="app_name">ytx Test</string>
-    <string name="music_name">ytx Music Test</string>
-</resources>

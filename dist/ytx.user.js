@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261227.1210
+// @version      0.4.2.20261227.1359
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -3923,15 +3923,33 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       });
     });
   }
-  var fail = (r) => new Error(r.status === 401 ? "Anmeldung abgelehnt, App-Passwort prüfen" : `HTTP ${r.status}`);
-  function cloudRequest(method, path, body = null, headers = {}) {
+  var APP_PASS = /^[a-z0-9]{5}(-[a-z0-9]{5}){4}$/i;
+  function cloudError(status, pass = cloudConfig().pass) {
+    if (status === 401) {
+      const odd = pass && !APP_PASS.test(pass) ? `. Gespeichert sind ${pass.length} Zeichen, ein App-Passwort hat 29` : "";
+      return `Nextcloud lehnt Benutzer oder App-Passwort ab${odd}`;
+    }
+    if (status === 429) return "Nextcloud sperrt die Anmeldung nach zu vielen Fehlversuchen für etwa 30 Minuten";
+    return `HTTP ${status}`;
+  }
+  var fail = (r) => new Error(cloudError(r.status));
+  function noteLogin(status) {
+    const bad = status === 401;
+    if (!bad && (status < 200 || status >= 300) && status !== 405) return;
+    if (!!store.settings.cloud?.rejected !== bad) store.updateSettings((s) => (s.cloud ||= {}).rejected = bad);
+  }
+  async function cloudRequest(method, path, body = null, headers = {}) {
+    if (store.settings.cloud?.rejected) return { status: 401, text: "" };
     const c = cloudConfig();
-    return request(method, `${davBase(c)}/${path}`.replace(/\/+$/, ""), c, body, headers);
+    const r = await request(method, `${davBase(c)}/${path}`.replace(/\/+$/, ""), c, body, headers);
+    noteLogin(r.status);
+    return r;
   }
   async function cloudPush() {
     const c = cloudConfig();
     const base2 = davBase(c);
     const mk = await request("MKCOL", base2, c);
+    noteLogin(mk.status);
     if (![201, 405].includes(mk.status)) throw fail(mk);
     const put = await request("PUT", `${base2}/profiles.json`, c, store.exportJson(true));
     if (put.status < 200 || put.status >= 300) throw fail(put);
@@ -3940,6 +3958,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   async function cloudPull() {
     const c = cloudConfig();
     const r = await request("GET", `${davBase(c)}/profiles.json`, c);
+    noteLogin(r.status);
     if (r.status === 404) throw new Error("Noch nichts hochgeladen");
     if (r.status < 200 || r.status >= 300) throw fail(r);
     return store.importJson(r.text);
@@ -5785,7 +5804,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
   var cacheDb = null;
   var cache = () => cacheDb ||= openDatabase("ytx-stats", [(db3) => db3.createObjectStore("remote", { keyPath: "path" })]);
-  var failed = (what, status) => new Error(status === 401 ? "Die Nextcloud lehnt das App-Passwort ab, neu eintragen unter Einstellungen" : `Nextcloud ${what}: HTTP ${status}`);
+  var failed = (what, status) => new Error([401, 429].includes(status) ? cloudError(status) : `Nextcloud ${what}: HTTP ${status}`);
   var monthKey = (ts) => {
     const d = new Date(ts);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -5977,7 +5996,7 @@ details > .body { padding: 0 0 12px; }
 .seg button { border: 0; border-radius: 8px; padding: 6px 9px; background: none; color: var(--fg2); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
 .seg button:hover { color: var(--fg); }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-input[type="text"], input[type="number"], input[type="search"], textarea {
+input[type="text"], input[type="password"], input[type="number"], input[type="search"], textarea {
   font: inherit; color: var(--fg); background: var(--tone); border: 1px solid transparent; border-radius: 10px; padding: 7px 10px; min-width: 0; }
 button.select { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 220px; min-width: 0; padding: 7px 8px 7px 12px; border: 0; border-radius: 10px; background: var(--tone); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 button.select:hover, button.select:active { background: var(--tone2); }
@@ -6057,7 +6076,7 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   .chip { padding: 10px 12px; font-size: 13px; }
   .iconbtn { width: 44px; height: 44px; }
   .row .label small { font-size: 13px; }
-  input[type="text"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
+  input[type="text"], input[type="password"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
   button.select { min-height: 48px; padding: 10px 12px 10px 14px; border-radius: 12px; }
   input[type="range"] { width: 120px; }
 }
@@ -17743,22 +17762,34 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     root.append(h("h3", { text: "Nextcloud-Abgleich" }));
     const cc = cloudConfig();
     const fields = {};
-    const field = (key2, ph, type = "text") => {
-      const i = h("input", { type, placeholder: ph, value: cc[key2] || "", autocomplete: "off", spellcheck: "false" });
-      i.addEventListener("change", () => st.updateSettings((s) => (s.cloud ||= {})[key2] = i.value.trim()));
+    const field = (key2, ph) => {
+      const i = h("input", { type: "text", placeholder: ph, value: cc[key2] || "", autocomplete: "off", spellcheck: "false" });
+      i.addEventListener("change", takeOver);
       fields[key2] = i;
       return i;
     };
+    const passHint = () => cloudConfig().pass ? "Gespeichert, zum Ändern neues einfügen" : "In Nextcloud unter Sicherheit erzeugen";
+    const passField = () => {
+      const i = h("input", { type: "password", placeholder: passHint(), autocomplete: "new-password", spellcheck: "false" });
+      i.addEventListener("change", takeOver);
+      fields.pass = i;
+      return i;
+    };
+    function takeOver() {
+      const now = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value.trim()]));
+      if (!now.pass) delete now.pass;
+      const old = cloudConfig();
+      if (Object.keys(now).every((k) => now[k] === old[k])) return;
+      st.updateSettings((s) => Object.assign(s.cloud ||= {}, now, { rejected: false }));
+      Object.assign(fields.pass, { value: "", placeholder: passHint() });
+    }
     const cloudStatus = h("div", { class: "muted", style: { padding: "6px 0", fontWeight: "500" } });
     const sync = (fn, doing) => async () => {
       const say = (text) => {
         cloudStatus.textContent = text;
         app.flash(text);
       };
-      st.updateSettings((s) => {
-        s.cloud ||= {};
-        for (const [k, el] of Object.entries(fields)) s.cloud[k] = el.value.trim();
-      });
+      takeOver();
       if (!cloudReady()) return say("Zuerst Adresse, Benutzer und App-Passwort eintragen");
       say(doing);
       try {
@@ -17770,7 +17801,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     root.append(
       row("Server", field("url", "http://pi.tail5f332e.ts.net:8181"), { note: "Auf dem Handy muss Tailscale an sein. Herunterladen überschreibt Profile mit gleichem Namen", stack: true }),
       row("Benutzer", field("user", "Nextcloud-Benutzer"), { stack: true }),
-      row("App-Passwort", field("pass", "In Nextcloud unter Sicherheit erzeugen", "password"), { note: "Bleibt auf diesem Gerät und steht nie im Export", stack: true }),
+      row("App-Passwort", passField(), { note: "Bleibt auf diesem Gerät und steht nie im Export", stack: true }),
       h("div", { class: "btns" }, btn("Hochladen", sync(cloudPush, "Lade hoch …"), "primary"), btn("Herunterladen", sync(cloudPull, "Lade herunter …"))),
       cloudStatus
     );

@@ -430,11 +430,27 @@ export function profilesTab(app) {
   root.append(h('h3', { text: 'Nextcloud-Abgleich' }))
   const cc = cloudConfig()
   const fields = {}
-  const field = (key, ph, type = 'text') => {
-    const i = h('input', { type, placeholder: ph, value: cc[key] || '', autocomplete: 'off', spellcheck: 'false' })
-    i.addEventListener('change', () => st.updateSettings((s) => ((s.cloud ||= {})[key] = i.value.trim())))
+  const field = (key, ph) => {
+    const i = h('input', { type: 'text', placeholder: ph, value: cc[key] || '', autocomplete: 'off', spellcheck: 'false' })
+    i.addEventListener('change', takeOver)
     fields[key] = i
     return i
+  }
+  // das passwort nie vorausfuellen: sonst haengt einfuegen das neue hinten an das alte
+  const passHint = () => (cloudConfig().pass ? 'Gespeichert, zum Ändern neues einfügen' : 'In Nextcloud unter Sicherheit erzeugen')
+  const passField = () => {
+    const i = h('input', { type: 'password', placeholder: passHint(), autocomplete: 'new-password', spellcheck: 'false' })
+    i.addEventListener('change', takeOver)
+    fields.pass = i
+    return i
+  }
+  function takeOver() {
+    const now = Object.fromEntries(Object.entries(fields).map(([k, el]) => [k, el.value.trim()]))
+    if (!now.pass) delete now.pass
+    const old = cloudConfig()
+    if (Object.keys(now).every((k) => now[k] === old[k])) return
+    st.updateSettings((s) => Object.assign((s.cloud ||= {}), now, { rejected: false }))
+    Object.assign(fields.pass, { value: '', placeholder: passHint() })
   }
   // rueckmeldung direkt unter den knoepfen, das fussfeld des panels ist auf dem handy nicht zu sehen
   const cloudStatus = h('div', { class: 'muted', style: { padding: '6px 0', fontWeight: '500' } })
@@ -444,10 +460,7 @@ export function profilesTab(app) {
       app.flash(text)
     }
     // eingaben sicher uebernehmen, auch wenn das feld noch den fokus hat
-    st.updateSettings((s) => {
-      s.cloud ||= {}
-      for (const [k, el] of Object.entries(fields)) s.cloud[k] = el.value.trim()
-    })
+    takeOver()
     if (!cloudReady()) return say('Zuerst Adresse, Benutzer und App-Passwort eintragen')
     say(doing)
     try {
@@ -459,7 +472,7 @@ export function profilesTab(app) {
   root.append(
     row('Server', field('url', 'http://pi.tail5f332e.ts.net:8181'), { note: 'Auf dem Handy muss Tailscale an sein. Herunterladen überschreibt Profile mit gleichem Namen', stack: true }),
     row('Benutzer', field('user', 'Nextcloud-Benutzer'), { stack: true }),
-    row('App-Passwort', field('pass', 'In Nextcloud unter Sicherheit erzeugen', 'password'), { note: 'Bleibt auf diesem Gerät und steht nie im Export', stack: true }),
+    row('App-Passwort', passField(), { note: 'Bleibt auf diesem Gerät und steht nie im Export', stack: true }),
     h('div', { class: 'btns' }, btn('Hochladen', sync(cloudPush, 'Lade hoch …'), 'primary'), btn('Herunterladen', sync(cloudPull, 'Lade herunter …'))),
     cloudStatus
   )

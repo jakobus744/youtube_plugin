@@ -1,5 +1,5 @@
 import { site } from '../../sites/index.js'
-import { cloudReady, cloudRequest } from '../../core/cloudSync.js'
+import { cloudReady, cloudRequest, cloudError } from '../../core/cloudSync.js'
 import { deviceId } from '../../core/device.js'
 import { openDatabase } from '../../core/idb.js'
 import { log } from '../../core/log.js'
@@ -27,7 +27,7 @@ export async function localEvents(from = 0) {
 let cacheDb = null
 const cache = () => (cacheDb ||= openDatabase('ytx-stats', [(db) => db.createObjectStore('remote', { keyPath: 'path' })]))
 
-const failed = (what, status) => new Error(status === 401 ? 'Die Nextcloud lehnt das App-Passwort ab, neu eintragen unter Einstellungen' : `Nextcloud ${what}: HTTP ${status}`)
+const failed = (what, status) => new Error([401, 429].includes(status) ? cloudError(status) : `Nextcloud ${what}: HTTP ${status}`)
 
 const monthKey = (ts) => {
   const d = new Date(ts)

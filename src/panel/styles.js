@@ -73,7 +73,7 @@ details > .body { padding: 0 0 12px; }
 .seg button { border: 0; border-radius: 8px; padding: 6px 9px; background: none; color: var(--fg2); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
 .seg button:hover { color: var(--fg); }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-input[type="text"], input[type="number"], input[type="search"], textarea {
+input[type="text"], input[type="password"], input[type="number"], input[type="search"], textarea {
   font: inherit; color: var(--fg); background: var(--tone); border: 1px solid transparent; border-radius: 10px; padding: 7px 10px; min-width: 0; }
 button.select { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 220px; min-width: 0; padding: 7px 8px 7px 12px; border: 0; border-radius: 10px; background: var(--tone); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 button.select:hover, button.select:active { background: var(--tone2); }
@@ -153,7 +153,7 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   .chip { padding: 10px 12px; font-size: 13px; }
   .iconbtn { width: 44px; height: 44px; }
   .row .label small { font-size: 13px; }
-  input[type="text"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
+  input[type="text"], input[type="password"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
   button.select { min-height: 48px; padding: 10px 12px 10px 14px; border-radius: 12px; }
   input[type="range"] { width: 120px; }
 }

@@ -40,8 +40,10 @@ Version 0.4.x, in Benutzung am PC und Handy.
 ## Offen
 
 - Knistern mit Kopfhörern in Music: Jakob prüft nach Gehör, ob es mit der Chrome-Engine weg ist.
-- Noch ungeprüft in der App: Nextcloud-Abgleich mit dem echten Server (27.12.: erst 401, dann 429; im Feld standen 60 statt 29 Zeichen, die Anmeldung war gesperrt. Neues Passwortfeld ist gebaut, Jakob muss das App-Passwort noch einmal eintragen), Dateiauswahl, lange gedrückte Vorschau, neue Google-Anmeldung.
+- Noch ungeprüft in der App: Nextcloud-Abgleich mit dem echten Server (27.12. am Handy: 401, gespeichert sind 60 statt 29 Zeichen, die Sperre 429 ist vorbei. Jakob muss das App-Passwort im neuen Feld eintragen), Dateiauswahl, lange gedrückte Vorschau, neue Google-Anmeldung.
 - Die iOS-App (`ios/`, ungetestet) legt die GM-Funktionen noch offen auf `window`, vor einer Nutzung wie in `shim.js` der Android-App schließen.
+- Display aus im echten Vollbild (Vollbild-Knopf) am Handy prüfen. Gedreht (Ersatz-Vollbild) lief das Video am 27.12. bei ausgeschaltetem Display 20 s weiter.
+- `check:phone` misst den YouTube-Player zu früh und meldet dann Fehler, obwohl das Video läuft (27.12.).
 - Entscheidung: welche selten genutzten Funktionen wegfallen.
 - 71 noch nicht eingeordnete YouTube-Bausteine aus `npm run check:phone`.
 

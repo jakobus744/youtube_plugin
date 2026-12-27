@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261227.1359
+// @version      0.4.2.20261227.1405
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -13,7 +13,6 @@
 // @grant        GM_setClipboard
 // @grant        GM_xmlhttpRequest
 // @connect      musicbrainz.org
-// @connect      ws.audioscrobbler.com
 // @connect      returnyoutubedislikeapi.com
 // @connect      localhost
 // @connect      pi.tail5f332e.ts.net
@@ -4416,7 +4415,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   var strList2 = (x) => Array.isArray(x) ? [...new Set(x.map((s) => String(s).trim()).filter(Boolean))] : null;
   var artistList = (x) => Array.isArray(x) ? x.filter((a) => isObj3(a) && (a.id || a.name)).map((a) => ({ id: a.id || null, name: String(a.name || a.id) })) : [];
   var songList = (x) => Array.isArray(x) ? x.filter((s) => isObj3(s) && s.videoId).map((s) => ({ videoId: s.videoId, title: String(s.title || ""), artists: artistList(s.artists) })) : [];
-  var PROVIDER_IDS = ["local", "musicbrainz", "lastfm", "ollama"];
+  var PROVIDER_IDS = ["local", "musicbrainz", "ollama"];
   function defaultPrefs() {
     return {
       discovery: 0.5,
@@ -4429,7 +4428,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       halfLifeDays: 120,
       releases: { enabled: true, intervalHours: 24, maxArtists: 25, includeTopArtists: true, maxAgeDays: 60 },
       smartQueue: { autoSkip: false, skipBlocked: true, skipHighSkip: false, skipDuplicates: true, skipRecentlyPlayed: false, markOnly: false },
-      providers: { local: { enabled: true }, musicbrainz: { enabled: false }, lastfm: { enabled: false, apiKey: "" }, ollama: { enabled: false, url: "http://localhost:11434", model: "" } },
+      providers: { local: { enabled: true }, musicbrainz: { enabled: false }, ollama: { enabled: false, url: "http://localhost:11434", model: "" } },
       genres: { favorites: [], inForYou: true }
     };
   }
@@ -12383,25 +12382,6 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     }
   };
 
-  // src/features/music/metadataProviders/lastfm.js
-  var lastfmProvider = {
-    id: "lastfm",
-    label: "Last.fm (ähnliche Künstler, Tags)",
-    external: true,
-    note: "Braucht einen eigenen API-Key. Schickt Künstlernamen an last.fm",
-    available: (prefs) => hasGmRequest() && !!prefs?.providers?.lastfm?.apiKey,
-    async similarArtists(artist, prefs) {
-      const key2 = prefs.providers.lastfm.apiKey;
-      const r = await gmJson(`https://ws.audioscrobbler.com/2.0/?method=artist.getsimilar&artist=${encodeURIComponent(artist.name)}&limit=15&api_key=${encodeURIComponent(key2)}&format=json`);
-      return (r?.similarartists?.artist || []).map((a) => ({ id: null, name: a.name }));
-    },
-    async genresOf(artist, prefs) {
-      const key2 = prefs.providers.lastfm.apiKey;
-      const r = await gmJson(`https://ws.audioscrobbler.com/2.0/?method=artist.gettoptags&artist=${encodeURIComponent(artist.name)}&api_key=${encodeURIComponent(key2)}&format=json`);
-      return (r?.toptags?.tag || []).slice(0, 5).map((t) => t.name);
-    }
-  };
-
   // src/features/music/metadataProviders/ollama.js
   var ollamaProvider = {
     id: "ollama",
@@ -12424,7 +12404,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   };
 
   // src/features/music/metadataProviders/index.js
-  var providers = [localProvider, musicbrainzProvider, lastfmProvider, ollamaProvider];
+  var providers = [localProvider, musicbrainzProvider, ollamaProvider];
   function activeProviders(prefs) {
     return providers.filter((p) => prefs.providers?.[p.id]?.enabled && p.available(prefs));
   }
@@ -18079,7 +18059,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         app.rerender();
       });
       root.append(row(h("span", null, st.label, st.external ? badge("extern") : badge("lokal")), ctl, { note: `${st.note}${st.enabled && !st.available ? " · nicht verfügbar (Schlüssel/Modell fehlt oder kein GM_xmlhttpRequest)" : ""}${st.lastError ? ` · Fehler: ${st.lastError}` : ""}` }));
-      if (st.id === "lastfm" && st.enabled) root.append(row("Last.fm API-Key", textarea(p.providers.lastfm.apiKey, (v) => up((x) => x.providers.lastfm.apiKey = v.trim()))));
       if (st.id === "ollama" && st.enabled) {
         root.append(
           row("Ollama URL", textarea(p.providers.ollama.url, (v) => up((x) => x.providers.ollama.url = v.trim()))),

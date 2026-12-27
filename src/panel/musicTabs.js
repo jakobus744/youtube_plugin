@@ -189,7 +189,6 @@ export function musicTab(app) {
       app.rerender()
     })
     root.append(row(h('span', null, st.label, st.external ? badge('extern') : badge('lokal')), ctl, { note: `${st.note}${st.enabled && !st.available ? ' · nicht verfügbar (Schlüssel/Modell fehlt oder kein GM_xmlhttpRequest)' : ''}${st.lastError ? ` · Fehler: ${st.lastError}` : ''}` }))
-    if (st.id === 'lastfm' && st.enabled) root.append(row('Last.fm API-Key', textarea(p.providers.lastfm.apiKey, (v) => up((x) => (x.providers.lastfm.apiKey = v.trim())))))
     if (st.id === 'ollama' && st.enabled) {
       root.append(
         row('Ollama URL', textarea(p.providers.ollama.url, (v) => up((x) => (x.providers.ollama.url = v.trim())))),

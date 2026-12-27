@@ -46,7 +46,7 @@ test('music vorlieben bereinigen', () => {
     history: { paused: 1, retentionDays: '30', minListenSec: -5 },
     blocklist: { artists: [{ name: 'X' }, 'kaputt', { id: 'UC1' }], songs: [{ title: 'ohne id' }, { videoId: 'v1' }], terms: [' live ', 'live', ''] },
     smartQueue: { autoSkip: 'ja', unbekannt: true },
-    providers: { lastfm: { enabled: true, apiKey: 'k' }, local: { enabled: false }, fremd: { enabled: true } },
+    providers: { lastfm: { enabled: true, apiKey: 'k' }, musicbrainz: { enabled: true }, local: { enabled: false }, fremd: { enabled: true } },
     weights: { skip: -99, like: 'x' }
   })
   assert.equal(p.discovery, 1)
@@ -58,8 +58,8 @@ test('music vorlieben bereinigen', () => {
   assert.deepEqual(p.blocklist.terms, ['live'])
   assert.equal(p.smartQueue.autoSkip, true)
   assert.equal(p.smartQueue.unbekannt, undefined)
-  assert.equal(p.providers.lastfm.enabled, true)
-  assert.equal(p.providers.lastfm.apiKey, 'k')
+  assert.equal(p.providers.musicbrainz.enabled, true)
+  assert.equal(p.providers.lastfm, undefined)
   assert.equal(p.providers.local.enabled, false)
   assert.equal(p.providers.fremd, undefined)
   assert.equal(p.weights.skip, -10)

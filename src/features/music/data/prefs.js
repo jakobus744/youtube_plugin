@@ -15,7 +15,7 @@ const strList = (x) => (Array.isArray(x) ? [...new Set(x.map((s) => String(s).tr
 const artistList = (x) => (Array.isArray(x) ? x.filter((a) => isObj(a) && (a.id || a.name)).map((a) => ({ id: a.id || null, name: String(a.name || a.id) })) : [])
 const songList = (x) => (Array.isArray(x) ? x.filter((s) => isObj(s) && s.videoId).map((s) => ({ videoId: s.videoId, title: String(s.title || ''), artists: artistList(s.artists) })) : [])
 
-export const PROVIDER_IDS = ['local', 'musicbrainz', 'lastfm', 'ollama']
+export const PROVIDER_IDS = ['local', 'musicbrainz', 'ollama']
 
 export function defaultPrefs() {
   return {
@@ -29,7 +29,7 @@ export function defaultPrefs() {
     halfLifeDays: 120,
     releases: { enabled: true, intervalHours: 24, maxArtists: 25, includeTopArtists: true, maxAgeDays: 60 },
     smartQueue: { autoSkip: false, skipBlocked: true, skipHighSkip: false, skipDuplicates: true, skipRecentlyPlayed: false, markOnly: false },
-    providers: { local: { enabled: true }, musicbrainz: { enabled: false }, lastfm: { enabled: false, apiKey: '' }, ollama: { enabled: false, url: 'http://localhost:11434', model: '' } },
+    providers: { local: { enabled: true }, musicbrainz: { enabled: false }, ollama: { enabled: false, url: 'http://localhost:11434', model: '' } },
     genres: { favorites: [], inForYou: true }
   }
 }

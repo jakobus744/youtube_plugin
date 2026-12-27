@@ -36,7 +36,7 @@ Kern-Module (`core/`, `appliers/`, `panel/`) lesen nur `site.*`. Kein Selektor, 
 8. **Warteschlange wird nie umgebaut.** Smart Queue überspringt nur (`nextVideo`). Mixe laufen in einer eigenen ytx-Reihenfolge, die am Songende den nächsten Titel startet.
 9. **Reine Logik ohne DOM** in `features/music/logic/` (Tracker, Profil, Empfehlung, Regeln, Fassungen, Sessions, Queue, Statistik, Songtext) und `registry/music/parse.js`. Beides ist mit Unit-Tests und echten Fixtures abgesichert.
 10. **Erklärbare Empfehlungen.** Jeder Kandidat trägt Quellen (`favoriteArtist`, `similar`, `genre`, `featured`, `history`, `release`, `seed`). `rank()` mischt Relevanz, Passung zum Profil und den Regler Bekannt ⟷ Entdecken. Aus den Quellen entstehen die Begründungen.
-11. **Metadaten-Quellen als Schnittstelle.** `metadataProviders/` mit `local` (immer an) und `musicbrainz`, `lastfm`, `ollama` (aus, nur über `GM_xmlhttpRequest`). Ohne externe Dienste funktioniert alles.
+11. **Metadaten-Quellen als Schnittstelle.** `metadataProviders/` mit `local` (immer an) und `musicbrainz`, `ollama` (aus, nur über `GM_xmlhttpRequest`). Ohne externe Dienste funktioniert alles.
 
 ### Farben mit Hash-Namen
 
@@ -125,7 +125,6 @@ Vorher: Tampermonkey auf 0.2.0 aktualisieren, Seiten neu laden. Nach jedem Punkt
 **Optional**
 
 - Audio: „Audio statt Video“ an, Musikvideo starten → schaltet auf die Audiofassung?
-- Metadaten: Last.fm-Key eintragen, **Mix › Ähnlich** mit Last.fm an und aus vergleichen. Tampermonkey fragt einmal nach der Verbindung.
 
 ## 7. Dranbleiben, wenn YouTube umbaut
 

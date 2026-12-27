@@ -4,7 +4,7 @@ Ein Userscript für YouTube am Rechner, **YouTube auf dem Handy** (`m.youtube.co
 
 Beide Seiten laufen auf demselben ytx-Kern (Panel, Profile, Navigation, Diagnose, Mount, Features). Nur Registry und Features sind pro Seite getrennt.
 
-Rein clientseitig: kein Server. Deine Musikdaten bleiben im Browser (IndexedDB). Externe Dienste (MusicBrainz, Last.fm, Ollama) sind optional und standardmäßig aus.
+Rein clientseitig: kein Server. Deine Musikdaten bleiben im Browser (IndexedDB). Externe Dienste (MusicBrainz, Ollama) sind optional und standardmäßig aus.
 
 Mehr Hintergrund: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) (Entscheidungen, Spike-Ergebnisse, Testanleitung mit Login).
 
@@ -19,7 +19,7 @@ Mehr Hintergrund: [docs/ARCHITEKTUR.md](docs/ARCHITEKTUR.md) (Entscheidungen, Sp
 3. **[ytx installieren](https://raw.githubusercontent.com/jakobus744/youtube_plugin/main/dist/ytx.user.js)** – Tampermonkey öffnet die Installationsseite → **Installieren** bzw. bei einem Update **Aktualisieren**.
 4. YouTube oder YouTube Music neu laden. Oben rechts erscheint **ytx** (Panel, Alt+Y). Auf Music zusätzlich **Mix** (Alt+M).
 
-Ab Version 0.2.0 fragt Tampermonkey einmal nach der neuen Seite `music.youtube.com` und nach Verbindungen zu `musicbrainz.org`, `ws.audioscrobbler.com` und `localhost`. Die Verbindungen werden nur genutzt, wenn du die jeweilige Metadaten-Quelle im Panel selbst einschaltest.
+Ab Version 0.2.0 fragt Tampermonkey einmal nach der neuen Seite `music.youtube.com` und nach Verbindungen zu `musicbrainz.org` und `localhost`. Die Verbindungen werden nur genutzt, wenn du die jeweilige Metadaten-Quelle im Panel selbst einschaltest.
 
 Updates holt Tampermonkey automatisch (Dashboard → „Nach Updates suchen“ geht sofort).
 
@@ -208,7 +208,7 @@ ytx/
 │   │       ├── history.js · favorites.js · releases.js · hub.js · player.js
 │   │       ├── data/            db (Schema + Migrationen) · prefs · catalog
 │   │       ├── logic/           tracker · taste · recommend · rules · versions · sessions · queue · stats · lyrics
-│   │       └── metadataProviders/  index · local · musicbrainz · lastfm · ollama · http
+│   │       └── metadataProviders/  index · local · musicbrainz · ollama · http
 │   ├── profiles/                youtube.js · music.js · index.js
 │   └── panel/                   index · tabs · musicTabs · controls · styles
 ├── tests/                       62 Tests + fixtures/music (echte Seitendaten)
@@ -276,7 +276,7 @@ Getestet im eingebauten Chromium **ohne Anmeldung**, stumm geschaltet, Stand 15.
 | Daten | IndexedDB v2 mit Migrationen, Reload-Persistenz, Export/Import, Cache | ✅ |
 | Statistik | Rückblick, Tops, Verlauf, Tageszeit, Wochentag, Text-Export | ✅ |
 | Wochenrückblick | Karte ab Montag, neu entdeckte Künstler, Button im Statistik-Tab | ✅ mit Testdaten |
-| Metadaten | Lokal · MusicBrainz/Last.fm/Ollama als optionale Quellen | ✅ lokal · extern ⚠️ ungetestet |
+| Metadaten | Lokal · MusicBrainz/Ollama als optionale Quellen | ✅ lokal · extern ⚠️ ungetestet |
 | Diagnose | Seite, Song, Datenquellen, Anker, Queue, Songtext, IDB, Cache, Künstler-Check, Fehler | ✅ |
 
 ---

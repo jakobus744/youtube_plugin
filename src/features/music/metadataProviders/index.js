@@ -1,6 +1,5 @@
 import { localProvider } from './local.js'
 import { musicbrainzProvider } from './musicbrainz.js'
-import { lastfmProvider } from './lastfm.js'
 import { ollamaProvider } from './ollama.js'
 
 // austauschbare quellen fuer zusatzwissen ueber musik
@@ -14,7 +13,7 @@ import { ollamaProvider } from './ollama.js'
 //   genresOf(artist, prefs) -> [string]
 //   describe(track, prefs) -> string | null
 
-export const providers = [localProvider, musicbrainzProvider, lastfmProvider, ollamaProvider]
+export const providers = [localProvider, musicbrainzProvider, ollamaProvider]
 
 export function activeProviders(prefs) {
   return providers.filter((p) => prefs.providers?.[p.id]?.enabled && p.available(prefs))

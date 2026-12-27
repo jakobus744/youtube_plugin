@@ -172,7 +172,7 @@ export const mobileSite = {
   filters: { pages: FILTER_PAGES, CARD_SELECTORS, CARD_PARENT, readCard, activePageRoots },
   channels: { channelRefOf, channelPageInfo, subscribedChannels },
   playback: { activePlayback, pauseActive, playActive },
-  panelTabs: ['display', 'look', 'behavior', 'filters', 'features', 'subGroups', 'watchStats', 'stats', 'downloads', 'profiles', 'diagnose'],
+  panelTabs: ['display', 'look', 'behavior', 'filters', 'features', 'subGroups', 'watchStats', 'musicStats', 'stats', 'downloads', 'profiles', 'diagnose'],
   boot() {
     // in der ytx app fuehrt „App oeffnen“ nur zur anderen app
     const noOpen = window.__ytxNative ? '\nytm-mobile-topbar-renderer ytm-button-renderer:has(> a[href^="intent:"]) { display: none !important; }' : ''

@@ -54,6 +54,26 @@ test('Auswertung: Balken, Heatmap, Rangfolge mit Trend, Anteile, Verhalten', () 
   assert.equal(r.records.streak, 2)
 })
 
+test('Laufender Zeitraum: Vergleich nur bis zur gleichen Stelle, Zähler, Alben, oft übersprungen', () => {
+  const now = at('2026-11-18T12:00')
+  const skip = (id, start) => play(id, start, 5, 'y', { videoId: 'sk', completed: false, skipped: true })
+  const ev = fromPlays([
+    play(1, '2026-11-10T08:00', 100, 'x'),
+    play(2, '2026-11-13T08:00', 900, 'x'),
+    play(3, '2026-11-17T08:00', 200, 'x', { album: { id: 'm1', name: 'M1' } }),
+    skip(4, '2026-11-17T09:00'), skip(5, '2026-11-17T09:01'), skip(6, '2026-11-17T09:02')
+  ])
+  const p = period('week', now)
+  const r = analyze(ev, p, { now })
+  assert.equal(r.prevTotal, 100)
+  assert.equal(analyze(ev, p).prevTotal, 1000)
+  assert.equal(r.days, 3)
+  assert.equal(r.music.itemCount, 2)
+  assert.equal(r.music.topCount, 2)
+  assert.equal(r.music.albums[0].name, 'M1')
+  assert.equal(r.music.often[0].skips, 3)
+})
+
 test('Sitzungen und Detailansicht', () => {
   const ev = fromPlays([play(1, '2026-11-17T08:00', 180, 'x'), play(2, '2026-11-17T08:04', 180, 'x'), play(3, '2026-11-17T12:00', 100, 'x')])
   assert.equal(sessions(ev).length, 2)

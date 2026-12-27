@@ -41,18 +41,19 @@ export const watchTime = {
 
 export default {
   id: 'watch.time',
-  label: 'Schauzeit & Tageslimit',
+  label: 'Schauzeit',
   group: 'Wohlbefinden',
-  description: 'Misst lokal, wie lange Videos wirklich laufen (Werbung zählt nicht). „Heute: 42 min“ oben rechts, sanfte Erinnerung beim Tageslimit und nach langem Schauen am Stück. Statistik im Tab „Schauzeit“',
+  description: 'Misst lokal, wie lange Videos wirklich laufen (Werbung zählt nicht). „Heute: 42 min“ oben rechts, Statistik unter „Medienzeit“. Auf Wunsch mit Tageslimit und Erinnerung an Pausen',
   stability: 'mittel-hoch',
   anchors: ['top.buttons'],
   settings: {
     record: { type: 'toggle', label: 'Schauzeit aufzeichnen', default: true },
     showToday: { type: 'toggle', label: '„Heute: …“ in der Kopfzeile', default: true },
-    limitMinutes: { type: 'range', label: 'Tageslimit (Minuten, 0 = aus)', min: 0, max: 480, step: 15, default: 120 },
-    remindEveryMinutes: { type: 'range', label: 'Nach dem Limit erneut erinnern alle (Minuten)', min: 5, max: 60, step: 5, default: 15 },
-    breakMinutes: { type: 'range', label: 'Pausen-Erinnerung nach (Minuten am Stück, 0 = aus)', min: 0, max: 240, step: 15, default: 60 },
-    pauseAtLimit: { type: 'toggle', label: 'Beim Tageslimit Video anhalten', default: false },
+    limitOn: { type: 'toggle', label: 'Tageslimit und Pausen-Erinnerung', default: false },
+    limitMinutes: { needs: 'limitOn', type: 'range', label: 'Tageslimit (Minuten, 0 = aus)', min: 0, max: 480, step: 15, default: 120 },
+    remindEveryMinutes: { needs: 'limitOn', type: 'range', label: 'Nach dem Limit erneut erinnern alle (Minuten)', min: 5, max: 60, step: 5, default: 15 },
+    breakMinutes: { needs: 'limitOn', type: 'range', label: 'Pausen-Erinnerung nach (Minuten am Stück, 0 = aus)', min: 0, max: 240, step: 15, default: 60 },
+    pauseAtLimit: { needs: 'limitOn', type: 'toggle', label: 'Beim Tageslimit Video anhalten', default: false },
     countShorts: { type: 'toggle', label: 'Shorts mitzählen', default: true },
     retentionDays: { type: 'range', label: 'Aufbewahren (Tage)', min: 30, max: 730, step: 30, default: 365 }
   },
@@ -104,7 +105,7 @@ export default {
         const text = innerWidth < 520 ? `⏱ ${t}` : `Heute ${t}`
         const label = node.querySelector('.ytx-label')
         if (label && label.textContent !== text) label.textContent = text
-        const over = s.limitMinutes > 0 && sec >= s.limitMinutes * 60
+        const over = s.limitOn && s.limitMinutes > 0 && sec >= s.limitMinutes * 60
         node.style.color = over ? 'var(--yt-sys-color-baseline--call-to-action, #3ea6ff)' : ''
       }
     })
@@ -183,7 +184,7 @@ export default {
         st.streak = 0
         st.remind.breakAt = null
       }
-      const due = reminderDue({ todaySec: todaySec(), streakSec: st.streak, limitMin: s.limitMinutes, breakMin: s.breakMinutes, remindEveryMin: s.remindEveryMinutes, state: st.remind })
+      const due = reminderDue({ todaySec: todaySec(), streakSec: st.streak, limitMin: s.limitOn ? s.limitMinutes : 0, breakMin: s.limitOn ? s.breakMinutes : 0, remindEveryMin: s.remindEveryMinutes, state: st.remind })
       if (due) {
         if (due.kind === 'limit') {
           st.remind.limitAt = due.mark
@@ -210,6 +211,7 @@ export default {
       remind,
       update(next) {
         s = next
+        if (!s.limitOn) closeCard()
         badge.refresh()
       },
       dispose() {

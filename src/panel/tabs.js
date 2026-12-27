@@ -329,8 +329,13 @@ export function featureCard(app, m, health = null, { title } = {}) {
     settings.replaceChildren()
     if (!app.store.config.features[m.id].enabled) return
     for (const [key, def] of Object.entries(m.settings || {})) {
-      const value = app.store.config.features[m.id][key]
-      settings.append(row(def.label, settingControl(def, value, (v) => app.store.update((c) => (c.features[m.id][key] = v), 'panel')), { stack: def.type === 'multi' }))
+      const cur = app.store.config.features[m.id]
+      if (def.needs && !cur[def.needs]) continue
+      const opens = Object.values(m.settings).some((d) => d.needs === key)
+      settings.append(row(def.label, settingControl(def, cur[key], (v) => {
+        app.store.update((c) => (c.features[m.id][key] = v), 'panel')
+        if (opens) draw()
+      }), { stack: def.type === 'multi' }))
     }
   }
   // eine zeile je funktion, beschreibung und einstellungen klappen beim tippen auf den namen auf

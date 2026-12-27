@@ -13,7 +13,7 @@ import { SESSION_PRESETS } from './logic/sessions.js'
 import { ALL_GENRES, suggestGenres } from './logic/genres.js'
 import { ytxQueue } from './ytxQueue.js'
 import { createDrawer, trackRow, pill, iconButton } from './ui.js'
-import { toast, showMenu } from '../ui.js'
+import { toast, showMenu, menuSelect } from '../ui.js'
 
 // mix fenster: fuer dich, neu, genre, lange nicht gehoert, noch nie gehoert, aehnlich, mehr von, smart radio
 
@@ -116,13 +116,11 @@ export const hubFeature = {
         load(true)
       })
       t.append(h('label', { title: 'Nur für diese Ansicht, Standard im ytx-Panel' }, 'Bekannt', slider, 'Entdecken'))
-      const sel = h('select', { title: 'Session-Preset, gilt nur in diesem Tab' }, h('option', { value: '', text: 'Keine Session', selected: !session }), ...SESSION_PRESETS.map((p) => h('option', { value: p.id, text: p.label, selected: session?.presetId === p.id })))
-      sel.addEventListener('change', () => {
-        music.setSession(sel.value || null)
+      t.append(menuSelect([['', 'Keine Session'], ...SESSION_PRESETS.map((p) => [p.id, p.label])], session?.presetId || '', (v) => {
+        music.setSession(v || null)
         ui.discovery = null
         load(true)
-      })
-      t.append(sel)
+      }, { title: 'Session, gilt nur in diesem Fenster' }))
       if (ui.tab === 'genre') {
         // ein feld: vorschlagsliste aus der genre sammlung und youtube stimmungen, freier text geht auch
         const input = h('input', { type: 'search', placeholder: 'Genre wählen oder eingeben', value: ui.genre, list: 'ytx-genres', title: 'Genre oder Stimmung, z. B. Hard Techno, Deutschrap, Chill' })
@@ -181,12 +179,10 @@ export const hubFeature = {
           ...SESSION_PRESETS.map((p) => [`mood:${p.id}`, `Stimmung: ${p.label}`])
         ].filter(Boolean)
         const cur = ui.seed?.key || opts[0]?.[0] || ''
-        const seedSel = h('select', null, ...opts.map(([v, l]) => h('option', { value: v, text: l, selected: v === cur })))
-        seedSel.addEventListener('change', () => {
-          ui.seed = { key: seedSel.value }
+        t.append(menuSelect(opts, cur, (v) => {
+          ui.seed = { key: v }
           load(true)
-        })
-        t.append(seedSel)
+        }, { title: 'Radio starten mit' }))
       }
       const reload = h('button', { class: 'btn sec', type: 'button', title: 'Neu berechnen' }, svgIcon('refresh', 18))
       reload.addEventListener('click', () => load(true, true))

@@ -9,11 +9,9 @@ import { SESSION_PRESETS } from '../features/music/logic/sessions.js'
 import { VERSION_TAGS, artistKey } from '../features/music/logic/versions.js'
 import { DEFAULT_TERMS } from '../features/music/logic/rules.js'
 import { DEFAULT_WEIGHTS } from '../features/music/logic/taste.js'
-import { computeStats } from '../features/music/logic/stats.js'
 import { metadata } from '../features/music/metadataProviders/index.js'
 import { defaultPrefs } from '../features/music/data/prefs.js'
 import { navigateEndpoint, endpoints } from '../registry/music/player.js'
-import { showRecap } from '../features/music/weekly.js'
 
 // panel tabs fuer music: einstellungen, verlauf und daten, statistik
 
@@ -339,86 +337,5 @@ export function musicDataTab(app) {
       }, 'tiny'))
     ]
   })
-  return root
-}
-
-// ---------- statistik ----------
-
-export function musicStatsTab(app) {
-  const root = h('div')
-  const ranges = [
-    ['7', 'Letzte 7 Tage'],
-    ['30', 'Letzte 30 Tage'],
-    ['month', 'Dieser Monat'],
-    ['year', 'Dieses Jahr'],
-    ['all', 'Alles']
-  ]
-  app.ui.statsRange ||= '30'
-  const body = h('div')
-  root.append(
-    h('div', { class: 'btns' }, btn('Wochenrückblick (letzte Woche)', async () => {
-      if (!(await showRecap())) app.flash('Letzte Woche keine Hördaten')
-    }, 'primary')),
-    row('Zeitraum', select(ranges, app.ui.statsRange, (v) => {
-      app.ui.statsRange = v
-      draw()
-    })),
-    body
-  )
-
-  const bars = (list, labelFn, valueFn) => {
-    const max = Math.max(1, ...list.map(valueFn))
-    return h('div', { style: { display: 'flex', alignItems: 'flex-end', gap: '2px', height: '70px', margin: '6px 0 2px' } },
-      ...list.map((x, i) => h('div', { title: `${labelFn(x, i)}: ${Math.round(valueFn(x) / 60)} min`, style: { flex: '1', minWidth: '3px', height: `${Math.max(2, (valueFn(x) / max) * 70)}px`, background: 'var(--accent)', borderRadius: '2px 2px 0 0', opacity: valueFn(x) ? '1' : '.25' } }))
-    )
-  }
-
-  async function draw() {
-    body.replaceChildren(h('p', { class: 'muted', text: 'rechnet …' }))
-    const now = new Date()
-    const r = app.ui.statsRange
-    const from = r === 'all' ? 0 : r === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1).getTime() : r === 'year' ? new Date(now.getFullYear(), 0, 1).getTime() : Date.now() - Number(r) * 86400000
-    const plays = await music.history.list({ from })
-    const st = computeStats(plays, { from, groupBy: r === 'year' || r === 'all' ? 'month' : 'week', limit: 10 })
-    const t = st.totals
-    body.replaceChildren()
-    if (!t.plays) return body.append(h('p', { class: 'muted', text: 'Noch keine Hör-Einträge in diesem Zeitraum. Feature „Hörverlauf“ muss an sein.' }))
-    body.append(
-      h('div', { class: 'summary', style: { flexWrap: 'wrap' } },
-        h('span', null, h('b', { text: formatDuration(t.listenedSec) }), 'gehört'),
-        h('span', null, h('b', { text: String(t.plays) }), 'Wiedergaben'),
-        h('span', null, h('b', { text: String(t.songs) }), 'Songs'),
-        h('span', null, h('b', { text: String(t.artists) }), 'Künstler'),
-        h('span', null, h('b', { text: `${Math.round(t.skipRate * 100)} %` }), 'Skip-Quote')
-      )
-    )
-    const top = (title, list, fmt) => {
-      body.append(h('h3', { text: title }))
-      list.forEach((x, i) => body.append(listItem(`${i + 1}. ${fmt(x)}`, `${x.plays}× · ${formatDuration(x.listenedSec)}${x.skips ? ` · ${x.skips} Skips` : ''}`)))
-    }
-    top('Top-Songs', st.topSongs, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(', ')}`)
-    top('Top-Künstler', st.topArtists, (x) => x.name)
-    if (st.topAlbums.length) top('Top-Alben', st.topAlbums, (x) => x.name)
-    body.append(h('h3', { text: 'Verlauf' }), bars(st.series, (x) => x.period, (x) => x.listenedSec), h('div', { class: 'hint', text: `${st.series[0]?.period || ''} … ${st.series.at(-1)?.period || ''}` }))
-    body.append(h('h3', { text: 'Tageszeit' }), bars(st.byHour, (x, i) => `${i} Uhr`, (x) => x.listenedSec), h('div', { class: 'hint', text: '0 Uhr … 23 Uhr' }))
-    const days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
-    body.append(h('h3', { text: 'Wochentag' }), bars(st.byWeekday, (x, i) => days[i], (x) => x.listenedSec), h('div', { class: 'hint', text: days.join(' · ') }))
-    if (st.highSkip.length) top('Oft übersprungen', st.highSkip, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(', ')}`)
-    body.append(h('div', { class: 'btns' }, btn('Als Text kopieren', async () => {
-      const label = ranges.find(([v]) => v === r)?.[1]
-      const text = [
-        `Mein ytx Music Rückblick · ${label}`,
-        `${formatDuration(t.listenedSec)} gehört · ${t.plays} Wiedergaben · ${t.songs} Songs · ${t.artists} Künstler · Skip-Quote ${Math.round(t.skipRate * 100)} %`,
-        '',
-        'Top-Songs',
-        ...st.topSongs.map((x, i) => `${i + 1}. ${x.title}, ${(x.artists || []).map((a) => a.name).join(', ')} (${x.plays}×)`),
-        '',
-        'Top-Künstler',
-        ...st.topArtists.map((x, i) => `${i + 1}. ${x.name} (${formatDuration(x.listenedSec)})`)
-      ].join('\n')
-      app.flash((await app.copyText(text)) ? 'Rückblick kopiert' : 'Kopieren fehlgeschlagen')
-    })))
-  }
-  draw().catch((e) => body.replaceChildren(h('p', { class: 'err', text: e.message })))
   return root
 }

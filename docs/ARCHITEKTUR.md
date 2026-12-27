@@ -88,7 +88,6 @@ smartQueue ──► logic/queue skipDecision ──► Markierung / nextVideo
 | Podcast-Chip | Chip-Parameter ist Protobuf, aktive Kategorie 12 = Podcasts (`08 0c 10 03`) | `chipKind()` |
 | Künstler-URLs | inzwischen `/@handle`, Alben öffnen unter `/playlist?list=OLAK…` | Seitentyp zusätzlich aus Store-`browseId` |
 | IndexedDB | im Seitenkontext nutzbar, übersteht Reload | Verlauf in IDB |
-| Web Audio | Medien kommen per MSE (blob:), `createMediaElementSource` möglich | Equalizer experimentell |
 | Stummschalten im Test | `video.muted` reicht nicht, der Player setzt die Lautstärke zurück | Test-Harness patcht Setter, im Produkt kein Eingriff |
 | Autoplay | ohne vorherige Nutzereingabe startet der nächste Titel teils nicht | ytx-Reihenfolge ruft nach 3 s `playVideo()` |
 
@@ -101,7 +100,6 @@ smartQueue ──► logic/queue skipDecision ──► Markierung / nextVideo
 - **„Fans hören auch“ gewichten**: Music liefert die Liste ohne Stärke. ytx nutzt die Reihenfolge.
 - **YouTubes eigenen Verlauf importieren**: `/history` braucht Login. Parser `parseLibraryList` ist vorbereitet, ein Import-Knopf fehlt noch, bis die Struktur mit Login geprüft ist.
 - **Samples-Feed**, **Premium-Upsells**: Selektoren vorhanden, ohne Login nicht sichtbar, daher unbestätigt.
-- **Equalizer ohne Neuladen wieder abkoppeln**: Web-Audio-Grenze.
 
 ## 6. Test mit eingeloggtem Konto
 
@@ -126,7 +124,7 @@ Vorher: Tampermonkey auf 0.2.0 aktualisieren, Seiten neu laden. Nach jedem Punkt
 
 **Optional**
 
-- Audio: „Audio statt Video & Equalizer“ an, Musikvideo starten → schaltet auf die Audiofassung? EQ „Bass+“ hörbar? Bei Problemen aus und neu laden.
+- Audio: „Audio statt Video“ an, Musikvideo starten → schaltet auf die Audiofassung?
 - Metadaten: Last.fm-Key eintragen, **Mix › Ähnlich** mit Last.fm an und aus vergleichen. Tampermonkey fragt einmal nach der Verbindung.
 
 ## 7. Dranbleiben, wenn YouTube umbaut

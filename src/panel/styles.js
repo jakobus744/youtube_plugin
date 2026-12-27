@@ -34,7 +34,7 @@ header .back { margin-left: -8px; }
 .keep { white-space: nowrap; }
 .why { display: inline-flex; vertical-align: middle; margin: -8px 0 -8px -2px; padding: 8px; border: 0; background: none; color: var(--fg2); opacity: .7; cursor: pointer; }
 .why[aria-expanded="true"] { color: var(--accent); opacity: 1; }
-.pick:focus-visible, .nav:focus-visible, .why:focus-visible, .title:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pick:focus-visible, .nav:focus-visible, .why:focus-visible, .title:focus-visible, .btn:focus-visible, .select:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .parts { margin: 0 0 12px; }
 .parts .seg { display: flex; }
 .parts .seg button { flex: 1; padding: 9px 8px; font-size: 13px; }
@@ -73,10 +73,13 @@ details > .body { padding: 0 0 12px; }
 .seg button { border: 0; border-radius: 8px; padding: 6px 9px; background: none; color: var(--fg2); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
 .seg button:hover { color: var(--fg); }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-select, input[type="text"], input[type="number"], input[type="search"], textarea {
+input[type="text"], input[type="number"], input[type="search"], textarea {
   font: inherit; color: var(--fg); background: var(--tone); border: 1px solid transparent; border-radius: 10px; padding: 7px 10px; min-width: 0; }
-select option { color: var(--fg); background: var(--bg); }
-select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+button.select { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 220px; min-width: 0; padding: 7px 8px 7px 12px; border: 0; border-radius: 10px; background: var(--tone); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+button.select:hover, button.select:active { background: var(--tone2); }
+button.select > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+button.select > svg { color: var(--fg2); }
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 textarea { width: 100%; min-height: 64px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 input[type="number"] { width: 90px; }
 input[type="search"] { width: 100%; }
@@ -134,9 +137,9 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   .row:has(> .seg) > .label { flex-basis: 100%; }
   .row:has(> .seg) > .seg { flex: 1; }
   .row > .seg button { flex: 1; }
-  .row:has(> select) { flex-wrap: wrap; gap: 8px; }
-  .row:has(> select) > .label { flex-basis: 100%; }
-  .row > select { flex: 1; width: 100%; }
+  .row:has(> .select) { flex-wrap: wrap; gap: 8px; }
+  .row:has(> .select) > .label { flex-basis: 100%; }
+  .row > .select { flex: 1; width: 100%; max-width: none; }
 }
 @media (pointer: coarse) {
   .panel { font-size: 15px; }
@@ -150,7 +153,8 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   .chip { padding: 10px 12px; font-size: 13px; }
   .iconbtn { width: 44px; height: 44px; }
   .row .label small { font-size: 13px; }
-  select, input[type="text"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
+  input[type="text"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
+  button.select { min-height: 48px; padding: 10px 12px 10px 14px; border-radius: 12px; }
   input[type="range"] { width: 120px; }
 }
 .log { font-family: ui-monospace, Consolas, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-word; color: var(--fg2); max-height: 200px; overflow: auto; }

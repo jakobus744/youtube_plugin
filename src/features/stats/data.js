@@ -27,6 +27,8 @@ export async function localEvents(from = 0) {
 let cacheDb = null
 const cache = () => (cacheDb ||= openDatabase('ytx-stats', [(db) => db.createObjectStore('remote', { keyPath: 'path' })]))
 
+const failed = (what, status) => new Error(status === 401 ? 'Die Nextcloud lehnt das App-Passwort ab, neu eintragen unter Einstellungen' : `Nextcloud ${what}: HTTP ${status}`)
+
 const monthKey = (ts) => {
   const d = new Date(ts)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
@@ -41,7 +43,7 @@ export async function pushHistory({ months = 2 } = {}) {
   const events = await localEvents(from)
   for (const dir of ['history', `history/${dev}`]) {
     const r = await cloudRequest('MKCOL', dir)
-    if (![201, 405].includes(r.status)) throw new Error(`Nextcloud ${dir}: HTTP ${r.status}`)
+    if (![201, 405].includes(r.status)) throw failed(dir, r.status)
   }
   const byMonth = new Map()
   for (const e of events) {
@@ -53,7 +55,7 @@ export async function pushHistory({ months = 2 } = {}) {
   for (const [month, list] of byMonth) {
     const body = JSON.stringify({ v: 1, device: dev, site: site.id, src: SRC(), month, at: Date.now(), events: list })
     const r = await cloudRequest('PUT', `history/${dev}/${site.id}-${month}.json`, body)
-    if (r.status < 200 || r.status >= 300) throw new Error(`Nextcloud hochladen: HTTP ${r.status}`)
+    if (r.status < 200 || r.status >= 300) throw failed('hochladen', r.status)
     pushed += list.length
   }
   return { pushed, months: byMonth.size }
@@ -64,7 +66,7 @@ const LIST_BODY = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:ge
 async function listDir(path) {
   const r = await cloudRequest('PROPFIND', path, LIST_BODY, { Depth: '1', 'Content-Type': 'application/xml' })
   if (r.status === 404) return []
-  if (r.status !== 207) throw new Error(`Nextcloud Liste: HTTP ${r.status}`)
+  if (r.status !== 207) throw failed('Liste', r.status)
   return parseDavList(r.text).slice(1)
 }
 

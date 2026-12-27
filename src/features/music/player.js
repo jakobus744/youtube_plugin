@@ -3,7 +3,7 @@ import { h, qsa } from '../../core/dom.js'
 import { dataOf } from '../../core/bridge.js'
 import { formatDuration, formatTimeOfDay } from '../../core/format.js'
 import { listen } from '../../core/lifecycle.js'
-import { currentTrack, queueItems, selectedIndex, lyricsData, lyricsTabIndex, appState, nextVideo, mediaEl } from '../../registry/music/player.js'
+import { currentTrack, queueItems, selectedIndex, lyricsData, lyricsTabIndex, appState, nextVideo } from '../../registry/music/player.js'
 import { parseQueueItem } from '../../registry/music/parse.js'
 import { music } from './runtime.js'
 import { autoSkipped } from './history.js'
@@ -316,33 +316,20 @@ export const lyricsFeature = {
 
 // ---------- audio ----------
 
-const EQ_BANDS = [60, 230, 910, 3600, 14000]
-const EQ_PRESETS = {
-  flat: [0, 0, 0, 0, 0],
-  bass: [6, 3, 0, 0, 0],
-  vocal: [-2, 0, 3, 3, 0],
-  treble: [0, 0, 0, 3, 5],
-  loudness: [5, 2, 0, 2, 4],
-  night: [-4, -1, 1, 1, -2]
-}
-
 export const audioFeature = {
   id: 'm.audio',
   site: 'music',
-  label: 'Audio statt Video & Equalizer',
+  label: 'Audio statt Video',
   group: 'Player',
-  description: 'Schaltet Musikvideos automatisch auf die Audiofassung um, wenn es eine gibt. Equalizer ist experimentell: er leitet den Ton durch Web Audio, bei Problemen einfach ausschalten und die Seite neu laden',
+  description: 'Schaltet Musikvideos automatisch auf die Audiofassung um, wenn es eine gibt',
   stability: 'experimentell',
   settings: {
-    preferAudio: { type: 'toggle', label: 'Immer Audiofassung (Titel statt Video)', default: true },
-    eq: { type: 'select', label: 'Equalizer (experimentell)', options: [['', 'Aus'], ['flat', 'Neutral'], ['bass', 'Bass+'], ['vocal', 'Stimme'], ['treble', 'Höhen+'], ['loudness', 'Loudness'], ['night', 'Nacht (leise Bässe)']], default: '' },
-    preamp: { type: 'range', label: 'Vorverstärkung (dB)', min: -12, max: 6, step: 1, default: 0 }
+    preferAudio: { type: 'toggle', label: 'Immer Audiofassung (Titel statt Video)', default: true }
   },
   setup(ctx) {
     let s = ctx.settings
-    const stats = { switched: 0, lastSwitch: null, eq: 'aus', eqError: null }
+    const stats = { switched: 0, lastSwitch: null }
     let lastTry = { videoId: null, at: 0 }
-    let graph = null
 
     const switchAudio = () => {
       if (!s.preferAudio) return
@@ -361,77 +348,23 @@ export const audioFeature = {
       }
     }
 
-    const ensureGraph = () => {
-      if (!s.eq) return applyEq()
-      const el = mediaEl()
-      if (!el) return
-      try {
-        if (!graph || graph.el !== el) {
-          const ac = graph?.ac || new AudioContext()
-          const src = ac.createMediaElementSource(el)
-          const pre = ac.createGain()
-          const filters = EQ_BANDS.map((f, i) => {
-            const b = ac.createBiquadFilter()
-            b.type = i === 0 ? 'lowshelf' : i === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking'
-            b.frequency.value = f
-            b.Q.value = 1
-            return b
-          })
-          src.connect(pre)
-          let node = pre
-          for (const f of filters) {
-            node.connect(f)
-            node = f
-          }
-          node.connect(ac.destination)
-          graph = { ac, el, src, pre, filters }
-        }
-        if (graph.ac.state === 'suspended') graph.ac.resume().catch(() => {})
-        applyEq()
-      } catch (e) {
-        stats.eqError = e.message
-      }
-    }
-
-    const applyEq = () => {
-      if (!graph) return
-      const gains = EQ_PRESETS[s.eq] || EQ_PRESETS.flat
-      graph.filters.forEach((f, i) => (f.gain.value = s.eq ? gains[i] : 0))
-      graph.pre.gain.value = s.eq ? Math.pow(10, (s.preamp || 0) / 20) : 1
-      stats.eq = s.eq || 'aus (neutral durchgeleitet)'
-    }
-
-    const resume = () => graph?.ac.state === 'suspended' && graph.ac.resume().catch(() => {})
-    const offs = [listen(document, 'pointerdown', resume, true), listen(document, 'keydown', resume, true)]
-    const timer = setInterval(() => {
-      switchAudio()
-      if (s.eq || graph) ensureGraph()
-    }, 1500)
+    const timer = setInterval(switchAudio, 1500)
 
     return {
       stats,
       update(next) {
         s = next
-        ensureGraph()
       },
       onVideo() {
         setTimeout(switchAudio, 800)
       },
       dispose() {
         clearInterval(timer)
-        for (const off of offs) off()
-        // quelle bleibt an web audio gebunden, daher nur neutral stellen
-        if (graph) {
-          graph.filters.forEach((f) => (f.gain.value = 0))
-          graph.pre.gain.value = 1
-        }
       },
       health() {
         const toggle = document.querySelector('ytmusic-player-page ytmusic-av-toggle')
         const parts = [`${stats.switched} Mal auf Audio umgeschaltet`]
         if (!toggle) parts.push('kein Titel/Video-Umschalter sichtbar')
-        if (s.eq || graph) parts.push(`EQ ${stats.eq}${graph ? ` · AudioContext ${graph.ac.state}` : ''}`)
-        if (stats.eqError) return { status: 'warn', detail: `EQ-Fehler: ${stats.eqError}` }
         return { status: 'ok', detail: parts.join(' · ') }
       }
     }

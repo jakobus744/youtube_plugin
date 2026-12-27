@@ -96,7 +96,7 @@ Quellcode in `ios/`, ein GitHub Workflow baut unsignierte `.ipa` Dateien ohne Ma
 
 Auf dem Handy ist das Panel ein Blatt von unten, die Bedienelemente sind größer. Auf YouTube Music führen die Chips auf der Startseite zu den Mixen.
 
-Mobil gibt es: Ausblenden (Shorts-Tab, Shorts-Regale, Werbung, Empfehlungen, Kommentar-Vorschau …), Themes und Farben, Filter (Kanäle, Stichwörter, Shorts, Dauer, Alter), Abo-Gruppen, Schauzeit mit Tageslimit, Shorts-Umleitung und dieselben Features wie am Rechner: Transkript kopieren (ytx-Leiste unter dem Video und ⋯-Menü jeder Kachel), Kopieren-Menü, Datum und Endzeit, Playlist-Dauer, -Suche und -Sortierung (Playlist-Seite und Playlist unter dem Video), Fortschritt auf Thumbnails, Autoplay aus, Qualität und Tempo. Nur „Buttons spiegeln“ fehlt, die Handy-Leiste hat dafür keinen Platz. Profile und Daten liegen pro Gerät, zum Übertragen **Profile › Export/Import** nutzen.
+Mobil gibt es: Ausblenden (Shorts-Tab, Shorts-Regale, Werbung, Empfehlungen, Kommentar-Vorschau …), Themes und Farben, Filter (Kanäle, Stichwörter, Shorts, Dauer, Alter), Abo-Gruppen, Schauzeit (Tageslimit auf Wunsch), Shorts-Umleitung und dieselben Features wie am Rechner: Transkript kopieren (ytx-Leiste unter dem Video und ⋯-Menü jeder Kachel), Kopieren-Menü, Datum und Endzeit, Playlist-Dauer, -Suche und -Sortierung (Playlist-Seite und Playlist unter dem Video), Fortschritt auf Thumbnails, Autoplay aus, Qualität und Tempo. Nur „Buttons spiegeln“ fehlt, die Handy-Leiste hat dafür keinen Platz. Profile und Daten liegen pro Gerät, zum Übertragen **Profile › Export/Import** nutzen.
 
 ---
 
@@ -134,13 +134,13 @@ Musik-Vorlieben, Blocklisten, Verlauf und Favoriten sind profilunabhängig: dein
 - **Warteschlange**: Gesamt- und Restdauer, dezente Markierungen für blockierte (z. B. „remix“ aus der Blockliste), oft übersprungene und doppelte Titel, optional Auto-Skip (Tab **Musik**).
 - **Songtext**: Button „Songtext kopieren“ über dem Text.
 - **Verlauf & Daten**: Pausieren, Einträge löschen, Künstler/Songs vom Profil ausschließen, Aufbewahrungsdauer, Export/Import als JSON.
-- **Statistik**: Hörzeit, Top-Songs/-Künstler/-Alben, Skip-Quote, Wochen/Monate, Tageszeit, Wochentag, als Text kopierbar.
-- **Wochenrückblick**: ab Montag einmal pro Woche eine Karte mit Hörzeit, Top-Künstlern, Top-Songs und neu entdeckten Künstlern der letzten Woche, jederzeit im Tab Statistik.
+- **Statistik** (Medienzeit › Music): Hörzeit, Top-Songs mit Cover, Künstler und Alben, Skip-Quote, Woche bis Gesamt, Tageszeit, als Text kopierbar. Balken und Einträge lassen sich antippen.
+- **Wochenrückblick**: ab Montag einmal pro Woche eine Karte mit Hörzeit, Top-Künstlern, Top-Songs und neu entdeckten Künstlern der letzten Woche, jederzeit unter Medienzeit › Music.
 
 ## YouTube: Abo-Gruppen und Schauzeit
 
 - **Abo-Gruppen**: Gruppen wie „Tech“ oder „Musik“ im Tab **Abo-Gruppen** anlegen und Kanäle zuordnen, oder auf jeder Kanalseite über den Button **Gruppen**. Über dem Abo-Feed filtert eine Chip-Leiste nach Gruppe, dazu „Ohne Gruppe“.
-- **Schauzeit**: misst lokal, wie lange Videos wirklich laufen (Werbung und Pausen zählen nicht). „Heute: …“ oben rechts, Tageslimit mit sanfter Erinnerung (Standard 2 h, nach dem Limit alle 15 min), Pausen-Hinweis nach 60 min am Stück. Nichts wird blockiert, außer du schaltest „Beim Tageslimit Video anhalten“ ein. Statistik und alle Einstellungen (Limit, Erinnerungen, Shorts, Aufbewahrung) im Tab **Schauzeit**.
+- **Schauzeit**: misst lokal, wie lange Videos wirklich laufen (Werbung und Pausen zählen nicht). „Heute: …“ oben rechts. Statistik und Einstellungen unter **Medienzeit › YouTube**. „Tageslimit und Pausen-Erinnerung“ ist aus und erscheint erst, wenn du es dort einschaltest (Standard dann 2 h, Pausen-Hinweis nach 60 min am Stück).
 
 ---
 
@@ -272,7 +272,7 @@ Getestet im eingebauten Chromium **ohne Anmeldung**, stumm geschaltet, Stand 15.
 | Smart Queue | Markierungen, Auto-Skip (blockierter Künstler getestet), Schutz gegen Sprungketten | ✅ |
 | Warteschlange | Gesamt-/Restdauer, Endzeit | ✅ 50 Titel |
 | Songtext | kopieren (Text, mit Titel, LRC), Tab wird bei Bedarf geöffnet | ✅ · Zeitstempel ⚠️ Web liefert keine |
-| Audio | Audiofassung bevorzugen, Equalizer | ⚠️ experimentell, ungetestet |
+| Audio | Audiofassung bevorzugen | ⚠️ experimentell, ungetestet |
 | Daten | IndexedDB v2 mit Migrationen, Reload-Persistenz, Export/Import, Cache | ✅ |
 | Statistik | Rückblick, Tops, Verlauf, Tageszeit, Wochentag, Text-Export | ✅ |
 | Wochenrückblick | Karte ab Montag, neu entdeckte Künstler, Button im Statistik-Tab | ✅ mit Testdaten |
@@ -291,7 +291,6 @@ Getestet im eingebauten Chromium **ohne Anmeldung**, stumm geschaltet, Stand 15.
 - **Keine Genre-Angabe pro Künstler** bei YouTube Music. „Genre: …“ bezieht sich auf die Quelle (Suche/Playlist). Genres pro Künstler nur über optionale externe Quellen.
 - **Werbung** (ohne Premium) pausiert die Erfassung. Werbung zählt nicht als gehört.
 - **Neuerscheinungen** kommen von der Künstlerseite (Regal „Alben/Singles“). Nur Jahr, kein exaktes Datum. Beim ersten Check eines Künstlers gilt alles als bekannt, danach Neues als „neu“.
-- **Equalizer** leitet den Ton durch Web Audio. Einmal aktiviert bleibt das Element bis zum Neuladen daran gebunden (beim Ausschalten neutral).
 - **Hintergrund-Seitenabrufe**: höchstens 12 neue pro Mix (einstellbar), 2 s Abstand, Ergebnisse 12 h–7 Tage im Cache.
 
 **YouTube**

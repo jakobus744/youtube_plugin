@@ -5,7 +5,6 @@ import { buildProfile, playScore, DAY } from '../src/features/music/logic/taste.
 import { compileRules, blockReason, termRegex } from '../src/features/music/logic/rules.js'
 import { versionTags, baseTitle, trackKey } from '../src/features/music/logic/versions.js'
 import { rank, discoveryValue } from '../src/features/music/logic/recommend.js'
-import { computeStats, weekKey } from '../src/features/music/logic/stats.js'
 import { effectiveSettings, matchMood } from '../src/features/music/logic/sessions.js'
 import { skipDecision, queueTotals } from '../src/features/music/logic/queue.js'
 
@@ -154,25 +153,6 @@ test('recommend: blocklisten ignoriert doppelte fassungen', () => {
     { rules }
   )
   assert.deepEqual(out.map((c) => c.videoId), ['1'])
-})
-
-test('stats: tops, skip quote, wochen und tageszeit', () => {
-  const base = new Date(2026, 8, 14, 20, 0).getTime()
-  const plays = [
-    { videoId: 'a', title: 'A', artists: [A], album: { id: 'm1', name: 'M1' }, startedAt: base, listenedSec: 200, completed: true },
-    { videoId: 'a', title: 'A', artists: [A], album: { id: 'm1', name: 'M1' }, startedAt: base + 1000, listenedSec: 200, completed: true },
-    { videoId: 'b', title: 'B', artists: [B], startedAt: base + 2000, listenedSec: 5, skipped: true },
-    { videoId: 'b', title: 'B', artists: [B], startedAt: base + 7 * DAY, listenedSec: 5, skipped: true }
-  ]
-  const s = computeStats(plays)
-  assert.equal(s.totals.plays, 4)
-  assert.equal(s.totals.skipRate, 0.5)
-  assert.equal(s.topSongs[0].videoId, 'a')
-  assert.equal(s.topArtists[0].name, 'Apache 207')
-  assert.equal(s.topAlbums[0].id, 'm1')
-  assert.equal(s.series.length, 2)
-  assert.equal(s.byHour[20].plays, 4)
-  assert.match(weekKey(base), /^2026-W\d\d$/)
 })
 
 test('sessions: preset ueberschreibt nur temporaer', () => {

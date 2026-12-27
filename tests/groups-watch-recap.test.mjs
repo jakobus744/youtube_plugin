@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { normalizeGroups, visibleIn, toggleChannel, groupsOf, enrich, sameChannel, NONE } from '../src/features/youtube/subGroups/logic.js'
 import { channelRefOf } from '../src/registry/youtube/paths.js'
-import { dayKey, startOfDay, createSession, tickSession, reminderDue, watchStats, DAY } from '../src/features/youtube/watchtime/logic.js'
+import { dayKey, startOfDay, createSession, tickSession, reminderDue, DAY } from '../src/features/youtube/watchtime/logic.js'
 import { weekStart, lastWeekStart, weeklyRecap, weekLabel } from '../src/features/music/logic/recap.js'
 
 test('abo gruppen: bereinigen, zuordnen, filtern', () => {
@@ -68,20 +68,6 @@ test('tageslimit: +1 stunde und heute ignorieren', () => {
   assert.equal(reminderDue({ ...base, todaySec: 121 * 60, state }).kind, 'limit')
   state.limitOff = true
   assert.equal(reminderDue({ ...base, todaySec: 300 * 60, state }), null)
-})
-
-test('schauzeit: statistik pro tag, kanal und shorts', () => {
-  const now = new Date(2026, 8, 24, 21, 0).getTime()
-  const v = (d, sec, ch, kind = 'video', id = `${d}${ch}${sec}`) => ({ id, videoId: id, kind, title: id, channel: { id: ch, name: ch }, startedAt: startOfDay(now) - d * DAY + 3600e3, day: dayKey(startOfDay(now) - d * DAY), wallSec: sec })
-  const views = [v(0, 600, 'A'), v(0, 300, 'B', 'short'), v(1, 1200, 'A'), v(9, 5000, 'A')]
-  const st = watchStats(views, { from: startOfDay(now) - 6 * DAY, to: now + 1, now, days: 7 })
-  assert.equal(st.total, 2100)
-  assert.equal(st.shorts, 300)
-  assert.equal(st.byDay.length, 7)
-  assert.equal(st.byDay.at(-1).sec, 900)
-  assert.equal(st.byDay.at(-2).sec, 1200)
-  assert.equal(st.topChannels[0].name, 'A')
-  assert.equal(st.activeDays, 2)
 })
 
 test('wochenrueckblick: woche ab montag, neue kuenstler', () => {

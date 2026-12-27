@@ -54,6 +54,7 @@ export function fromPlays(plays, genresOf = () => []) {
       item: p.videoId,
       title: p.title || p.videoId,
       cats: genresOf(p) || [],
+      album: p.album?.id ? { id: p.album.id, name: p.album.name } : null,
       kind: 'song',
       done: !!p.completed,
       skipped: !!p.skipped,
@@ -142,9 +143,10 @@ function rank(list, keyOf, nameOf, limit) {
   for (const e of list) {
     const k = keyOf(e)
     if (k == null) continue
-    const v = m.get(k) || { key: k, name: nameOf(e), src: e.src, sec: 0, count: 0 }
+    const v = m.get(k) || { key: k, name: nameOf(e), src: e.src, sec: 0, count: 0, skips: 0 }
     v.sec += e.sec
     v.count++
+    if (e.skipped) v.skips++
     m.set(k, v)
   }
   return [...m.values()].sort((a, b) => b.sec - a.sec).slice(0, limit)
@@ -258,10 +260,13 @@ function milestones(all, p) {
   return out.sort((a, b) => b.n - a.n).slice(0, 8)
 }
 
-export function analyze(allEvents, p, { limit = 10 } = {}) {
+// now: laeuft der zeitraum noch, zaehlt der davor nur bis zur gleichen stelle
+export function analyze(allEvents, p, { limit = 10, now = null } = {}) {
   const all = dedupe(allEvents)
   const list = all.filter((e) => inRange(e, p))
   const prevP = previous(p)
+  const running = now != null && now < p.to
+  if (prevP && running) prevP.to = Math.min(prevP.to, prevP.from + (now - p.from))
   const prevList = prevP ? all.filter((e) => inRange(e, prevP)) : []
   const bySrc = (l, s) => l.filter((e) => e.src === s)
   const sum = (l) => l.reduce((n, e) => n + e.sec, 0)
@@ -278,17 +283,24 @@ export function analyze(allEvents, p, { limit = 10 } = {}) {
     heat[e.src][(d.getDay() + 6) % 7][d.getHours()] += e.sec
   }
 
+  const byItem = (l, n) => rank(l, (e) => e.item, (e) => `${e.title}\u0000${e.name}`, n).map((x) => {
+    const [title, by] = x.name.split('\u0000')
+    return { ...x, name: title, by }
+  })
   const side = (s) => {
     const cur = bySrc(list, s)
     const prev = bySrc(prevList, s)
+    const items = byItem(cur, Infinity)
     return {
       sec: sum(cur),
       prevSec: prevP ? sum(prev) : null,
-      top: withTrend(rank(cur, (e) => e.key, (e) => e.name, limit), rank(prev, (e) => e.key, (e) => e.name, 100)),
-      items: rank(cur, (e) => e.item, (e) => `${e.title}\u0000${e.name}`, limit).map((x) => {
-        const [title, by] = x.name.split('\u0000')
-        return { ...x, name: title, by }
-      }),
+      top: prevList.length ? withTrend(rank(cur, (e) => e.key, (e) => e.name, limit), rank(prev, (e) => e.key, (e) => e.name, Infinity)) : rank(cur, (e) => e.key, (e) => e.name, limit),
+      items: items.slice(0, limit),
+      itemCount: items.length,
+      topCount: new Set(cur.map((e) => e.key)).size,
+      albums: rank(cur.filter((e) => e.album), (e) => e.album.id, (e) => e.album.name, limit),
+      // mindestens 3 mal und meistens uebersprungen
+      often: s === 'music' ? items.filter((x) => x.skips >= 3 && x.skips / x.count >= 0.6).sort((a, b) => b.skips - a.skips).slice(0, limit) : [],
       cats: shares(cur),
       behavior: behavior(cur),
       sessions: sessions(cur)
@@ -298,6 +310,9 @@ export function analyze(allEvents, p, { limit = 10 } = {}) {
   return {
     period: p,
     prevPeriod: prevP,
+    running,
+    // tage bisher, heute zaehlt mit
+    days: Math.max(1, Math.ceil((Math.min(p.to, now ?? p.to) - p.from) / DAY)),
     total: sum(list),
     prevTotal: prevP ? sum(prevList) : null,
     unit: b.unit,

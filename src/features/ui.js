@@ -86,10 +86,13 @@ export function splitButton({ label, icon, title, onMain, onMenu }) {
 
 let openMenu = null
 
+// true, wenn ein menue offen war
 export function closeMenu() {
+  const was = !!openMenu
   openMenu?.__scrim.remove()
   openMenu?.remove()
   openMenu = null
+  return was
 }
 
 // items: {title} | {sep} | {label, sub, checked, disabled, run} | {foot}
@@ -135,6 +138,25 @@ export function showMenu(anchorEl, items) {
   openMenu = menu
   // nur mit maus und tastatur, auf dem handy wirkt der erste eintrag sonst angetippt
   if (matchMedia('(pointer: fine)').matches) menu.querySelector('.ytx-menu-item:not([disabled])')?.focus({ preventScroll: true })
+}
+
+// auswahl im eigenen design, das fenster von android dafuer ist grau und eckig
+export function menuSelect(options, value, onChange, { title, hint } = {}) {
+  let cur = options.some(([v]) => v === value) ? value : options[0]?.[0]
+  const text = h('span')
+  const b = h('button', { type: 'button', class: 'select', title: hint, 'aria-haspopup': 'menu' }, text, svgIcon('down', 20))
+  const show = () => (text.textContent = options.find(([v]) => v === cur)?.[1] ?? '')
+  show()
+  b.addEventListener('click', () => {
+    const head = typeof title === 'function' ? title(b) : title
+    showMenu(b, [head && { title: head }, ...options.map(([v, l]) => ({ label: l, checked: v === cur, run: () => {
+      if (v === cur) return
+      cur = v
+      show()
+      onChange(v)
+    } }))])
+  })
+  return b
 }
 
 let toastEl = null

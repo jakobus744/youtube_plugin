@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261226.1206
+// @version      0.4.2.20261227.1210
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -744,8 +744,8 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
     }
   }
   function qsFirst(list, root = document) {
-    for (const s2 of list) {
-      const el = qs(s2, root);
+    for (const s of list) {
+      const el = qs(s, root);
       if (el) return el;
     }
     return null;
@@ -800,10 +800,10 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
     const d = dataOf(menu);
     if (!d) return 0;
     let n = 0;
-    const top2 = qsa(":scope > #top-level-buttons-computed > *", menu);
+    const top = qsa(":scope > #top-level-buttons-computed > *", menu);
     const topData = d.topLevelButtons || [];
-    if (top2.length === topData.length) {
-      top2.forEach((el, i) => {
+    if (top.length === topData.length) {
+      top.forEach((el, i) => {
         const name = buttonName(topData[i]);
         if (el.getAttribute("data-ytx-btn") !== name) el.setAttribute("data-ytx-btn", name);
         n++;
@@ -953,11 +953,11 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
 
   // src/appliers/hashTokens.js
   function normColor(v) {
-    const s2 = String(v || "").trim().toLowerCase().replace(/\s+/g, "");
-    let m = s2.match(/^#([0-9a-f]{3})$/);
+    const s = String(v || "").trim().toLowerCase().replace(/\s+/g, "");
+    let m = s.match(/^#([0-9a-f]{3})$/);
     if (m) return `#${[...m[1]].map((c) => c + c).join("")}`;
-    if (/^#[0-9a-f]{6}$/.test(s2)) return s2;
-    m = s2.match(/^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+))?\)$/);
+    if (/^#[0-9a-f]{6}$/.test(s)) return s;
+    m = s.match(/^rgba?\((\d+),(\d+),(\d+)(?:,([\d.]+))?\)$/);
     if (!m) return null;
     const hex2 = `#${[m[1], m[2], m[3]].map((x) => Number(x).toString(16).padStart(2, "0")).join("")}`;
     const a = m[4] == null ? 1 : Number(m[4]);
@@ -1307,84 +1307,84 @@ ${p} ytd-browse[page-subtype="home"] ytd-rich-grid-renderer > #header { display:
       id: "compact",
       label: "Kompakt",
       pages: [...GRID_PAGES, "search"],
-      css: (s2) => `
-${s2} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 6 !important; --ytd-rich-grid-posts-per-row: 6 !important; --ytd-rich-grid-item-margin: 8px !important; }
-${s2} ytd-rich-item-renderer[rendered-from-rich-grid] { margin-bottom: 16px !important; }
-${s2} #video-title, ${s2} yt-lockup-metadata-view-model h3 { font-size: 13px !important; line-height: 1.3 !important; }
-${s2} yt-content-metadata-view-model, ${s2} #metadata-line { font-size: 12px !important; }
-${s2} ytd-search ytd-video-renderer ytd-thumbnail, ${s2} ytd-search yt-lockup-view-model a[class*="ContentImage"] { max-width: 240px !important; min-width: 240px !important; }
-${s2} ytd-search #description-text, ${s2} ytd-search .metadata-snippet-container { display: none !important; }`
+      css: (s) => `
+${s} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 6 !important; --ytd-rich-grid-posts-per-row: 6 !important; --ytd-rich-grid-item-margin: 8px !important; }
+${s} ytd-rich-item-renderer[rendered-from-rich-grid] { margin-bottom: 16px !important; }
+${s} #video-title, ${s} yt-lockup-metadata-view-model h3 { font-size: 13px !important; line-height: 1.3 !important; }
+${s} yt-content-metadata-view-model, ${s} #metadata-line { font-size: 12px !important; }
+${s} ytd-search ytd-video-renderer ytd-thumbnail, ${s} ytd-search yt-lockup-view-model a[class*="ContentImage"] { max-width: 240px !important; min-width: 240px !important; }
+${s} ytd-search #description-text, ${s} ytd-search .metadata-snippet-container { display: none !important; }`
     },
     {
       id: "list",
       label: "Liste",
       pages: GRID_PAGES,
-      css: (s2) => `
-${s2} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 1 !important; --ytd-rich-grid-posts-per-row: 1 !important; }
-${s2} ytd-rich-grid-renderer > #contents { max-width: 1100px !important; margin: 0 auto !important; }
-${s2} ytd-rich-item-renderer[rendered-from-rich-grid] { width: 100% !important; margin: 0 0 12px !important; }
-${s2} ytd-rich-item-renderer yt-lockup-view-model > div { flex-direction: row !important; align-items: flex-start !important; }
-${s2} ytd-rich-item-renderer yt-lockup-view-model a[class*="ContentImage"] { width: 320px !important; min-width: 320px !important; flex: none !important; margin-right: 16px !important; }
-${s2} ytd-rich-item-renderer yt-lockup-view-model [class*="MetadataViewModel"] { flex: 1 !important; }
-${s2} ytd-rich-item-renderer ytd-rich-grid-media #dismissible { display: flex !important; flex-direction: row !important; }
-${s2} ytd-rich-item-renderer ytd-rich-grid-media ytd-thumbnail { width: 320px !important; min-width: 320px !important; margin-right: 16px !important; }
-${s2} ytd-rich-section-renderer { width: 100% !important; max-width: 1100px !important; margin-inline: auto !important; }`
+      css: (s) => `
+${s} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 1 !important; --ytd-rich-grid-posts-per-row: 1 !important; }
+${s} ytd-rich-grid-renderer > #contents { max-width: 1100px !important; margin: 0 auto !important; }
+${s} ytd-rich-item-renderer[rendered-from-rich-grid] { width: 100% !important; margin: 0 0 12px !important; }
+${s} ytd-rich-item-renderer yt-lockup-view-model > div { flex-direction: row !important; align-items: flex-start !important; }
+${s} ytd-rich-item-renderer yt-lockup-view-model a[class*="ContentImage"] { width: 320px !important; min-width: 320px !important; flex: none !important; margin-right: 16px !important; }
+${s} ytd-rich-item-renderer yt-lockup-view-model [class*="MetadataViewModel"] { flex: 1 !important; }
+${s} ytd-rich-item-renderer ytd-rich-grid-media #dismissible { display: flex !important; flex-direction: row !important; }
+${s} ytd-rich-item-renderer ytd-rich-grid-media ytd-thumbnail { width: 320px !important; min-width: 320px !important; margin-right: 16px !important; }
+${s} ytd-rich-section-renderer { width: 100% !important; max-width: 1100px !important; margin-inline: auto !important; }`
     },
     {
       id: "text",
       label: "Nur Text",
       pages: [...GRID_PAGES, "search"],
-      css: (s2) => `
-${s2} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 1 !important; }
-${s2} ytd-rich-grid-renderer > #contents { max-width: 900px !important; margin: 0 auto !important; }
-${s2} ytd-rich-item-renderer[rendered-from-rich-grid] { width: 100% !important; margin: 0 0 4px !important; }
-${s2} ytd-thumbnail, ${s2} yt-thumbnail-view-model, ${s2} a[class*="ContentImage"], ${s2} #avatar-link, ${s2} yt-decorated-avatar-view-model { display: none !important; }
-${s2} ytd-rich-item-renderer yt-lockup-view-model > div, ${s2} ytd-video-renderer #dismissible { flex-direction: row !important; }
-${s2} ytd-rich-item-renderer, ${s2} ytd-video-renderer, ${s2} ytd-search yt-lockup-view-model { border-bottom: 1px solid var(--yt-sys-color-baseline--outline, #333) !important; padding: 8px 0 !important; }
-${s2} ytd-search #description-text, ${s2} ytd-search .metadata-snippet-container { display: none !important; }`
+      css: (s) => `
+${s} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 1 !important; }
+${s} ytd-rich-grid-renderer > #contents { max-width: 900px !important; margin: 0 auto !important; }
+${s} ytd-rich-item-renderer[rendered-from-rich-grid] { width: 100% !important; margin: 0 0 4px !important; }
+${s} ytd-thumbnail, ${s} yt-thumbnail-view-model, ${s} a[class*="ContentImage"], ${s} #avatar-link, ${s} yt-decorated-avatar-view-model { display: none !important; }
+${s} ytd-rich-item-renderer yt-lockup-view-model > div, ${s} ytd-video-renderer #dismissible { flex-direction: row !important; }
+${s} ytd-rich-item-renderer, ${s} ytd-video-renderer, ${s} ytd-search yt-lockup-view-model { border-bottom: 1px solid var(--yt-sys-color-baseline--outline, #333) !important; padding: 8px 0 !important; }
+${s} ytd-search #description-text, ${s} ytd-search .metadata-snippet-container { display: none !important; }`
     },
     {
       id: "classic",
       label: "Classic",
       pages: [...GRID_PAGES, "search", "watch", "playlist"],
-      css: (s2) => `
-${s2} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 5 !important; --ytd-rich-grid-posts-per-row: 5 !important; }
-${s2} ytd-thumbnail a#thumbnail, ${s2} ytd-thumbnail yt-image img, ${s2} yt-thumbnail-view-model, ${s2} yt-thumbnail-view-model img, ${s2} [class*="ThumbnailViewModelImage"], ${s2} #ytd-player, ${s2} ytd-playlist-thumbnail { border-radius: 0 !important; }
-${s2} #video-title, ${s2} yt-lockup-metadata-view-model h3 { font-size: 14px !important; font-weight: 500 !important; }
-${s2} #cinematics, ${s2} #cinematics-container { display: none !important; }
-${s2} yt-button-shape button, ${s2} button[class*="ButtonShape"] { border-radius: 2px !important; }
-${s2} #avatar img, ${s2} yt-avatar-shape img { border-radius: 0 !important; }`
+      css: (s) => `
+${s} ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 5 !important; --ytd-rich-grid-posts-per-row: 5 !important; }
+${s} ytd-thumbnail a#thumbnail, ${s} ytd-thumbnail yt-image img, ${s} yt-thumbnail-view-model, ${s} yt-thumbnail-view-model img, ${s} [class*="ThumbnailViewModelImage"], ${s} #ytd-player, ${s} ytd-playlist-thumbnail { border-radius: 0 !important; }
+${s} #video-title, ${s} yt-lockup-metadata-view-model h3 { font-size: 14px !important; font-weight: 500 !important; }
+${s} #cinematics, ${s} #cinematics-container { display: none !important; }
+${s} yt-button-shape button, ${s} button[class*="ButtonShape"] { border-radius: 2px !important; }
+${s} #avatar img, ${s} yt-avatar-shape img { border-radius: 0 !important; }`
     },
     {
       id: "theater",
       label: "Kino (breit, Empfehlungen unten)",
       pages: ["watch"],
       resize: true,
-      css: (s2) => `
-${s2} ytd-watch-flexy:not([fullscreen]) #columns { flex-direction: column !important; align-items: center !important; }
-${s2} ytd-watch-flexy:not([fullscreen]) #primary { width: min(100%, var(--ytx-player-max-w, 1400px)) !important; max-width: none !important; min-width: 0 !important; margin: 0 auto !important; padding-right: 0 !important; }
-${s2} ytd-watch-flexy:not([fullscreen]) #secondary { width: min(100%, var(--ytx-player-max-w, 1400px)) !important; max-width: none !important; padding: 0 !important; margin: 0 auto !important; }
-${s2} ytd-watch-flexy:not([fullscreen]) #secondary #related { display: block !important; }`
+      css: (s) => `
+${s} ytd-watch-flexy:not([fullscreen]) #columns { flex-direction: column !important; align-items: center !important; }
+${s} ytd-watch-flexy:not([fullscreen]) #primary { width: min(100%, var(--ytx-player-max-w, 1400px)) !important; max-width: none !important; min-width: 0 !important; margin: 0 auto !important; padding-right: 0 !important; }
+${s} ytd-watch-flexy:not([fullscreen]) #secondary { width: min(100%, var(--ytx-player-max-w, 1400px)) !important; max-width: none !important; padding: 0 !important; margin: 0 auto !important; }
+${s} ytd-watch-flexy:not([fullscreen]) #secondary #related { display: block !important; }`
     },
     {
       id: "focus",
       label: "Fokus (nur Player & Beschreibung)",
       pages: ["watch"],
       resize: true,
-      css: (s2) => `
-${s2} ytd-watch-flexy:not([fullscreen]) #columns { justify-content: center !important; }
-${s2} ytd-watch-flexy:not([fullscreen]) #primary { width: min(100%, var(--ytx-player-max-w, 1280px)) !important; max-width: none !important; min-width: 0 !important; padding-right: 0 !important; margin: 0 auto !important; }
-${s2} ytd-watch-flexy:not([fullscreen]) #secondary #related, ${s2} ytd-watch-flexy ytd-comments#comments { display: none !important; }
-${s2} ytd-watch-flexy:not([fullscreen]) #secondary:not(:has(ytd-playlist-panel-renderer:not([hidden]))):not(:has(ytd-live-chat-frame)) { display: none !important; }`
+      css: (s) => `
+${s} ytd-watch-flexy:not([fullscreen]) #columns { justify-content: center !important; }
+${s} ytd-watch-flexy:not([fullscreen]) #primary { width: min(100%, var(--ytx-player-max-w, 1280px)) !important; max-width: none !important; min-width: 0 !important; padding-right: 0 !important; margin: 0 auto !important; }
+${s} ytd-watch-flexy:not([fullscreen]) #secondary #related, ${s} ytd-watch-flexy ytd-comments#comments { display: none !important; }
+${s} ytd-watch-flexy:not([fullscreen]) #secondary:not(:has(ytd-playlist-panel-renderer:not([hidden]))):not(:has(ytd-live-chat-frame)) { display: none !important; }`
     },
     {
       id: "wideList",
       label: "Breite Liste",
       pages: ["playlist", "search"],
-      css: (s2) => `
-${s2} ytd-search ytd-two-column-search-results-renderer, ${s2} ytd-search #container.ytd-search { max-width: 1400px !important; }
-${s2} ytd-browse[page-subtype="playlist"] ytd-two-column-browse-results-renderer { max-width: 1600px !important; }
-${s2} ytd-browse[page-subtype="playlist"] ytd-two-column-browse-results-renderer #primary { max-width: none !important; }`
+      css: (s) => `
+${s} ytd-search ytd-two-column-search-results-renderer, ${s} ytd-search #container.ytd-search { max-width: 1400px !important; }
+${s} ytd-browse[page-subtype="playlist"] ytd-two-column-browse-results-renderer { max-width: 1600px !important; }
+${s} ytd-browse[page-subtype="playlist"] ytd-two-column-browse-results-renderer #primary { max-width: none !important; }`
     }
   ];
   var presetById = Object.fromEntries(layoutPresets.map((p) => [p.id, p]));
@@ -1505,9 +1505,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     if (typeof text === "number") return text;
     const m = String(text).trim().match(/(\d+(?::\d{1,2}){1,2})/);
     if (!m) return null;
-    let s2 = 0;
-    for (const p of m[1].split(":").map(Number)) s2 = s2 * 60 + p;
-    return s2;
+    let s = 0;
+    for (const p of m[1].split(":").map(Number)) s = s * 60 + p;
+    return s;
   }
   function formatDuration(sec, { long = "hours" } = {}) {
     if (sec == null || !isFinite(sec)) return "–";
@@ -1529,17 +1529,17 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     sec = Math.max(0, Math.floor(sec));
     const h2 = Math.floor(sec / 3600);
     const m = Math.floor(sec % 3600 / 60);
-    const s2 = sec % 60;
-    const pad3 = (n) => String(n).padStart(2, "0");
-    return h2 ? `${h2}:${pad3(m)}:${pad3(s2)}` : `${pad3(m)}:${pad3(s2)}`;
+    const s = sec % 60;
+    const pad2 = (n) => String(n).padStart(2, "0");
+    return h2 ? `${h2}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`;
   }
   function subtitleTime(ms, sep) {
     ms = Math.max(0, Math.round(ms));
-    const pad3 = (n, l = 2) => String(n).padStart(l, "0");
+    const pad2 = (n, l = 2) => String(n).padStart(l, "0");
     const h2 = Math.floor(ms / 36e5);
     const m = Math.floor(ms % 36e5 / 6e4);
-    const s2 = Math.floor(ms % 6e4 / 1e3);
-    return `${pad3(h2)}:${pad3(m)}:${pad3(s2)}${sep}${pad3(ms % 1e3, 3)}`;
+    const s = Math.floor(ms % 6e4 / 1e3);
+    return `${pad2(h2)}:${pad2(m)}:${pad2(s)}${sep}${pad2(ms % 1e3, 3)}`;
   }
   function firstInt(text) {
     const m = String(text ?? "").match(/\d[\d.,\s]*/);
@@ -1558,10 +1558,10 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   ];
   function parseAgeDays(text) {
     if (!text) return null;
-    const s2 = String(text);
-    if (!/(vor |ago)/i.test(s2)) return null;
-    const n = firstInt(s2) ?? 1;
-    for (const [re, f] of AGE_UNITS) if (re.test(s2)) return n * f;
+    const s = String(text);
+    if (!/(vor |ago)/i.test(s)) return null;
+    const n = firstInt(s) ?? 1;
+    for (const [re, f] of AGE_UNITS) if (re.test(s)) return n * f;
     return null;
   }
   function formatDate(iso, withTime = false) {
@@ -1587,9 +1587,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       const m = line.match(STAMP);
       if (!m) continue;
       const sec = toSec(m[1]);
-      const title2 = line.replace(m[1], "").replace(/^[\s\-–:|.()]+|[\s\-–:|()]+$/g, "").trim();
+      const title = line.replace(m[1], "").replace(/^[\s\-–:|.()]+|[\s\-–:|()]+$/g, "").trim();
       if (out.length && sec <= out[out.length - 1].startSec) continue;
-      out.push({ title: title2 || m[1], startSec: sec });
+      out.push({ title: title || m[1], startSec: sec });
     }
     if (out.length < 3 || out[0].startSec !== 0) return [];
     return out;
@@ -1676,7 +1676,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     const titleEl = qs("h3", el) || qs('[class*="MetadataViewModelTitle"]', el);
     const channelLink = qs('a[href^="/@"], a[href^="/channel/"]', el);
     let channel = channelLink?.textContent.trim() || "";
-    const parts = qsa('yt-content-metadata-view-model span[role="text"], yt-content-metadata-view-model span', el).map((s2) => s2.textContent.trim()).filter(Boolean);
+    const parts = qsa('yt-content-metadata-view-model span[role="text"], yt-content-metadata-view-model span', el).map((s) => s.textContent.trim()).filter(Boolean);
     if (!channel && parts.length) channel = parts[0];
     let durationSec = null;
     let live = false;
@@ -2160,10 +2160,10 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       const render3 = (v) => {
         const btn2 = document.querySelector(BUTTON);
         if (!btn2) return;
-        let span = btn2.querySelector(".ytx-dislikes");
+        let span2 = btn2.querySelector(".ytx-dislikes");
         if (!v) {
-          if (span) {
-            span.remove();
+          if (span2) {
+            span2.remove();
             btn2.style.removeProperty("width");
             btn2.style.removeProperty("padding");
           }
@@ -2172,16 +2172,16 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         const pressed = isPressed(btn2);
         if (first.id !== ctx.nav.videoId) first = { id: ctx.nav.videoId, pressed };
         const text = formatCount(Math.max(0, v.dislikes + (pressed ? 1 : 0) - (first.pressed ? 1 : 0)), navigator.language);
-        if (!span) {
-          span = document.createElement("span");
-          span.className = "ytx-dislikes";
-          span.setAttribute("data-ytx-own", "");
-          span.style.cssText = "margin-left:4px;font:500 14px/20px Roboto,Arial,sans-serif;color:inherit;pointer-events:none;white-space:nowrap";
-          btn2.append(span);
+        if (!span2) {
+          span2 = document.createElement("span");
+          span2.className = "ytx-dislikes";
+          span2.setAttribute("data-ytx-own", "");
+          span2.style.cssText = "margin-left:4px;font:500 14px/20px Roboto,Arial,sans-serif;color:inherit;pointer-events:none;white-space:nowrap";
+          btn2.append(span2);
           btn2.style.setProperty("width", "auto", "important");
           btn2.style.setProperty("padding", "0 8px", "important");
         }
-        if (span.textContent !== text) span.textContent = text;
+        if (span2.textContent !== text) span2.textContent = text;
       };
       const tick2 = async () => {
         if (ctx.nav.page !== "watch") return;
@@ -2219,9 +2219,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     default: true,
     start(ctx) {
       const clear2 = () => {
-        document.querySelectorAll(".ytx-likes").forEach((span) => {
-          const btn2 = span.closest("button");
-          span.remove();
+        document.querySelectorAll(".ytx-likes").forEach((span2) => {
+          const btn2 = span2.closest("button");
+          span2.remove();
           if (btn2) {
             btn2.style.removeProperty("width");
             btn2.style.removeProperty("padding");
@@ -2239,19 +2239,19 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         const pressed = isPressed(btn2);
         if (first.id !== ctx.nav.videoId) first = { id: ctx.nav.videoId, n: raw, pressed };
         const n = adjustCount(first.n, raw, first.pressed, pressed);
-        let span = btn2.querySelector(".ytx-likes");
-        if (n == null) return span && clear2();
+        let span2 = btn2.querySelector(".ytx-likes");
+        if (n == null) return span2 && clear2();
         const text = formatCount(n, navigator.language);
-        if (!span) {
-          span = document.createElement("span");
-          span.className = "ytx-likes";
-          span.setAttribute("data-ytx-own", "");
-          span.style.cssText = "margin-left:4px;font:500 14px/20px Roboto,Arial,sans-serif;color:inherit;pointer-events:none;white-space:nowrap";
-          btn2.append(span);
+        if (!span2) {
+          span2 = document.createElement("span");
+          span2.className = "ytx-likes";
+          span2.setAttribute("data-ytx-own", "");
+          span2.style.cssText = "margin-left:4px;font:500 14px/20px Roboto,Arial,sans-serif;color:inherit;pointer-events:none;white-space:nowrap";
+          btn2.append(span2);
           btn2.style.setProperty("width", "auto", "important");
           btn2.style.setProperty("padding", "0 8px", "important");
         }
-        if (span.textContent !== text) span.textContent = text;
+        if (span2.textContent !== text) span2.textContent = text;
       };
       const t = setInterval(tick2, 1500);
       tick2();
@@ -2846,8 +2846,8 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   // src/registry/music/initialData.js
   var RE = /initialData\.push\(\{path: '((?:\\.|[^'])*)', params: JSON\.parse\('((?:\\.|[^'])*)'\), data: '((?:\\.|[^'])*)'\}\)/g;
   var SIMPLE = { n: "\n", r: "\r", t: "	", b: "\b", f: "\f", v: "\v", 0: "\0" };
-  function unescapeJs(s2) {
-    return s2.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[\s\S])/g, (_, e) => {
+  function unescapeJs(s) {
+    return s.replace(/\\(x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|[\s\S])/g, (_, e) => {
       if (e[0] === "x" && e.length === 3) return String.fromCharCode(parseInt(e.slice(1), 16));
       if (e[0] === "u" && e.length === 5) return String.fromCharCode(parseInt(e.slice(1), 16));
       return SIMPLE[e] ?? e;
@@ -2931,9 +2931,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     collectTypes(w.ytInitialData, out);
     collectTypes(w.ytInitialPlayerResponse, out);
     if (site === "music") {
-      for (const s2 of document.scripts) {
-        if (s2.src || !s2.textContent.includes("initialData.push")) continue;
-        for (const b of extractInitialData(s2.textContent)) collectTypes(b.data, out);
+      for (const s of document.scripts) {
+        if (s.src || !s.textContent.includes("initialData.push")) continue;
+        for (const b of extractInitialData(s.textContent)) collectTypes(b.data, out);
       }
     }
     remember(out);
@@ -2989,7 +2989,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     return out;
   }
   var isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
-  var strList = (x) => Array.isArray(x) ? x.map((s2) => String(s2).trim()).filter(Boolean) : [];
+  var strList = (x) => Array.isArray(x) ? x.map((s) => String(s).trim()).filter(Boolean) : [];
   var numOrNull = (x) => x === "" || x === null || x === void 0 || !isFinite(Number(x)) ? null : Number(x);
   function splitLegacy(raw) {
     if (!isObj(raw)) return {};
@@ -3026,9 +3026,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     }
     if (isObj(src2.layout)) {
       if (isObj(src2.layout.presets)) {
-        for (const [page, id] of Object.entries(src2.layout.presets)) {
+        for (const [page2, id] of Object.entries(src2.layout.presets)) {
           const p = presets.presetById[id];
-          if (p && p.pages.includes(page)) cfg.layout.presets[page] = id;
+          if (p && p.pages.includes(page2)) cfg.layout.presets[page2] = id;
         }
       }
       if (isObj(src2.layout.order)) {
@@ -3073,9 +3073,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     }
     const srcFeatures = isObj(src2.features) ? src2.features : {};
     for (const m of def.features) {
-      const s2 = isObj(srcFeatures[m.id]) ? srcFeatures[m.id] : {};
-      const out = { enabled: !!s2.enabled };
-      for (const [key2, sd] of Object.entries(m.settings || {})) out[key2] = normalizeSetting(sd, s2[key2]);
+      const s = isObj(srcFeatures[m.id]) ? srcFeatures[m.id] : {};
+      const out = { enabled: !!s.enabled };
+      for (const [key2, sd] of Object.entries(m.settings || {})) out[key2] = normalizeSetting(sd, s[key2]);
       cfg.features[m.id] = out;
     }
     return cfg;
@@ -4046,26 +4046,26 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     return {
       status,
       open: open2,
-      get: (store2, key2) => withStore(store2, "readonly", (s2) => s2.get(key2)),
-      put: (store2, value) => withStore(store2, "readwrite", (s2) => s2.put(value)),
-      delete: (store2, key2) => withStore(store2, "readwrite", (s2) => s2.delete(key2)),
-      clear: (store2) => withStore(store2, "readwrite", (s2) => s2.clear()),
-      count: (store2) => withStore(store2, "readonly", (s2) => s2.count()),
-      getAll: (store2, query, count) => withStore(store2, "readonly", (s2) => s2.getAll(query, count)),
-      putMany: (store2, values) => withStore(store2, "readwrite", (s2) => {
-        for (const v of values) s2.put(v);
+      get: (store2, key2) => withStore(store2, "readonly", (s) => s.get(key2)),
+      put: (store2, value) => withStore(store2, "readwrite", (s) => s.put(value)),
+      delete: (store2, key2) => withStore(store2, "readwrite", (s) => s.delete(key2)),
+      clear: (store2) => withStore(store2, "readwrite", (s) => s.clear()),
+      count: (store2) => withStore(store2, "readonly", (s) => s.count()),
+      getAll: (store2, query, count) => withStore(store2, "readonly", (s) => s.getAll(query, count)),
+      putMany: (store2, values) => withStore(store2, "readwrite", (s) => {
+        for (const v of values) s.put(v);
       }),
-      deleteMany: (store2, keys) => withStore(store2, "readwrite", (s2) => {
-        for (const k of keys) s2.delete(k);
+      deleteMany: (store2, keys) => withStore(store2, "readwrite", (s) => {
+        for (const k of keys) s.delete(k);
       }),
-      byIndex: (store2, index, query, count) => withStore(store2, "readonly", (s2) => s2.index(index).getAll(query, count)),
+      byIndex: (store2, index, query, count) => withStore(store2, "readonly", (s) => s.index(index).getAll(query, count)),
       // neueste zuerst ueber einen index mit cursor
       latest: (store2, index, limit = 50) => withStore(
         store2,
         "readonly",
-        (s2) => new Promise((ok, fail2) => {
+        (s) => new Promise((ok, fail2) => {
           const out = [];
-          const c = s2.index(index).openCursor(null, "prev");
+          const c = s.index(index).openCursor(null, "prev");
           c.onsuccess = () => {
             const cur = c.result;
             if (!cur || out.length >= limit) return ok(out);
@@ -4078,9 +4078,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       deleteWhere: (store2, index, range2) => withStore(
         store2,
         "readwrite",
-        (s2) => new Promise((ok, fail2) => {
+        (s) => new Promise((ok, fail2) => {
           let n = 0;
-          const c = s2.index(index).openCursor(range2);
+          const c = s.index(index).openCursor(range2);
           c.onsuccess = () => {
             const cur = c.result;
             if (!cur) return ok(n);
@@ -4094,16 +4094,16 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       async exportAll(stores) {
         const db3 = await open2();
         const out = { database: name, version: db3.version, exportedAt: (/* @__PURE__ */ new Date()).toISOString(), stores: {} };
-        for (const st of stores || [...db3.objectStoreNames]) out.stores[st] = await withStore(st, "readonly", (s2) => s2.getAll());
+        for (const st of stores || [...db3.objectStoreNames]) out.stores[st] = await withStore(st, "readonly", (s) => s.getAll());
         return out;
       },
       async importAll(dump, { replace = false, stores } = {}) {
         const db3 = await open2();
         const names = stores || Object.keys(dump.stores || {}).filter((n) => db3.objectStoreNames.contains(n));
         for (const st of names) {
-          await withStore(st, "readwrite", (s2) => {
-            if (replace) s2.clear();
-            for (const v of dump.stores[st] || []) s2.put(v);
+          await withStore(st, "readwrite", (s) => {
+            if (replace) s.clear();
+            for (const v of dump.stores[st] || []) s.put(v);
           });
         }
         return names;
@@ -4111,7 +4111,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       async sizes() {
         const db3 = await open2();
         const out = {};
-        for (const st of db3.objectStoreNames) out[st] = await withStore(st, "readonly", (s2) => s2.count());
+        for (const st of db3.objectStoreNames) out[st] = await withStore(st, "readonly", (s) => s.count());
         return out;
       },
       close() {
@@ -4196,12 +4196,12 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     ["radio", /\bradio edit\b|\bradio version\b/i, "Radio Edit"],
     ["extended", /\bextended\b/i, "Extended"]
   ];
-  function versionTags(title2) {
-    const t = String(title2 || "");
+  function versionTags(title) {
+    const t = String(title || "");
     return VERSION_TAGS.filter(([, re]) => re.test(t)).map(([id]) => id);
   }
-  function baseTitle(title2) {
-    return String(title2 || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\((?:[^()]*)\)|\[(?:[^\[\]]*)\]/g, " ").replace(/\s[-–—|]\s.*(live|remix|version|edit|sped|slowed|nightcore|karaoke|instrumental|acoustic|remaster|mix).*$/i, " ").replace(/\b(feat|ft|featuring|prod)\.?\s.*$/i, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  function baseTitle(title) {
+    return String(title || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\((?:[^()]*)\)|\[(?:[^\[\]]*)\]/g, " ").replace(/\s[-–—|]\s.*(live|remix|version|edit|sped|slowed|nightcore|karaoke|instrumental|acoustic|remaster|mix).*$/i, " ").replace(/\b(feat|ft|featuring|prod)\.?\s.*$/i, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   }
   function artistKey(a) {
     if (!a) return "";
@@ -4215,7 +4215,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
 
   // src/features/music/logic/rules.js
   var DEFAULT_TERMS = ["live", "sped up", "nightcore", "remix", "slowed", "karaoke"];
-  var escapeRe = (s2) => s2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  var escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function termRegex(term) {
     const t = String(term || "").trim();
     if (!t) return null;
@@ -4227,7 +4227,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     return {
       artistIds: new Set(artists.map((a) => a.id).filter(Boolean)),
       artistNames: new Set(artists.map((a) => String(a.name || "").trim().toLowerCase()).filter(Boolean)),
-      songIds: new Set((blocklist.songs || []).map((s2) => s2.videoId).filter(Boolean)),
+      songIds: new Set((blocklist.songs || []).map((s) => s.videoId).filter(Boolean)),
       terms: (blocklist.terms || []).map((t) => [t, termRegex(t)]).filter(([, re]) => re)
     };
   }
@@ -4237,13 +4237,13 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     for (const a of track.artists || []) {
       if (a.id && rules2.artistIds.has(a.id) || rules2.artistNames.has(String(a.name || "").trim().toLowerCase())) return { kind: "artist", label: `Künstler blockiert: ${a.name}` };
     }
-    const title2 = `${track.title || ""} ${track.album?.name || ""}`;
-    for (const [term, re] of rules2.terms) if (re.test(title2)) return { kind: "term", label: `Titelbegriff: ${term}` };
+    const title = `${track.title || ""} ${track.album?.name || ""}`;
+    for (const [term, re] of rules2.terms) if (re.test(title)) return { kind: "term", label: `Titelbegriff: ${term}` };
     return null;
   }
   function isExcluded(track, excluded = {}) {
     if (!track) return false;
-    if ((excluded.songs || []).some((s2) => s2.videoId === track.videoId)) return true;
+    if ((excluded.songs || []).some((s) => s.videoId === track.videoId)) return true;
     const keys = new Set((excluded.artists || []).map(artistKey));
     return (track.artists || []).some((a) => keys.has(artistKey(a)));
   }
@@ -4264,12 +4264,12 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   var DAY = 24 * 3600 * 1e3;
   function playScore(p, w = DEFAULT_WEIGHTS) {
     const pct3 = Math.max(0, Math.min(1, p.percent ?? 0));
-    let s2 = 0;
-    if (p.completed) s2 = w.complete + (p.repeat ? w.repeat : 0);
-    else if (p.skipped) s2 = w.skip * Math.pow(1 - pct3, 1.5);
-    else s2 = w.partial * pct3;
-    if (p.liked) s2 += w.like;
-    return s2;
+    let s = 0;
+    if (p.completed) s = w.complete + (p.repeat ? w.repeat : 0);
+    else if (p.skipped) s = w.skip * Math.pow(1 - pct3, 1.5);
+    else s = w.partial * pct3;
+    if (p.liked) s += w.like;
+    return s;
   }
   var decay = (ageMs, halfLifeDays = 120) => Math.pow(0.5, Math.max(0, ageMs) / (halfLifeDays * DAY));
   function bump(map, key2, init2) {
@@ -4353,7 +4353,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       }
     }
     const maxArtist = Math.max(1, ...[...artists.values()].map((a) => Math.abs(a.score)));
-    const maxSong = Math.max(1, ...[...songs.values()].map((s2) => Math.abs(s2.score)));
+    const maxSong = Math.max(1, ...[...songs.values()].map((s) => Math.abs(s.score)));
     return {
       artists,
       songs,
@@ -4382,7 +4382,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         return [...artists.values()].filter((a) => a.score > minScore).sort((a, b) => b.score - a.score).slice(0, n);
       },
       topSongs(n = 20) {
-        return [...songs.values()].filter((s2) => s2.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
+        return [...songs.values()].filter((s) => s.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
       }
     };
   }
@@ -4394,9 +4394,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     const n = Number(v);
     return v === null || v === void 0 || v === "" || !isFinite(n) ? def : Math.min(max, Math.max(min, n));
   };
-  var strList2 = (x) => Array.isArray(x) ? [...new Set(x.map((s2) => String(s2).trim()).filter(Boolean))] : null;
+  var strList2 = (x) => Array.isArray(x) ? [...new Set(x.map((s) => String(s).trim()).filter(Boolean))] : null;
   var artistList = (x) => Array.isArray(x) ? x.filter((a) => isObj3(a) && (a.id || a.name)).map((a) => ({ id: a.id || null, name: String(a.name || a.id) })) : [];
-  var songList = (x) => Array.isArray(x) ? x.filter((s2) => isObj3(s2) && s2.videoId).map((s2) => ({ videoId: s2.videoId, title: String(s2.title || ""), artists: artistList(s2.artists) })) : [];
+  var songList = (x) => Array.isArray(x) ? x.filter((s) => isObj3(s) && s.videoId).map((s) => ({ videoId: s.videoId, title: String(s.title || ""), artists: artistList(s.artists) })) : [];
   var PROVIDER_IDS = ["local", "musicbrainz", "lastfm", "ollama"];
   function defaultPrefs() {
     return {
@@ -4737,7 +4737,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
           return `${first.name} zählt nicht mehr zum Profil`;
         case "excludeSong":
           music.updatePrefs((p) => {
-            if (!p.excluded.songs.some((s2) => s2.videoId === track.videoId)) p.excluded.songs.push({ videoId: track.videoId, title: track.title, artists: track.artists || [] });
+            if (!p.excluded.songs.some((s) => s.videoId === track.videoId)) p.excluded.songs.push({ videoId: track.videoId, title: track.title, artists: track.artists || [] });
           });
           return "Song zählt nicht mehr zum Profil";
         default:
@@ -4790,7 +4790,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     },
     async importData(dump, { replace = false } = {}) {
       if (!dump || dump.database !== MUSIC_DB || typeof dump.stores !== "object") throw new Error("keine ytx Music Sicherung");
-      const names = await musicDb().importAll(dump, { replace, stores: USER_STORES.filter((s2) => Array.isArray(dump.stores[s2])) });
+      const names = await musicDb().importAll(dump, { replace, stores: USER_STORES.filter((s) => Array.isArray(dump.stores[s])) });
       if (dump.prefs) store.updateBucket(PREFS_BUCKET, (p) => Object.assign(p, normalizePrefs(dump.prefs)), normalizePrefs);
       invalidate();
       emit2("plays", null);
@@ -4810,7 +4810,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   var GROUPS_BUCKET = "youtube.subGroups";
   var NONE = "__none";
   var isObj4 = (x) => x && typeof x === "object" && !Array.isArray(x);
-  var lower = (s2) => String(s2 || "").trim().toLowerCase();
+  var lower = (s) => String(s || "").trim().toLowerCase();
   function channelKey(ch) {
     return ch?.id || (ch?.handle ? lower(ch.handle) : null) || (ch?.name ? `name:${lower(ch.name)}` : null);
   }
@@ -4993,18 +4993,18 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   function closeSheet() {
     open?.();
   }
-  function openSheet({ title: title2, sub, body, actions: actions2 = [], css = "", onClose }) {
+  function openSheet({ title, sub, body, actions: actions2 = [], css = "", onClose }) {
     closeSheet();
     setCss("sheet", CSS + css);
     const ib = (name, label, run2) => h("button", { type: "button", class: "ytx-sheet-ib", title: label, "aria-label": label, onclick: run2 }, icon(name));
     const head = h(
       "div",
       { class: "ytx-sheet-head" },
-      h("div", null, h("div", { class: "ytx-sheet-title", text: title2 }), sub && h("div", { class: "ytx-sheet-sub", text: sub })),
+      h("div", null, h("div", { class: "ytx-sheet-title", text: title }), sub && h("div", { class: "ytx-sheet-sub", text: sub })),
       ...actions2.map((a) => ib(a.icon, a.label, a.run)),
       ib("close", "Schließen", () => close())
     );
-    const box2 = h("div", { class: "ytx-sheet-box", role: "dialog", "aria-label": title2 }, h("div", { class: "ytx-sheet-grip" }), head, h("div", { class: "ytx-sheet-body" }, body));
+    const box2 = h("div", { class: "ytx-sheet-box", role: "dialog", "aria-label": title }, h("div", { class: "ytx-sheet-grip" }), head, h("div", { class: "ytx-sheet-body" }, body));
     const root = h("div", { class: "ytx-sheet", "data-ytx-own": "" }, box2);
     const onKey = (e) => {
       if (e.key !== "Escape") return;
@@ -5103,8 +5103,8 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   function initUiCss() {
     setCss("ui", CSS2);
   }
-  function button({ label, icon: icon2, title: title2, small, onClick }) {
-    const b = h("button", { class: ["ytx-btn", small && "ytx-small"], type: "button", title: title2, "data-ytx-own": "" }, icon2 && h("span", { class: "ytx-ico" }, hasIcon(icon2) ? icon(icon2, 18) : icon2), label && h("span", { class: "ytx-label", text: label }));
+  function button({ label, icon: icon2, title, small, onClick }) {
+    const b = h("button", { class: ["ytx-btn", small && "ytx-small"], type: "button", title, "data-ytx-own": "" }, icon2 && h("span", { class: "ytx-ico" }, hasIcon(icon2) ? icon(icon2, 18) : icon2), label && h("span", { class: "ytx-label", text: label }));
     if (onClick)
       b.addEventListener("click", (e) => {
         e.preventDefault();
@@ -5113,8 +5113,8 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       });
     return b;
   }
-  function splitButton({ label, icon: icon2, title: title2, onMain, onMenu }) {
-    const main = button({ label, icon: icon2, title: title2, onClick: onMain });
+  function splitButton({ label, icon: icon2, title, onMain, onMenu }) {
+    const main = button({ label, icon: icon2, title, onClick: onMain });
     const more = button({ icon: "down", title: "Optionen", onClick: (e) => onMenu(more, e) });
     const wrap = h("div", { class: "ytx-split", "data-ytx-own": "" }, main, more);
     wrap.main = main;
@@ -5123,9 +5123,11 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
   var openMenu = null;
   function closeMenu() {
+    const was = !!openMenu;
     openMenu?.__scrim.remove();
     openMenu?.remove();
     openMenu = null;
+    return was;
   }
   function showMenu(anchorEl, items) {
     const wasOpenForThis = openMenu && openMenu.__anchor === anchorEl;
@@ -5162,12 +5164,29 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     const mw = menu.offsetWidth;
     const mh = menu.offsetHeight;
     let left = Math.min(r.left, window.innerWidth - mw - 8);
-    let top2 = r.bottom + 6;
-    if (top2 + mh > window.innerHeight - 8) top2 = Math.max(8, r.top - mh - 6);
+    let top = r.bottom + 6;
+    if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 6);
     menu.style.left = `${Math.max(8, left)}px`;
-    menu.style.top = `${top2}px`;
+    menu.style.top = `${top}px`;
     openMenu = menu;
     if (matchMedia("(pointer: fine)").matches) menu.querySelector(".ytx-menu-item:not([disabled])")?.focus({ preventScroll: true });
+  }
+  function menuSelect(options, value, onChange, { title, hint } = {}) {
+    let cur = options.some(([v]) => v === value) ? value : options[0]?.[0];
+    const text = h("span");
+    const b = h("button", { type: "button", class: "select", title: hint, "aria-haspopup": "menu" }, text, icon("down", 20));
+    const show = () => text.textContent = options.find(([v]) => v === cur)?.[1] ?? "";
+    show();
+    b.addEventListener("click", () => {
+      const head = typeof title === "function" ? title(b) : title;
+      showMenu(b, [head && { title: head }, ...options.map(([v, l]) => ({ label: l, checked: v === cur, run: () => {
+        if (v === cur) return;
+        cur = v;
+        show();
+        onChange(v);
+      } }))]);
+    });
+    return b;
   }
   var toastEl = null;
   var toastTimer = null;
@@ -5181,13 +5200,13 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       toastEl = null;
     }, ms);
   }
-  function textDialog(title2, text) {
+  function textDialog(title, text) {
     document.querySelector(".ytx-modal")?.remove();
     const ta = h("textarea", { readonly: true, spellcheck: "false" });
     ta.value = text;
     const close = () => modal.remove();
     const closeBtn = button({ label: "Schließen", onClick: close });
-    const modal = h("div", { class: "ytx-modal", "data-ytx-own": "" }, h("div", null, h("b", { text: title2 }), h("span", { class: "ytx-note", text: "Die Zwischenablage war blockiert. Der Text ist markiert, kopiere ihn mit Strg+C." }), ta, h("div", { class: "ytx-row" }, closeBtn)));
+    const modal = h("div", { class: "ytx-modal", "data-ytx-own": "" }, h("div", null, h("b", { text: title }), h("span", { class: "ytx-note", text: "Die Zwischenablage war blockiert. Der Text ist markiert, kopiere ihn mit Strg+C." }), ta, h("div", { class: "ytx-row" }, closeBtn)));
     modal.addEventListener("click", (e) => e.target === modal && close());
     modal.addEventListener("keydown", (e) => {
       e.stopPropagation();
@@ -5243,15 +5262,15 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
   function knownChannels() {
     const out = /* @__PURE__ */ new Map();
-    const add2 = (c) => {
+    const add = (c) => {
       if (!c?.name && !c?.id) return;
       const key2 = c.id || c.handle || `name:${c.name.toLowerCase()}`;
       const prev2 = out.get(key2);
       out.set(key2, { id: c.id || prev2?.id || null, handle: c.handle || prev2?.handle || null, name: c.name || prev2?.name || "" });
     };
-    for (const c of subscribedChannels2()) add2(c);
-    for (const el of outerCards()) add2(channelRefOf2(readCard2(el)));
-    for (const g of groupsData().groups) for (const c of g.channels) add2(c);
+    for (const c of subscribedChannels2()) add(c);
+    for (const el of outerCards()) add(channelRefOf2(readCard2(el)));
+    for (const g of groupsData().groups) for (const c of g.channels) add(c);
     return [...out.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
   }
   function outerCards() {
@@ -5281,8 +5300,8 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       rememberGroup: { type: "toggle", label: "Zuletzt gewählte Gruppe merken", default: false }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
-      let active = s2.rememberGroup ? ctx.state.get("subs.activeGroup", null) : null;
+      let s = ctx.settings;
+      let active = s.rememberGroup ? ctx.state.get("subs.activeGroup", null) : null;
       const stats2 = { checked: 0, hidden: 0 };
       ctx.css(`[${ATTR}] { display: none !important; }
 .ytx-sg-bar { all: initial; visibility: inherit; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 8px; font: 500 14px Roboto, Arial, sans-serif; }
@@ -5320,7 +5339,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
           const b = h("button", { type: "button", class: "ytx-sg-chip", "aria-pressed": String((active || null) === id) }, label, count != null && h("small", { text: String(count) }));
           b.addEventListener("click", () => {
             active = id;
-            if (s2.rememberGroup) ctx.state.set("subs.activeGroup", id);
+            if (s.rememberGroup) ctx.state.set("subs.activeGroup", id);
             apply();
             drawBar(node);
             window.scrollTo({ top: 0 });
@@ -5331,7 +5350,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         edit.addEventListener("click", openPanelTab);
         const kids = [chip(null, "Alle")];
         for (const g of data2.groups) kids.push(chip(g.id, g.name, g.channels.length));
-        if (s2.showNone && data2.groups.length) kids.push(chip(NONE, "Ohne Gruppe"));
+        if (s.showNone && data2.groups.length) kids.push(chip(NONE, "Ohne Gruppe"));
         kids.push(edit);
         if (active) kids.push(h("span", { class: "ytx-sg-info", text: `${stats2.checked - stats2.hidden} von ${stats2.checked} Videos` }));
         node.replaceChildren(...kids);
@@ -5396,13 +5415,13 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         }
       });
       return {
-        onPage(page) {
-          if (page !== "subscriptions") for (const el of qsa(`[${ATTR}]`)) el.removeAttribute(ATTR);
+        onPage(page2) {
+          if (page2 !== "subscriptions") for (const el of qsa(`[${ATTR}]`)) el.removeAttribute(ATTR);
           bar.refresh();
           chan.refresh();
         },
         update(next) {
-          s2 = next;
+          s = next;
           bar.refresh();
         },
         dispose() {
@@ -5471,6 +5490,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
         item: p.videoId,
         title: p.title || p.videoId,
         cats: genresOf(p) || [],
+        album: p.album?.id ? { id: p.album.id, name: p.album.name } : null,
         kind: "song",
         done: !!p.completed,
         skipped: !!p.skipped,
@@ -5549,9 +5569,10 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     for (const e of list) {
       const k = keyOf(e);
       if (k == null) continue;
-      const v = m.get(k) || { key: k, name: nameOf(e), src: e.src, sec: 0, count: 0 };
+      const v = m.get(k) || { key: k, name: nameOf(e), src: e.src, sec: 0, count: 0, skips: 0 };
       v.sec += e.sec;
       v.count++;
+      if (e.skipped) v.skips++;
       m.set(k, v);
     }
     return [...m.values()].sort((a, b) => b.sec - a.sec).slice(0, limit);
@@ -5573,24 +5594,24 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       total += e.sec;
     }
     const all = [...m.entries()].sort((a, b) => b[1] - a[1]);
-    const top2 = all.slice(0, limit).map(([name, sec]) => ({ name, sec, share: total ? sec / total : 0 }));
-    const rest = all.slice(limit).reduce((n, [, s2]) => n + s2, 0);
-    if (rest) top2.push({ name: "Sonstige", sec: rest, share: rest / total, other: true });
-    return { total, list: top2, unknownSec: list.filter((e) => !e.cats.length).reduce((n, e) => n + e.sec, 0) };
+    const top = all.slice(0, limit).map(([name, sec]) => ({ name, sec, share: total ? sec / total : 0 }));
+    const rest = all.slice(limit).reduce((n, [, s]) => n + s, 0);
+    if (rest) top.push({ name: "Sonstige", sec: rest, share: rest / total, other: true });
+    return { total, list: top, unknownSec: list.filter((e) => !e.cats.length).reduce((n, e) => n + e.sec, 0) };
   }
   function behavior(list) {
     const n = list.length;
     const known3 = list.filter((e) => e.done != null);
     const skips = list.filter((e) => e.skipAt != null && (e.src === "yt" || e.skipped));
-    const skipBins2 = Array(10).fill(0);
-    for (const e of skips) skipBins2[Math.min(9, Math.floor(e.skipAt * 10))]++;
+    const skipBins = Array(10).fill(0);
+    for (const e of skips) skipBins[Math.min(9, Math.floor(e.skipAt * 10))]++;
     return {
       count: n,
       done: known3.length ? known3.filter((e) => e.done).length / known3.length : null,
       skipped: known3.length ? known3.filter((e) => e.skipped).length / known3.length : null,
-      skipBins: skipBins2,
+      skipBins,
       liked: n ? list.filter((e) => e.liked).length : 0,
-      shorts: list.filter((e) => e.kind === "short").reduce((s2, e) => s2 + e.sec, 0)
+      shorts: list.filter((e) => e.kind === "short").reduce((s, e) => s + e.sec, 0)
     };
   }
   function sessions(list, gapMs = 10 * 60 * 1e3) {
@@ -5652,15 +5673,17 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     }
     return out.sort((a, b) => b.n - a.n).slice(0, 8);
   }
-  function analyze(allEvents, p, { limit = 10 } = {}) {
+  function analyze(allEvents, p, { limit = 10, now = null } = {}) {
     const all = dedupe(allEvents);
     const list = all.filter((e) => inRange(e, p));
     const prevP = previous(p);
+    const running4 = now != null && now < p.to;
+    if (prevP && running4) prevP.to = Math.min(prevP.to, prevP.from + (now - p.from));
     const prevList = prevP ? all.filter((e) => inRange(e, prevP)) : [];
-    const bySrc = (l, s2) => l.filter((e) => e.src === s2);
+    const bySrc = (l, s) => l.filter((e) => e.src === s);
     const sum = (l) => l.reduce((n, e) => n + e.sec, 0);
     const b = buckets(p);
-    const bars3 = b.list.map((x) => {
+    const bars2 = b.list.map((x) => {
       const inB = list.filter((e) => e.start >= x.from && e.start < x.to);
       return { ...x, yt: sum(bySrc(inB, "yt")), music: sum(bySrc(inB, "music")) };
     });
@@ -5669,17 +5692,24 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
       const d = new Date(e.start);
       heat[e.src][(d.getDay() + 6) % 7][d.getHours()] += e.sec;
     }
-    const side = (s2) => {
-      const cur = bySrc(list, s2);
-      const prev2 = bySrc(prevList, s2);
+    const byItem = (l, n) => rank(l, (e) => e.item, (e) => `${e.title}\0${e.name}`, n).map((x) => {
+      const [title, by] = x.name.split("\0");
+      return { ...x, name: title, by };
+    });
+    const side = (s) => {
+      const cur = bySrc(list, s);
+      const prev2 = bySrc(prevList, s);
+      const items = byItem(cur, Infinity);
       return {
         sec: sum(cur),
         prevSec: prevP ? sum(prev2) : null,
-        top: withTrend(rank(cur, (e) => e.key, (e) => e.name, limit), rank(prev2, (e) => e.key, (e) => e.name, 100)),
-        items: rank(cur, (e) => e.item, (e) => `${e.title}\0${e.name}`, limit).map((x) => {
-          const [title2, by] = x.name.split("\0");
-          return { ...x, name: title2, by };
-        }),
+        top: prevList.length ? withTrend(rank(cur, (e) => e.key, (e) => e.name, limit), rank(prev2, (e) => e.key, (e) => e.name, Infinity)) : rank(cur, (e) => e.key, (e) => e.name, limit),
+        items: items.slice(0, limit),
+        itemCount: items.length,
+        topCount: new Set(cur.map((e) => e.key)).size,
+        albums: rank(cur.filter((e) => e.album), (e) => e.album.id, (e) => e.album.name, limit),
+        // mindestens 3 mal und meistens uebersprungen
+        often: s === "music" ? items.filter((x) => x.skips >= 3 && x.skips / x.count >= 0.6).sort((a, b2) => b2.skips - a.skips).slice(0, limit) : [],
         cats: shares(cur),
         behavior: behavior(cur),
         sessions: sessions(cur)
@@ -5688,10 +5718,13 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     return {
       period: p,
       prevPeriod: prevP,
+      running: running4,
+      // tage bisher, heute zaehlt mit
+      days: Math.max(1, Math.ceil((Math.min(p.to, now ?? p.to) - p.from) / DAY2)),
       total: sum(list),
       prevTotal: prevP ? sum(prevList) : null,
       unit: b.unit,
-      bars: bars3,
+      bars: bars2,
       heat,
       yt: side("yt"),
       music: side("music"),
@@ -5721,7 +5754,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
 
   // src/features/stats/dav.js
-  var unxml = (s2) => s2.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  var unxml = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
   function tag(block, name) {
     const m = block.match(new RegExp(`<(?:[\\w-]+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>`, "i"));
     return m ? unxml(m[1].trim()) : "";
@@ -5752,6 +5785,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
   var cacheDb = null;
   var cache = () => cacheDb ||= openDatabase("ytx-stats", [(db3) => db3.createObjectStore("remote", { keyPath: "path" })]);
+  var failed = (what, status) => new Error(status === 401 ? "Die Nextcloud lehnt das App-Passwort ab, neu eintragen unter Einstellungen" : `Nextcloud ${what}: HTTP ${status}`);
   var monthKey = (ts) => {
     const d = new Date(ts);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -5764,7 +5798,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     const events = await localEvents(from);
     for (const dir of ["history", `history/${dev}`]) {
       const r = await cloudRequest("MKCOL", dir);
-      if (![201, 405].includes(r.status)) throw new Error(`Nextcloud ${dir}: HTTP ${r.status}`);
+      if (![201, 405].includes(r.status)) throw failed(dir, r.status);
     }
     const byMonth = /* @__PURE__ */ new Map();
     for (const e of events) {
@@ -5776,7 +5810,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     for (const [month, list] of byMonth) {
       const body = JSON.stringify({ v: 1, device: dev, site: site2.id, src: SRC(), month, at: Date.now(), events: list });
       const r = await cloudRequest("PUT", `history/${dev}/${site2.id}-${month}.json`, body);
-      if (r.status < 200 || r.status >= 300) throw new Error(`Nextcloud hochladen: HTTP ${r.status}`);
+      if (r.status < 200 || r.status >= 300) throw failed("hochladen", r.status);
       pushed += list.length;
     }
     return { pushed, months: byMonth.size };
@@ -5785,7 +5819,7 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   async function listDir(path) {
     const r = await cloudRequest("PROPFIND", path, LIST_BODY, { Depth: "1", "Content-Type": "application/xml" });
     if (r.status === 404) return [];
-    if (r.status !== 207) throw new Error(`Nextcloud Liste: HTTP ${r.status}`);
+    if (r.status !== 207) throw failed("Liste", r.status);
     return parseDavList(r.text).slice(1);
   }
   async function remoteEvents() {
@@ -5829,6 +5863,45 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
     }
   }
 
+  // src/core/clipboard.js
+  var clipboardState = { last: null, method: null };
+  async function copyText(text) {
+    clipboardState.last = text;
+    if (typeof GM_setClipboard === "function") {
+      try {
+        GM_setClipboard(text, "text");
+        clipboardState.method = "gm";
+        return true;
+      } catch (e) {
+        log.warn("GM_setClipboard", e);
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      clipboardState.method = "navigator";
+      return true;
+    } catch {
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      if (ok) {
+        clipboardState.method = "execCommand";
+        return true;
+      }
+    } catch {
+    }
+    clipboardState.method = "failed";
+    log.warn("clipboard: kopieren fehlgeschlagen");
+    return false;
+  }
+
   // src/panel/styles.js
   var PANEL_CSS = `
 :host { all: initial; }
@@ -5865,7 +5938,7 @@ header .back { margin-left: -8px; }
 .keep { white-space: nowrap; }
 .why { display: inline-flex; vertical-align: middle; margin: -8px 0 -8px -2px; padding: 8px; border: 0; background: none; color: var(--fg2); opacity: .7; cursor: pointer; }
 .why[aria-expanded="true"] { color: var(--accent); opacity: 1; }
-.pick:focus-visible, .nav:focus-visible, .why:focus-visible, .title:focus-visible, .btn:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.pick:focus-visible, .nav:focus-visible, .why:focus-visible, .title:focus-visible, .btn:focus-visible, .select:focus-visible, .chip:focus-visible, .seg button:focus-visible, .switch:focus-visible, .iconbtn:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .parts { margin: 0 0 12px; }
 .parts .seg { display: flex; }
 .parts .seg button { flex: 1; padding: 9px 8px; font-size: 13px; }
@@ -5904,10 +5977,13 @@ details > .body { padding: 0 0 12px; }
 .seg button { border: 0; border-radius: 8px; padding: 6px 9px; background: none; color: var(--fg2); cursor: pointer; font: 500 12px/1.2 inherit; font-family: inherit; }
 .seg button:hover { color: var(--fg); }
 .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-select, input[type="text"], input[type="number"], input[type="search"], textarea {
+input[type="text"], input[type="number"], input[type="search"], textarea {
   font: inherit; color: var(--fg); background: var(--tone); border: 1px solid transparent; border-radius: 10px; padding: 7px 10px; min-width: 0; }
-select option { color: var(--fg); background: var(--bg); }
-select:focus, input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+button.select { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 220px; min-width: 0; padding: 7px 8px 7px 12px; border: 0; border-radius: 10px; background: var(--tone); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+button.select:hover, button.select:active { background: var(--tone2); }
+button.select > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+button.select > svg { color: var(--fg2); }
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 textarea { width: 100%; min-height: 64px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 input[type="number"] { width: 90px; }
 input[type="search"] { width: 100%; }
@@ -5965,9 +6041,9 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   .row:has(> .seg) > .label { flex-basis: 100%; }
   .row:has(> .seg) > .seg { flex: 1; }
   .row > .seg button { flex: 1; }
-  .row:has(> select) { flex-wrap: wrap; gap: 8px; }
-  .row:has(> select) > .label { flex-basis: 100%; }
-  .row > select { flex: 1; width: 100%; }
+  .row:has(> .select) { flex-wrap: wrap; gap: 8px; }
+  .row:has(> .select) > .label { flex-basis: 100%; }
+  .row > .select { flex: 1; width: 100%; max-width: none; }
 }
 @media (pointer: coarse) {
   .panel { font-size: 15px; }
@@ -5981,7 +6057,8 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   .chip { padding: 10px 12px; font-size: 13px; }
   .iconbtn { width: 44px; height: 44px; }
   .row .label small { font-size: 13px; }
-  select, input[type="text"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
+  input[type="text"], input[type="number"], input[type="search"] { padding: 10px 12px; font-size: 15px; }
+  button.select { min-height: 48px; padding: 10px 12px 10px 14px; border-radius: 12px; }
   input[type="range"] { width: 120px; }
 }
 .log { font-family: ui-monospace, Consolas, monospace; font-size: 11px; white-space: pre-wrap; word-break: break-word; color: var(--fg2); max-height: 200px; overflow: auto; }
@@ -6031,9 +6108,9 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
     const hue = GROUP_HUE[group] ?? 0;
     list.forEach((g, i) => GENRE_COLOR.set(g.toLowerCase(), `hsl(${hue + (i % 3 - 1) * 8} ${62 + i % 2 * 10}% ${48 + i % 4 * 7}%)`));
   }
-  function hash(s2) {
+  function hash(s) {
     let x = 2166136261;
-    for (let i = 0; i < s2.length; i++) x = Math.imul(x ^ s2.charCodeAt(i), 16777619);
+    for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619);
     return x >>> 0;
   }
   function catColor(name) {
@@ -6056,69 +6133,53 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
   }
 
   // src/features/stats/charts.js
-  var NS2 = "http://www.w3.org/2000/svg";
-  function s(tag2, attrs = {}, ...kids) {
-    const el = document.createElementNS(NS2, tag2);
-    for (const [k, v] of Object.entries(attrs)) if (v != null) el.setAttribute(k, String(v));
-    for (const c of kids.flat()) if (c) el.append(c);
-    return el;
-  }
-  var title = (text) => s("title", {}, document.createTextNode(text));
   var mins = (sec) => formatDuration(sec);
-  function stackedBars(bars3, { srcs = ["yt", "music"], onPick } = {}) {
-    const W = 320;
-    const H5 = 110;
-    const n = bars3.length || 1;
-    const gap = n > 40 ? 1 : 3;
-    const bw = Math.max(2, (W - gap * (n - 1)) / n);
-    const max = Math.max(60, ...bars3.map((b) => srcs.reduce((t, k) => t + (b[k] || 0), 0)));
-    const svg = s("svg", { viewBox: `0 0 ${W} ${H5 + 16}`, class: "chart", role: "img" });
-    bars3.forEach((b, i) => {
-      const x = i * (bw + gap);
-      let y = H5;
-      const total = srcs.reduce((t, k) => t + (b[k] || 0), 0);
-      const g = s("g", { class: onPick ? "pick" : null }, title(`${b.label}: ${mins(total)}${srcs.length > 1 ? ` (YouTube ${mins(b.yt || 0)}, Music ${mins(b.music || 0)})` : ""}`));
-      if (!total) g.append(s("rect", { x, y: H5 - 2, width: bw, height: 2, fill: "currentColor", opacity: 0.18 }));
-      for (const k of srcs) {
-        const hgt = (b[k] || 0) / max * H5;
-        if (!hgt) continue;
-        y -= hgt;
-        g.append(s("rect", { x, y, width: bw, height: Math.max(1, hgt), rx: 1.5, fill: SRC_COLOR[k] }));
-      }
-      if (onPick) g.addEventListener("click", () => onPick(b));
-      svg.append(g);
-    });
-    const marks = n <= 8 ? bars3.map((_, i) => i) : [0, Math.floor(n / 2), n - 1];
-    for (const i of marks) {
-      const anchor = n <= 8 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle";
-      const x = anchor === "start" ? 0 : anchor === "end" ? W : i * (bw + gap) + bw / 2;
-      const t = s("text", { x, y: H5 + 12, "text-anchor": anchor, class: "axis" });
-      t.textContent = bars3[i]?.label || "";
-      svg.append(t);
-    }
-    return svg;
-  }
-  var WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-  function heatmap(grid, color2) {
-    const cw = 12;
-    const ch = 12;
-    const L = 20;
-    const svg = s("svg", { viewBox: `0 0 ${L + 24 * cw} ${7 * ch + 14}`, class: "chart", role: "img" });
-    const max = Math.max(1, ...grid.flat());
-    grid.forEach((row2, d) => {
-      const t = s("text", { x: 0, y: d * ch + 9, class: "axis" });
-      t.textContent = WD[d];
-      svg.append(t);
-      row2.forEach((v, hr) => {
-        svg.append(s("rect", { x: L + hr * cw + 0.5, y: d * ch + 0.5, width: cw - 1, height: ch - 1, rx: 2, fill: v ? color2 : "currentColor", opacity: v ? 0.15 + 0.85 * Math.sqrt(v / max) : 0.06 }, title(`${WD[d]} ${hr}–${hr + 1} Uhr: ${mins(v)}`)));
+  var WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  var HOURS = ["0 Uhr", "6", "12", "18"];
+  var span = (color2, size) => h("i", { style: { background: color2, ...size } });
+  function columns(cols, { onPick, small, marks, hours } = {}) {
+    const n = cols.length;
+    const sum = (c) => c.parts.reduce((t, [v]) => t + v, 0);
+    const max = Math.max(1, ...cols.map(sum));
+    const plot = h("div", { class: ["cplot", n > 20 && "tight"] }, ...cols.map((c) => {
+      const fills = c.parts.filter(([v]) => v > 0).reverse().map(([v, color2]) => span(color2, { height: `${v / max * 100}%` }));
+      const b = h(onPick ? "button" : "div", { class: "col", title: c.title, ...onPick ? { type: "button", "aria-label": c.title, "aria-pressed": "false" } : {} }, ...fills.length ? fills : [h("i", { class: "none" })]);
+      if (onPick) b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        for (const x of plot.children) x.setAttribute("aria-pressed", String(on && x === b));
+        plot.classList.toggle("picked", on);
+        onPick(on ? c : null);
       });
+      return b;
+    }));
+    const each = marks ? null : n <= 7;
+    const labels = marks || (each ? cols.map((c) => c.label) : [cols[0], cols[Math.floor(n / 2)], cols[n - 1]].map((c) => c?.label));
+    return h("div", { class: ["cols-chart", small && "small"] }, plot, h("div", { class: ["cax", each && "each", hours && "hours"] }, ...labels.map((t) => h("span", { text: t }))));
+  }
+  var hourColumns = (hours, color2) => columns(hours.map((v, i) => ({ label: `${i}`, title: `${i} bis ${i + 1} Uhr: ${mins(v)}`, parts: [[v, color2]] })), { small: true, marks: HOURS, hours: true });
+  var skipColumns = (bins, color2) => columns(bins.map((v, i) => ({ label: "", title: `${i * 10} bis ${i * 10 + 10} %: ${v}`, parts: [[v, color2]] })), { small: true, marks: ["Anfang", "Mitte", "Ende"] });
+  function heatmap(grid, color2) {
+    const flat = grid.flat();
+    const max = Math.max(1, ...flat);
+    const top = flat.indexOf(Math.max(...flat));
+    const name = (i) => `${WEEKDAYS[Math.floor(i / 24)]}, ${i % 24} bis ${i % 24 + 1} Uhr`;
+    const note = h("p", { class: "note" });
+    const say = (i) => note.textContent = i == null ? `Am meisten: ${name(top)}` : `${name(i)}: ${mins(flat[i])}`;
+    const cells = h("div", { class: "hcells" }, ...grid.flatMap((r, d) => [
+      h("span", { text: WEEKDAYS[d] }),
+      ...r.map((v, hr) => h("i", { "data-i": d * 24 + hr, title: `${name(d * 24 + hr)}: ${mins(v)}`, style: v ? { background: color2, opacity: (0.25 + 0.75 * Math.sqrt(v / max)).toFixed(2) } : {} }))
+    ]));
+    let picked = null;
+    cells.addEventListener("click", (e) => {
+      const c = e.target.closest("[data-i]");
+      if (!c) return;
+      picked?.classList.remove("on");
+      picked = picked === c ? null : c;
+      picked?.classList.add("on");
+      say(picked ? Number(c.dataset.i) : null);
     });
-    for (const hr of [0, 6, 12, 18]) {
-      const t = s("text", { x: L + hr * cw, y: 7 * ch + 11, class: "axis" });
-      t.textContent = `${hr}`;
-      svg.append(t);
-    }
-    return svg;
+    say(null);
+    return h("div", { class: "heat" }, cells, h("div", { class: "cax hours" }, ...HOURS.map((t) => h("span", { text: t }))), note);
   }
   function shareBar(cats, { onPick } = {}) {
     const bar = h("div", { class: "share" });
@@ -6127,123 +6188,146 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
     for (const c of cats.list) {
       const color2 = colors.get(c.name);
       const label = catLabel(c.name);
-      bar.append(h("span", { title: `${label}: ${Math.round(c.share * 100)} %`, style: { flex: `${c.share} 0 0`, background: color2 } }));
-      const item = h("button", { type: "button", class: "leg", disabled: c.other || !onPick }, h("i", { style: { background: color2 } }), `${label} `, h("small", { text: `${Math.round(c.share * 100)} %` }));
+      const pct3 = `${Math.round(c.share * 100)} %`;
+      bar.append(h("span", { title: `${label}: ${pct3}`, style: { flex: `${c.share} 0 0`, background: color2 } }));
+      const item = h("button", { type: "button", class: "leg", disabled: c.other || !onPick }, span(color2), h("span", { text: label }), h("b", { text: pct3 }));
       if (onPick && !c.other) item.addEventListener("click", () => onPick(c.name));
       legend.append(item);
     }
     return h("div", null, bar, legend);
   }
+  var trendOf = (x) => {
+    if (x.prevPlace === null && x.place) return h("span", { class: "tr", text: "neu" });
+    if (x.prevPlace > x.place) return h("span", { class: "tr up", text: `▲ ${x.prevPlace - x.place}`, title: "Plätze gewonnen" });
+    if (x.prevPlace && x.prevPlace < x.place) return h("span", { class: "tr down", text: `▼ ${x.place - x.prevPlace}`, title: "Plätze verloren" });
+    return null;
+  };
   function rankList(list, { color: color2, onPick, sub } = {}) {
     const max = Math.max(1, ...list.map((x) => x.sec));
     return h("ol", { class: "rank" }, ...list.map((x) => {
-      let trend = null;
-      if (x.prevPlace == null && x.place) trend = h("span", { class: "tr new", text: "neu" });
-      else if (x.prevPlace && x.prevPlace > x.place) trend = h("span", { class: "tr up", text: `▲${x.prevPlace - x.place}` });
-      else if (x.prevPlace && x.prevPlace < x.place) trend = h("span", { class: "tr down", text: `▼${x.place - x.prevPlace}` });
-      const row2 = h(
-        "li",
-        { class: onPick ? "can" : null },
-        h("div", { class: "rl" }, h("span", { class: "nm", text: x.name }), trend, h("span", { class: "val", text: mins(x.sec) })),
-        sub ? h("small", { text: sub(x) }) : null,
-        h("div", { class: "rb" }, h("span", { style: { width: `${x.sec / max * 100}%`, background: color2 } }))
-      );
-      if (onPick) row2.addEventListener("click", () => onPick(x));
-      return row2;
+      const kids = [
+        h("div", { class: "rl" }, h("span", { class: "nm", text: x.name }), trendOf(x), h("span", { class: "val", text: mins(x.sec) })),
+        h("div", { class: "rb" }, span(color2, { width: `${Math.max(1, x.sec / max * 100)}%` })),
+        sub ? h("small", { text: sub(x) }) : null
+      ];
+      if (!onPick) return h("li", null, ...kids);
+      const b = h("button", { type: "button" }, ...kids);
+      b.addEventListener("click", () => onPick(x));
+      return h("li", null, b);
     }));
   }
-  function skipBins(bins, color2) {
-    const max = Math.max(1, ...bins);
-    const svg = s("svg", { viewBox: "0 0 200 60", class: "chart small", role: "img" });
-    bins.forEach((v, i) => {
-      const hgt = v / max * 44;
-      svg.append(s("rect", { x: i * 20 + 1, y: 46 - hgt, width: 18, height: Math.max(1, hgt), rx: 2, fill: color2, opacity: v ? 1 : 0.2 }, title(`${i * 10}–${i * 10 + 10} %: ${v}`)));
-    });
-    for (const [x, l] of [[1, "0 %"], [100, "50 %"], [199, "100 %"]]) {
-      const t = s("text", { x, y: 58, "text-anchor": x > 150 ? "end" : x > 50 ? "middle" : "start", class: "axis" });
-      t.textContent = l;
-      svg.append(t);
-    }
-    return svg;
-  }
-  function hourBars(hours, color2) {
-    const max = Math.max(1, ...hours);
-    const svg = s("svg", { viewBox: "0 0 240 56", class: "chart small", role: "img" });
-    hours.forEach((v, i) => {
-      const hgt = v / max * 40;
-      svg.append(s("rect", { x: i * 10 + 0.5, y: 42 - hgt, width: 9, height: Math.max(1, hgt), rx: 1.5, fill: color2, opacity: v ? 1 : 0.2 }, title(`${i}–${i + 1} Uhr: ${mins(v)}`)));
-    });
-    for (const hr of [0, 6, 12, 18, 23]) {
-      const t = s("text", { x: hr * 10 + 4, y: 54, "text-anchor": "middle", class: "axis" });
-      t.textContent = `${hr}`;
-      svg.append(t);
-    }
-    return svg;
+  function mediaList(list, { sub, value = (x) => mins(x.sec) } = {}) {
+    return h("ol", { class: "media" }, ...list.map((x) => h(
+      "li",
+      null,
+      h("img", { class: x.src, src: `https://i.ytimg.com/vi/${encodeURIComponent(x.key)}/mqdefault.jpg`, alt: "", loading: "lazy" }),
+      h("div", { class: "mt" }, h("div", { class: "nm", text: x.name }), sub ? h("small", { text: sub(x) }) : null),
+      h("span", { class: "val", text: value(x) })
+    )));
   }
   var CHART_CSS = `
-.chart { width: 100%; height: auto; display: block; color: var(--fg2); overflow: visible; }
-.chart .axis { font-size: 8px; fill: var(--fg2); }
-.chart.small { max-width: 360px; }
-.chart .pick { cursor: pointer; }
-.share { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 6px 0; gap: 1px; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 10px; }
-.leg { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: var(--fg); padding: 2px 0; font: inherit; cursor: pointer; }
+.cplot { display: flex; align-items: stretch; gap: 6px; height: 132px; border-bottom: 1px solid var(--line); }
+.cplot.tight { gap: 2px; }
+.small .cplot { gap: 2px; height: 56px; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; padding: 0; border: 0; background: none; }
+button.col { cursor: pointer; }
+.col i { display: block; width: 100%; max-width: 32px; min-height: 2px; flex: none; }
+.col i:first-child { border-radius: 4px 4px 0 0; }
+.col:has(i + i) { padding-top: 2px; }
+.col i.none { height: 2px; background: var(--tone2); }
+.cplot.picked .col:not([aria-pressed="true"]) { opacity: .35; }
+.col:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; border-radius: 4px; }
+.cax { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; color: var(--fg2); font-size: 12px; line-height: 16px; font-variant-numeric: tabular-nums; }
+.cax.hours { gap: 0; }
+.cax.hours span { flex: 1; }
+.cax.each span { flex: 1; min-width: 0; text-align: center; }
+.heat .hcells { display: grid; grid-template-columns: 24px repeat(24, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.heat .hcells span { color: var(--fg2); font-size: 12px; line-height: 1; }
+.heat .hcells i { height: 16px; border-radius: 3px; background: var(--tone); cursor: pointer; }
+.heat .hcells i.on { outline: 2px solid var(--fg); outline-offset: 0; }
+.heat .cax { margin-left: 26px; }
+.share { display: flex; height: 16px; border-radius: 8px; overflow: hidden; gap: 2px; margin: 4px 0 12px; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.leg { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
 .leg[disabled] { cursor: default; }
-.leg i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.leg small, .rank small { color: var(--fg2); }
-.rank { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.rank li.can { cursor: pointer; }
-.rank .rl { display: flex; align-items: baseline; gap: 6px; }
-.rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank .val { color: var(--fg2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rank .rb { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--fg2) 18%, transparent); margin-top: 2px; }
-.rank .rb span { display: block; height: 100%; border-radius: 2px; }
-.tr { font-size: 10px; font-weight: 600; }
-.tr.up { color: #3fbf5f; }
-.tr.down { color: #ff5a4f; }
-.tr.new { color: var(--accent); }
+.leg i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.leg span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.leg b { font-weight: 400; color: var(--fg2); font-variant-numeric: tabular-nums; }
+.rank, .media { list-style: none; margin: 0; padding: 0; }
+.rank li { padding: 9px 0; }
+.rank li:has(> button) { padding: 0; }
+.rank button { display: block; width: 100%; padding: 9px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rank button:active .nm, .rank button:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.rank .rl { display: flex; align-items: baseline; gap: 10px; }
+.nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank .nm { flex: 1; font-weight: 500; }
+.val { flex: none; width: auto; color: var(--fg2); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank .rb { height: 6px; margin: 7px 0 5px; border-radius: 3px; background: var(--tone); }
+.rank .rb i { display: block; height: 100%; border-radius: 3px; }
+.rank small, .media small { display: block; color: var(--fg2); font-size: 13px; line-height: 1.35; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.media li { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.media img { flex: none; width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: var(--tone); }
+.media img.yt { width: 80px; height: 45px; }
+.media .mt { flex: 1; min-width: 0; }
+.media .nm { font-weight: 500; }
+.tr { flex: none; font-size: 12px; color: var(--fg2); }
+.tr.up { color: var(--ok); }
+.tr.down { color: var(--fail); }
 `;
 
   // src/features/stats/view.js
   var KINDS = [["week", "Woche"], ["month", "Monat"], ["year", "Jahr"], ["all", "Gesamt"]];
-  var SRCS = [["all", "Alle"], ["yt", "YouTube"], ["music", "Music"]];
-  var pct = (x) => x == null ? "–" : `${Math.round(x * 100)} %`;
-  var change = (cur, prev2) => prev2 ? `${cur >= prev2 ? "+" : "−"}${Math.round(Math.abs(cur / prev2 - 1) * 100)} %` : null;
+  var SRCS = [["all", "Alles"], ["yt", "YouTube"], ["music", "Music"]];
+  var BEFORE = { week: "in der Vorwoche", month: "im Vormonat", year: "im Vorjahr" };
+  var WORDS = {
+    yt: { who: "YouTuber", what: "Videos", one: "Video", cats: "Kategorien und Gruppen", done: "zu Ende geschaut", skipped: "früh abgebrochen", where: "Wie weit du schaust" },
+    music: { who: "Künstler", what: "Songs", one: "Song", cats: "Genres", done: "zu Ende gehört", skipped: "übersprungen", where: "Wo du im Song überspringst" }
+  };
+  var FEW = 5;
+  var MANY = 25;
+  var pct = (x) => x == null ? "offen" : `${Math.round(x * 100)} %`;
+  var played = (n) => n === 1 ? "einmal gehört" : `${n} Mal gehört`;
+  var times = (n) => `${n}×`;
   var VIEW_CSS = `
-.st { display: flex; flex-direction: column; gap: 4px; }
-.st .bar { display: flex; flex-direction: column; gap: 10px; }
-.st .bar .chips { display: flex; gap: 6px; flex-wrap: nowrap; }
-.st .bar .chips .chip { flex: 1; justify-content: center; text-align: center; padding-left: 4px; padding-right: 4px; white-space: nowrap; }
-.st .nav { display: flex; align-items: center; justify-content: space-between; }
-.st .nav button { border: 0; background: var(--hover); color: var(--fg); border-radius: 50%; width: 36px; height: 36px; font-size: 18px; line-height: 1; cursor: pointer; }
-.st .nav button:disabled { opacity: .35; }
-.st .nav span { font-weight: 600; }
-.st.full .bar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.st.full .nav { gap: 12px; }
-.st .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 6px; }
-.st.full .kpis { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-.st .kpi { background: var(--hover); border-radius: 12px; padding: 12px 14px; }
-.st .kpi b { display: block; font-size: 20px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
-.st .kpi small { color: var(--fg2); }
-.st .kpi .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
-.st .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 20px; }
-.st.full .cols { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
-.st .sec h3 { display: flex; align-items: center; gap: 6px; }
-.st .sec h3 i { width: 8px; height: 8px; border-radius: 50%; }
-.st .note { color: var(--fg2); font-size: 11px; }
-.st .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.st .pill { background: var(--hover); border-radius: 12px; padding: 4px 10px; }
-.st .back { align-self: flex-start; }
-.st .heat2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-.st.full .heat2 { grid-template-columns: 1fr 1fr; }
-.st .heat2 small { color: var(--fg2); }
+.st .seg { display: flex; }
+.st .seg button { flex: 1; padding: 9px 4px; font-size: 13px; }
+.st .when { display: flex; align-items: center; justify-content: space-between; margin: 8px -10px 0; }
+.st .when span { font-weight: 500; }
+.st .when .prev svg { transform: scaleX(-1); }
+.st .when button:disabled { opacity: .3; cursor: default; }
+.st .hero { margin: 20px 0 16px; min-height: 64px; }
+.st .hero b { display: block; font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -.01em; }
+.st .hero span { color: var(--fg2); }
+.st .split { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 14px 0 0; }
+.st .split span { display: flex; align-items: center; gap: 8px; color: var(--fg2); }
+.st .split i { width: 10px; height: 10px; border-radius: 50%; }
+.st .split b { font-weight: 500; color: var(--fg); }
+.st .line { margin: 14px 0 0; color: var(--fg2); }
+.st .line b { font-weight: 500; color: var(--fg); }
+.st h3 { margin: 36px 0 10px; font-size: 18px; }
+.st h4 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--fg2); }
+.st .heat + h4 { margin-top: 20px; }
+.st .note { margin: 10px 0 0; color: var(--fg2); font-size: 13px; }
+.st .all { display: inline-flex; align-items: center; gap: 4px; margin: 6px 0 0; padding: 8px 0; border: 0; background: none; color: var(--accent); font: 500 14px/20px inherit; font-family: inherit; cursor: pointer; }
+.st .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; margin: 0 0 24px; }
+.st .facts b { display: block; font-size: 20px; line-height: 26px; font-weight: 700; }
+.st .facts span { color: var(--fg2); font-size: 13px; }
+.st .chips .chip { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.st .btns { margin: 32px 0 0; }
+.st .empty { margin: 32px 0; color: var(--fg2); }
+.st.full .hero b { font-size: 44px; line-height: 52px; }
+.st.full .cplot { height: 200px; }
+.st.full .small .cplot { height: 64px; }
+.st.full .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 0 48px; }
+.st.full .top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 8px 24px; }
+.st.full .when { margin: 0; }
 `;
   var full = null;
   function closeFull() {
     full?.remove();
     full = null;
   }
-  function openFull() {
+  function openFull({ src: src2 = "all" } = {}) {
     closeFull();
     full = h("ytx-stats", { "data-ytx-own": "" });
     const shadow = full.attachShadow({ mode: "closed" });
@@ -6251,164 +6335,223 @@ input[type="range"] { width: 130px; accent-color: var(--accent); }
     style.textContent = `${PANEL_CSS}
 ${CHART_CSS}
 ${VIEW_CSS}
-.panel.fullv { inset: 0; top: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: none; border-radius: 0; resize: none; z-index: 2300; }
+.panel.fullv { inset: 0; top: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: none; height: auto !important; border-radius: 0; resize: none; z-index: 2300; }
 .fullv header { cursor: default; }
-.fullv main { padding: 12px 16px 40px; max-width: 1100px; width: 100%; margin: 0 auto; }
-.fullv .chart:not(.small) { max-width: 760px; margin: 0 auto; }`;
+.fullv main { padding: 12px 20px 40px; max-width: 1040px; width: 100%; margin: 0 auto; }`;
     const close = h("button", { class: "iconbtn", title: "Schließen", "aria-label": "Schließen" }, icon("close", 22));
     close.addEventListener("click", closeFull);
     const main = h("main");
-    shadow.append(style, h("div", { class: "panel fullv" }, h("header", null, h("span", { class: "logo", text: "ytx Statistik" }), h("span", { style: { flex: "1" } }), close), main));
+    shadow.append(style, h("div", { class: "panel fullv" }, h("header", null, h("span", { class: "logo", text: "Medienzeit" }), close), main));
     document.body.append(full);
-    renderStats(main, { full: true });
+    renderStats(main, { full: true, src: src2 });
   }
-  function renderStats(root, { full: isFull = false, onFull } = {}) {
-    const ui = { kind: "week", offset: 0, src: "all", detail: null };
-    const st = { events: [], remote: [], syncNote: "", syncing: false, devices: 0 };
+  var shared = { kind: "week", offset: 0 };
+  function renderStats(root, { full: isFull = false, src: startSrc = "all", onSrc, actions: actions2 = [] } = {}) {
+    const ui = { src: startSrc, detail: null, open: /* @__PURE__ */ new Set() };
+    const st = { events: [], remote: [], note: "" };
     const box2 = h("div", { class: ["st", isFull && "full"] });
-    if (!isFull) {
-      const style = h("style", { text: `${CHART_CSS}
-${VIEW_CSS}` });
-      root.append(style);
-    }
+    if (!isFull) root.append(h("style", { text: `${CHART_CSS}
+${VIEW_CSS}` }));
     root.append(box2);
-    const limit = isFull ? 10 : 5;
-    const chip = (label, on, fn) => {
-      const b = h("button", { type: "button", class: "chip", "aria-pressed": String(on), text: label });
-      b.addEventListener("click", fn);
+    const seg = (list, cur, pick2) => h("div", { class: "seg", role: "group" }, ...list.map(([k, l]) => {
+      const b = h("button", { type: "button", "aria-pressed": String(k === cur), text: l });
+      b.addEventListener("click", () => pick2(k));
       return b;
-    };
-    function controls4(p, { noSrc = false } = {}) {
-      const prev2 = h("button", { type: "button", title: "Zeitraum davor", text: "‹" });
-      const next = h("button", { type: "button", title: "Zeitraum danach", text: "›", disabled: ui.offset >= 0 });
-      prev2.addEventListener("click", () => (ui.offset -= 1, draw()));
-      next.addEventListener("click", () => (ui.offset = Math.min(0, ui.offset + 1), draw()));
+    }));
+    function controls4(p) {
+      const step = (n, label, off) => {
+        const b = h("button", { type: "button", class: ["iconbtn", n < 0 && "prev"], title: label, "aria-label": label, disabled: off }, icon("next", 24));
+        b.addEventListener("click", () => (shared.offset = Math.min(0, shared.offset + n), draw()));
+        return b;
+      };
       return h(
         "div",
-        { class: "bar" },
-        h("div", { class: "chips" }, ...KINDS.map(([k, l]) => chip(l, ui.kind === k, () => (ui.kind = k, ui.offset = 0, draw())))),
-        ui.kind === "all" ? null : h("div", { class: "nav" }, prev2, h("span", { text: p.label }), next),
-        noSrc ? null : h("div", { class: "chips" }, ...SRCS.map(([k, l]) => chip(l, ui.src === k, () => (ui.src = k, draw())))),
-        onFull ? h("button", { type: "button", class: "chip", text: "Große Ansicht", onclick: onFull }) : null
+        { class: "top" },
+        isFull && !ui.detail ? seg(SRCS, ui.src, (k) => (ui.src = k, draw())) : null,
+        seg(KINDS, shared.kind, (k) => (shared.kind = k, shared.offset = 0, draw())),
+        shared.kind === "all" ? null : h("div", { class: "when" }, step(-1, "Zeitraum davor"), h("span", { text: p.label }), step(1, "Zeitraum danach", shared.offset >= 0))
       );
     }
-    const events = () => {
-      const all = [...st.events, ...st.remote];
-      return ui.src === "all" ? all : all.filter((e) => e.src === ui.src);
-    };
     const openDetail = (d) => {
       ui.detail = d;
       draw();
       box2.scrollIntoView?.({ block: "start" });
     };
-    function kpi(label, value, sub, color2) {
-      return h("div", { class: "kpi" }, h("b", { text: value }), h("small", null, color2 ? h("span", { class: "dot", style: { background: color2 } }) : null, label, sub ? h("small", { style: { display: "block" }, text: sub }) : ""));
+    function hero(total, text) {
+      const b = h("b");
+      const sub = h("span");
+      const show = (c) => {
+        b.textContent = mins(c ? c.sec : total);
+        sub.textContent = c ? c.when : text;
+      };
+      show(null);
+      return [h("div", { class: "hero", "aria-live": "polite" }, b, sub), show];
     }
-    function sideSection(r, src2) {
-      const side = r[src2];
-      const color2 = SRC_COLOR[src2];
-      const isYt = src2 === "yt";
-      const sec = h("div", { class: "sec" }, h("h3", null, h("i", { style: { background: color2 } }), SRC_LABEL[src2]));
-      if (!side.sec) {
-        sec.append(h("p", { class: "muted", text: "Keine Daten in diesem Zeitraum." }));
-        return sec;
+    function timeline(bars2, unit, srcs, show) {
+      const label = (b, i) => unit === "day" && bars2.length === 7 ? WEEKDAYS[i] : b.label;
+      return columns(bars2.map((b, i) => {
+        const sec = srcs.reduce((t, k) => t + (b[k] || 0), 0);
+        const day = unit === "day" ? new Date(b.from).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) : unit === "week" ? `Woche ab ${b.label}` : new Date(b.from).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+        const parts = srcs.length > 1 && sec ? `, YouTube ${mins(b.yt)}, Music ${mins(b.music)}` : "";
+        return { label: label(b, i), title: `${day}: ${mins(sec)}`, sec, when: `${day}${parts}`, parts: srcs.map((k) => [b[k] || 0, SRC_COLOR[k]]) };
+      }), { onPick: show });
+    }
+    function compare(r) {
+      if (!r.prevPeriod || !r.prevTotal) return "";
+      const d = Math.round((r.total / r.prevTotal - 1) * 100);
+      const when2 = `${BEFORE[r.period.kind]}${r.running ? " zur gleichen Zeit" : ""}`;
+      return Math.abs(d) < 3 ? `etwa so viel wie ${when2}` : `${Math.abs(d)} % ${d > 0 ? "mehr" : "weniger"} als ${when2}`;
+    }
+    function section(title, id, list, make2) {
+      if (!list.length) return null;
+      const open2 = ui.open.has(id);
+      const sec = h("div", null, h("h3", { text: title }), make2(open2 ? list : list.slice(0, FEW)));
+      if (list.length > FEW) {
+        const b = h("button", { type: "button", class: "all", text: open2 ? "Weniger zeigen" : `Top ${list.length} zeigen` });
+        b.addEventListener("click", () => {
+          open2 ? ui.open.delete(id) : ui.open.add(id);
+          draw();
+        });
+        sec.append(b);
       }
-      sec.append(h("h3", { text: isYt ? "YouTuber" : "Künstler" }), rankList(side.top, { color: color2, onPick: (x) => openDetail({ src: src2, key: x.key }), sub: (x) => `${x.count} ${isYt ? "Video" : "Song"}${x.count === 1 ? "" : "s"}` }));
-      sec.append(h("h3", { text: isYt ? "Videos" : "Songs" }), rankList(side.items.slice(0, limit), { color: color2, sub: (x) => `${x.by} · ${x.count}×` }));
-      sec.append(h("h3", { text: isYt ? "Kategorien & Gruppen" : "Genres" }));
-      if (side.cats.list.length) sec.append(shareBar(side.cats, { onPick: (cat) => openDetail({ src: src2, cat }) }));
-      if (side.cats.unknownSec) sec.append(h("p", { class: "note", text: isYt ? `${mins(side.cats.unknownSec)} ohne Kategorie (ältere Einträge vor dem 22.11.2026)` : `${mins(side.cats.unknownSec)} noch ohne Genre. Genres ergänzt später der Mini-PC (MusicBrainz).` }));
+      return sec;
+    }
+    const people = (r, src2) => section(WORDS[src2].who, `who.${src2}`, r[src2].top, (l) => rankList(l, { color: SRC_COLOR[src2], onPick: (x) => openDetail({ src: src2, key: x.key }), sub: (x) => src2 === "music" ? played(x.count) : `${x.count} ${x.count === 1 ? "Video" : "Videos"}` }));
+    const fact = (value, label) => h("div", null, h("b", { text: value }), h("span", { text: label }));
+    function sourceSections(r, src2) {
+      const side = r[src2];
+      const w = WORDS[src2];
+      const color2 = SRC_COLOR[src2];
       const b = side.behavior;
       const ses = side.sessions;
       const avg = ses.length ? ses.reduce((n, x) => n + x.sec, 0) / ses.length : 0;
-      sec.append(h("h3", { text: "Verhalten" }), h(
-        "div",
-        { class: "kpis" },
-        kpi(isYt ? "zu Ende geschaut" : "zu Ende gehört", pct(b.done)),
-        kpi(isYt ? "früh abgebrochen" : "übersprungen", pct(b.skipped)),
-        isYt ? kpi("Shorts", pct(side.sec ? b.shorts / side.sec : 0)) : kpi("Likes", String(b.liked)),
-        kpi("Ø Sitzung", mins(avg), `${ses.length}×`)
-      ));
-      if (b.skipBins.some(Boolean)) sec.append(h("div", { class: "note", text: isYt ? "Wie weit du Videos schaust" : "Wo du überspringst (Stelle im Song)" }), skipBins(b.skipBins, color2));
-      return sec;
+      return [
+        h(
+          "div",
+          { class: "duo" },
+          section(w.what, `what.${src2}`, side.items, (l) => mediaList(l, { sub: (x) => x.count > 1 ? `${x.by}, ${times(x.count)}` : x.by })),
+          people(r, src2),
+          section("Alben", "albums", side.albums.filter((x) => x.count > 1), (l) => rankList(l, { color: color2, sub: (x) => played(x.count) })),
+          section("Oft übersprungen", "often", side.often, (l) => mediaList(l, { sub: (x) => x.by, value: (x) => `${x.skips} von ${x.count}` }))
+        ),
+        side.cats.list.length ? h("div", null, h("h3", { text: w.cats }), shareBar(side.cats, { onPick: (cat) => openDetail({ src: src2, cat }) }), side.cats.unknownSec ? h("p", { class: "note", text: `Dazu ${mins(side.cats.unknownSec)} ohne Zuordnung.` }) : null) : null,
+        h(
+          "div",
+          null,
+          h("h3", { text: "Gewohnheiten" }),
+          h(
+            "div",
+            { class: "facts" },
+            fact(pct(b.done), w.done),
+            fact(pct(b.skipped), w.skipped),
+            fact(mins(avg), "am Stück im Schnitt"),
+            src2 === "yt" ? fact(pct(side.sec ? b.shorts / side.sec : 0), "davon Shorts") : fact(String(b.liked), "mit „Mag ich“")
+          ),
+          b.skipBins.reduce((n, v) => n + v, 0) >= 5 ? [h("h4", { text: w.where }), skipColumns(b.skipBins, color2)] : null
+        )
+      ];
     }
     function overview(r) {
       const p = r.period;
-      const nodes = [controls4(p)];
-      if (!r.total) {
-        nodes.push(h("p", { class: "muted", text: "In diesem Zeitraum keine Daten. Schauzeit (YouTube) und Hörverlauf (Music) müssen an sein." }));
-        return nodes;
-      }
-      nodes.push(h(
-        "div",
-        { class: "kpis" },
-        kpi("gesamt", mins(r.total), r.prevPeriod ? `${change(r.total, r.prevTotal) || "neu"} zu davor` : null),
-        ui.src !== "music" ? kpi("YouTube", mins(r.yt.sec), change(r.yt.sec, r.yt.prevSec), SRC_COLOR.yt) : null,
-        ui.src !== "yt" ? kpi("Music", mins(r.music.sec), change(r.music.sec, r.music.prevSec), SRC_COLOR.music) : null,
-        kpi("neu entdeckt", String(r.discovery.fresh), `${pct(r.discovery.newShare)} der Zeit`)
-      ));
       const srcs = ui.src === "all" ? ["yt", "music"] : [ui.src];
-      nodes.push(h("h3", { text: { day: "Pro Tag", week: "Pro Woche", month: "Pro Monat" }[r.unit] }), stackedBars(r.bars, { srcs }));
-      nodes.push(h("h3", { text: "Wann" }), h("div", { class: "heat2" }, ...srcs.map((k) => h("div", null, srcs.length > 1 ? h("small", { text: SRC_LABEL[k] }) : null, heatmap(r.heat[k], SRC_COLOR[k])))));
-      nodes.push(h("div", { class: "cols" }, ...srcs.map((k) => sideSection(r, k))));
-      const extra = h("div", { class: "sec" }, h("h3", { text: "Rekorde & Meilensteine" }));
-      const rec = r.records;
-      extra.append(h(
-        "div",
-        { class: "pills" },
-        h("span", { class: "pill", text: `längste Serie ${rec.streak} Tage` }),
-        rec.topDay ? h("span", { class: "pill", text: `stärkster Tag ${formatDate(rec.topDay.day)} · ${mins(rec.topDay.sec)}` }) : null,
-        rec.longestSession ? h("span", { class: "pill", text: `längste Sitzung ${mins(rec.longestSession.sec)}` }) : null,
-        h("span", { class: "pill", text: `seit Beginn ${mins(rec.totalSec)}` })
-      ));
-      if (r.milestones.length) extra.append(h("div", { class: "pills", style: { marginTop: "6px" } }, ...r.milestones.map((m) => h("span", { class: "pill", text: `${m.n}. Mal ${m.name}` }))));
-      if (r.discovery.freshList.length) {
-        extra.append(h("h3", { text: `Neu entdeckt · ${r.discovery.fresh}` }), h("div", { class: "pills" }, ...r.discovery.freshList.slice(0, isFull ? 30 : 12).map((x) => {
-          const b = h("button", { type: "button", class: "chip", text: x.name, style: { borderColor: SRC_COLOR[x.src] } });
-          b.addEventListener("click", () => openDetail({ src: x.src, key: x.key }));
-          return b;
+      if (!r.total) return [controls4(p), h("p", { class: "empty", text: `In diesem Zeitraum ist nichts gespeichert.${ui.src === "all" ? "" : ` ${SRC_LABEL[ui.src]}-Zeiten anderer Geräte und Seiten kommen über den Nextcloud-Abgleich.`}` })];
+      const [head, show] = hero(r.total, compare(r));
+      const one = srcs.length === 1 ? r[srcs[0]] : null;
+      const nodes = [
+        controls4(p),
+        head,
+        timeline(r.bars, r.unit, srcs, show),
+        one ? null : h("div", { class: "split" }, ...srcs.filter((k) => r[k].sec).map((k) => h("span", null, h("i", { style: { background: SRC_COLOR[k] } }), SRC_LABEL[k], h("b", { text: mins(r[k].sec) })))),
+        h("p", { class: "line" }, "Im Schnitt ", h("b", { text: mins(r.total / r.days) }), " am Tag", one ? [", ", h("b", { text: `${one.itemCount} ${one.itemCount === 1 ? WORDS[ui.src].one : WORDS[ui.src].what}` }), ` von ${one.topCount} ${ui.src === "yt" ? "Kanälen" : "Künstlern"}`] : null)
+      ];
+      if (one) nodes.push(...sourceSections(r, ui.src));
+      else {
+        nodes.push(h("div", { class: "duo" }, ...srcs.map((k) => {
+          const sec = people(r, k);
+          if (!sec || !onSrc) return sec;
+          const b = h("button", { type: "button", class: "all" }, `Mehr zu ${SRC_LABEL[k]}`, icon("next", 18));
+          b.addEventListener("click", () => onSrc(k));
+          sec.querySelector(".all")?.remove();
+          sec.append(b);
+          return sec;
         })));
       }
-      nodes.push(extra);
+      nodes.push(h("div", null, h("h3", { text: "Wann" }), h("div", { class: "duo" }, ...srcs.filter((k) => r[k].sec).map((k) => h("div", null, one ? null : h("h4", { text: SRC_LABEL[k] }), heatmap(r.heat[k], SRC_COLOR[k]))))));
+      const fresh = r.discovery.freshList;
+      if (fresh.length) nodes.push(h("div", null, h("h3", { text: `${fresh.length} neu entdeckt` }), h("div", { class: "chips" }, ...fresh.slice(0, isFull ? 30 : 10).map((x) => {
+        const b = h("button", { type: "button", class: "chip", text: x.name });
+        b.addEventListener("click", () => openDetail({ src: x.src, key: x.key }));
+        return b;
+      }))));
+      const rec = r.records;
+      nodes.push(h(
+        "div",
+        null,
+        h("h3", { text: "Rekorde" }),
+        h(
+          "div",
+          { class: "facts" },
+          rec.topDay ? fact(mins(rec.topDay.sec), `stärkster Tag, ${formatDate(rec.topDay.day)}`) : null,
+          rec.longestSession ? fact(mins(rec.longestSession.sec), "längste Sitzung") : null,
+          fact(`${rec.streak} ${rec.streak === 1 ? "Tag" : "Tage"}`, "längste Serie"),
+          fact(mins(rec.totalSec), "seit Beginn")
+        ),
+        r.milestones.length ? h("p", { class: "note", text: `Meilensteine: ${r.milestones.map((m) => `${m.name} zum ${m.n}. Mal`).join(", ")}` }) : null
+      ));
+      const btns = [...actions2, !isFull && ["Große Ansicht", () => openFull({ src: ui.src })], ["Als Text kopieren", async () => toast(await copyText(asText(r, srcs)) ? "Kopiert" : "Kopieren fehlgeschlagen")]].filter(Boolean);
+      nodes.push(h("div", { class: "btns" }, ...btns.map(([text, run2]) => h("button", { type: "button", class: "btn", text, onclick: run2 }))));
       return nodes;
+    }
+    function asText(r, srcs) {
+      const out = [`Medienzeit, ${r.period.label}`, `${mins(r.total)}, im Schnitt ${mins(r.total / r.days)} am Tag`];
+      for (const k of srcs) {
+        if (!r[k].sec) continue;
+        out.push("", `${SRC_LABEL[k]}: ${mins(r[k].sec)}`);
+        out.push("", WORDS[k].who, ...r[k].top.slice(0, 10).map((x, i) => `${i + 1}. ${x.name} (${mins(x.sec)})`));
+        out.push("", WORDS[k].what, ...r[k].items.slice(0, 10).map((x, i) => `${i + 1}. ${x.name}, ${x.by} (${times(x.count)})`));
+      }
+      return out.join("\n");
     }
     function detailView(d, p) {
       const r = detail([...st.events, ...st.remote], d, p);
       const color2 = d.cat ? catColor(d.cat) : SRC_COLOR[d.src];
-      const back = h("button", { type: "button", class: "chip back", text: "‹ Übersicht" });
-      back.addEventListener("click", () => (ui.detail = null, draw()));
-      const bars3 = r.bars.map((x) => ({ ...x, [d.src]: x.sec }));
+      const name = d.cat ? catLabel(d.cat) : r.name;
+      const [head, show] = hero(r.total, `${times(r.count)} in diesem Zeitraum`);
+      const back = h("button", { type: "button", class: "all" }, icon("back", 18), "Übersicht");
+      back.addEventListener("click", goBack);
+      const bars2 = r.bars.map((x) => ({ ...x, [d.src]: x.sec }));
+      const unit = bars2.length && bars2[0].to - bars2[0].from <= 25 * 36e5 ? "day" : bars2[0]?.to - bars2[0]?.from <= 8 * 24 * 36e5 ? "week" : "month";
       return [
-        back,
-        controls4(p, { noSrc: true }),
-        h("h3", { text: d.cat ? catLabel(d.cat) : r.name, style: { fontSize: "15px", textTransform: "none", color: "var(--fg)" } }),
-        h(
+        isFull ? back : null,
+        h("h3", { text: name, style: { margin: "4px 0 14px", fontSize: "22px" } }),
+        controls4(p),
+        head,
+        timeline(bars2, unit, [d.src], show),
+        h("div", null, h("h3", { text: "Uhrzeit" }), hourColumns(r.hours, color2)),
+        r.items.length ? h("div", null, h("h3", { text: WORDS[d.src].what }), mediaList(r.items, { sub: (x) => times(x.count) })) : null,
+        h("div", null, h("h3", { text: "Insgesamt" }), h(
           "div",
-          { class: "kpis" },
-          kpi("in diesem Zeitraum", mins(r.total), `${r.count}×`, color2),
-          kpi("seit Beginn", mins(r.allTime)),
-          kpi("zuerst", r.first ? formatDate(new Date(r.first).toISOString()) : "–"),
-          kpi(d.src === "yt" ? "zu Ende geschaut" : "zu Ende gehört", pct(r.behavior.done))
-        ),
-        h("h3", { text: "Verlauf" }),
-        stackedBars(bars3, { srcs: [d.src] }),
-        h("h3", { text: "Uhrzeit" }),
-        hourBars(r.hours, color2),
-        h("h3", { text: d.src === "yt" ? "Videos" : "Songs" }),
-        r.items.length ? rankList(r.items, { color: color2, sub: (x) => `${x.count}×` }) : h("p", { class: "muted", text: "Keine in diesem Zeitraum." })
+          { class: "facts" },
+          fact(mins(r.allTime), "seit Beginn"),
+          fact(r.first ? formatDate(new Date(r.first).toISOString()) : "offen", "zum ersten Mal"),
+          fact(pct(r.behavior.done), WORDS[d.src].done)
+        ))
       ];
     }
-    function syncLine() {
-      const t = st.syncing ? "gleicht mit der Nextcloud ab …" : st.syncNote;
-      return h("p", { class: "note", text: t });
+    function goBack() {
+      if (!ui.detail) return false;
+      ui.detail = null;
+      draw();
+      return true;
     }
     function draw() {
-      const p = period(ui.kind, Date.now(), ui.offset, Math.min(Date.now(), ...[...st.events, ...st.remote].map((e) => e.start)));
-      const body = ui.detail ? detailView(ui.detail, p) : overview(analyze(events(), p, { limit }));
-      box2.replaceChildren(...body, syncLine());
+      const now = Date.now();
+      const all = [...st.events, ...st.remote];
+      const p = period(shared.kind, now, shared.offset, all.reduce((m, e) => Math.min(m, e.start), now));
+      const nodes = ui.detail ? detailView(ui.detail, p) : overview(analyze(ui.src === "all" ? all : all.filter((e) => e.src === ui.src), p, { limit: MANY, now }));
+      box2.replaceChildren(...nodes.filter(Boolean), h("p", { class: "note", text: st.note }));
     }
     async function load5() {
-      box2.replaceChildren(h("p", { class: "muted", text: "rechnet …" }));
       try {
         st.events = await localEvents(0);
         st.remote = await cachedRemote();
@@ -6416,22 +6559,22 @@ ${VIEW_CSS}` });
         box2.replaceChildren(h("p", { class: "err", text: e.message }));
         return;
       }
+      st.note = "Gleicht mit der Nextcloud ab …";
       draw();
-      st.syncing = true;
-      draw();
+      const before = st.remote.length;
       try {
         await pushHistory();
         const r = await remoteEvents();
         st.remote = r.events;
-        st.syncNote = r.note || `Daten von ${r.devices} Gerät${r.devices === 1 ? "" : "en"} · ${r.files} Dateien aus der Nextcloud`;
+        st.note = r.note || `Daten von ${r.devices} Gerät${r.devices === 1 ? "" : "en"} aus der Nextcloud.`;
       } catch (e) {
-        st.syncNote = `Abgleich nicht möglich: ${e.message}. Gezeigt wird der letzte Stand.`;
+        st.note = `Abgleich nicht möglich: ${e.message}. Gezeigt wird der letzte Stand.`;
       }
-      st.syncing = false;
-      draw();
+      if (st.remote.length !== before) draw();
+      else box2.lastElementChild.textContent = st.note;
     }
     load5();
-    return { reload: load5 };
+    return { goBack };
   }
 
   // src/behaviors/statsSync.js
@@ -6472,10 +6615,10 @@ ${VIEW_CSS}` });
       };
     },
     health() {
-      const s2 = statsSync.state;
+      const s = statsSync.state;
       if (!cloudReady()) return { status: "skip", detail: "Nextcloud nicht eingerichtet" };
-      if (s2?.error) return { status: "warn", detail: s2.error };
-      return { status: "ok", detail: s2?.at ? `zuletzt ${new Date(s2.at).toLocaleString("de-DE")}` : "noch nicht abgeglichen" };
+      if (s?.error) return { status: "warn", detail: s.error };
+      return { status: "ok", detail: s?.at ? `zuletzt ${new Date(s.at).toLocaleString("de-DE")}` : "noch nicht abgeglichen" };
     }
   };
 
@@ -6504,8 +6647,8 @@ ${VIEW_CSS}` });
           if (id) location.replace(`/watch?v=${id}`);
         };
         go(location.href);
-        const a = ctx.nav.on("start", (page, url) => page === "shorts" && go(url));
-        const b = ctx.nav.on("page", (page) => page === "shorts" && go(location.href));
+        const a = ctx.nav.on("start", (page2, url) => page2 === "shorts" && go(url));
+        const b = ctx.nav.on("page", (page2) => page2 === "shorts" && go(location.href));
         return () => {
           a();
           b();
@@ -6533,8 +6676,8 @@ ${VIEW_CSS}` });
           if (location.pathname === "/") location.replace(target);
         };
         go();
-        const a = ctx.nav.on("start", (page) => page === "home" && location.replace(target));
-        const b = ctx.nav.on("page", (page) => page === "home" && go());
+        const a = ctx.nav.on("start", (page2) => page2 === "home" && location.replace(target));
+        const b = ctx.nav.on("page", (page2) => page2 === "home" && go());
         return () => {
           a();
           b();
@@ -6814,8 +6957,8 @@ ${VIEW_CSS}` });
     const info2 = parseHref2(href);
     const channelLink = qs('a[href^="/@"], a[href^="/channel/"]', el);
     const lines2 = qsa(".ytmBadgeAndBylineRendererItemByline, ytm-badge-and-byline-renderer", el).map((x) => x.textContent.trim()).filter(Boolean);
-    const parts = lines2.flatMap((l) => l.split("•").map((s2) => s2.trim())).filter(Boolean);
-    const title2 = (qs('.media-item-headline, h3, [class*="Headline"], [class*="Title"]', el)?.textContent || a?.getAttribute("title") || a?.getAttribute("aria-label") || "").trim();
+    const parts = lines2.flatMap((l) => l.split("•").map((s) => s.trim())).filter(Boolean);
+    const title = (qs('.media-item-headline, h3, [class*="Headline"], [class*="Title"]', el)?.textContent || a?.getAttribute("title") || a?.getAttribute("aria-label") || "").trim();
     const badge2 = qs("ytm-thumbnail-overlay-time-status-renderer, badge-shape", el);
     const live = badge2?.getAttribute("data-style") === "LIVE" || /live/i.test(badge2?.className || "");
     const bar = qs('ytm-thumbnail-overlay-resume-playback-renderer [style*="width"], [class*="ResumePlayback"] [style*="width"], [class*="ProgressBarSegment"][style*="width"]', el);
@@ -6828,7 +6971,7 @@ ${VIEW_CSS}` });
     return {
       kind: href.startsWith("/playlist") ? "playlist" : info2.radio ? "mix" : "video",
       videoId: info2.videoId || null,
-      title: title2,
+      title,
       // erste zeile der byline ist der kanal, avatar link liefert das handle
       channel: isShort ? "" : parts[0] || "",
       channelUrl: channelLink?.getAttribute("href") || "",
@@ -6854,8 +6997,8 @@ ${VIEW_CSS}` });
     return qsa("#movie_player").find((p) => typeof p.getPlayerState === "function") || null;
   }
   function activePlayback2() {
-    const page = pageFromUrl(location.href);
-    if (page !== "watch" && page !== "shorts") return null;
+    const page2 = pageFromUrl(location.href);
+    if (page2 !== "watch" && page2 !== "shorts") return null;
     const p = mainPlayer2();
     if (!p) return null;
     try {
@@ -6865,7 +7008,7 @@ ${VIEW_CSS}` });
       const details = pr?.videoDetails?.videoId === vd.video_id ? pr.videoDetails : null;
       return {
         videoId: vd.video_id,
-        kind: page === "shorts" ? "short" : "video",
+        kind: page2 === "shorts" ? "short" : "video",
         title: vd.title || details?.title || "",
         channel: { id: details?.channelId || null, name: vd.author || details?.author || "" },
         category: pr?.videoDetails?.videoId === vd.video_id && pr?.microformat?.playerMicroformatRenderer?.category || null,
@@ -6918,10 +7061,10 @@ ${VIEW_CSS}` });
     chapters() {
       const out = [];
       for (const el of qsa("ytm-macro-markers-list-item-renderer")) {
-        const title2 = qs('h4, [class*="title" i]', el)?.textContent.trim() || "";
+        const title = qs('h4, [class*="title" i]', el)?.textContent.trim() || "";
         const time = qs('[class*="time" i]', el)?.textContent.trim() || "";
         const sec = parseDuration(time);
-        if (title2 && sec != null && !out.some((c) => c.startSec === sec)) out.push({ title: title2, startSec: sec });
+        if (title && sec != null && !out.some((c) => c.startSec === sec)) out.push({ title, startSec: sec });
       }
       return out.length ? out : chaptersFromDescription(this.description());
     },
@@ -7005,9 +7148,9 @@ ${VIEW_CSS}` });
     readElement(el) {
       const a = qs('a[href*="/watch?"]', el);
       const videoId = a ? new URL(a.getAttribute("href"), location.origin).searchParams.get("v") : null;
-      const title2 = qs('h4, [class*="Headline"]', el)?.textContent.trim() || "";
+      const title = qs('h4, [class*="Headline"]', el)?.textContent.trim() || "";
       const channel = qs('[class*="Byline"], [class*="Subhead"], [class*="subhead"]', el)?.textContent.trim() || "";
-      return videoId ? { videoId, title: title2, channel } : null;
+      return videoId ? { videoId, title, channel } : null;
     }
   };
   var videoMenu2 = {
@@ -7076,7 +7219,7 @@ ${VIEW_CSS}` });
         await sleep(250);
       }
       const segs = readSegments();
-      return segs.length ? { events: segs.map((s2) => ({ tStartMs: s2.startMs, dDurationMs: Math.max(0, s2.endMs - s2.startMs), segs: [{ utf8: s2.text }] })) } : null;
+      return segs.length ? { events: segs.map((s) => ({ tStartMs: s.startMs, dDurationMs: Math.max(0, s.endMs - s.startMs), segs: [{ utf8: s.text }] })) } : null;
     } finally {
       if (opened) {
         const p = qsa(PANEL).find((x) => x.getAttribute("visibility") === "ENGAGEMENT_PANEL_VISIBILITY_EXPANDED");
@@ -7303,7 +7446,7 @@ ${VIEW_CSS}` });
     const segs = [];
     for (const ev of json.events || []) {
       if (!ev.segs) continue;
-      const raw = ev.segs.map((s2) => s2.utf8 || "").join("");
+      const raw = ev.segs.map((s) => s.utf8 || "").join("");
       const text = raw.replace(/\s+/g, " ").trim();
       if (!text) continue;
       const startMs = ev.tStartMs || 0;
@@ -7314,21 +7457,21 @@ ${VIEW_CSS}` });
       if (segs[i].endMs > segs[i + 1].startMs) segs[i].endMs = Math.max(segs[i].startMs, segs[i + 1].startMs);
     }
     const out = [];
-    for (const s2 of segs) {
+    for (const s of segs) {
       const prev2 = out[out.length - 1];
-      if (prev2 && prev2.text === s2.text && s2.startMs - prev2.endMs < 1500) {
-        prev2.endMs = s2.endMs;
+      if (prev2 && prev2.text === s.text && s.startMs - prev2.endMs < 1500) {
+        prev2.endMs = s.endMs;
         continue;
       }
-      out.push(s2);
+      out.push(s);
     }
     return out;
   }
   var TAG_RE = /\[(?:musik|music|applaus|applause|gelächter|laughter|lachen|geräusche|noise|__)\]|\((?:musik|music|applaus|applause)\)|♪+/gi;
   function cleanSegments(segs, { stripTags = true, speakerHeuristic = true } = {}) {
     const out = [];
-    for (const s2 of segs) {
-      let text = s2.text;
+    for (const s of segs) {
+      let text = s.text;
       let speaker = false;
       if (speakerHeuristic && /^(>>|&gt;&gt;|- )/.test(text)) {
         speaker = true;
@@ -7336,7 +7479,7 @@ ${VIEW_CSS}` });
       }
       if (stripTags) text = text.replace(TAG_RE, "").replace(/\s+/g, " ").trim();
       if (!text) continue;
-      out.push({ ...s2, text, speaker });
+      out.push({ ...s, text, speaker });
     }
     return out;
   }
@@ -7353,33 +7496,33 @@ ${VIEW_CSS}` });
       return idx;
     };
     for (let i = 0; i < segs.length; i++) {
-      const s2 = segs[i];
+      const s = segs[i];
       const prev2 = segs[i - 1];
-      let title2 = null;
+      let title = null;
       if (useChapters) {
-        const idx = chapterFor(s2.startMs);
+        const idx = chapterFor(s.startMs);
         if (idx !== chIdx) {
           chIdx = idx;
-          if (idx >= 0) title2 = chapters[idx].title;
+          if (idx >= 0) title = chapters[idx].title;
         }
       }
-      const gap = prev2 ? s2.startMs - prev2.endMs : 0;
+      const gap = prev2 ? s.startMs - prev2.endMs : 0;
       const long = cur && cur.chars > maxChars && SENTENCE_END.test(prev2?.text || "");
-      const brk = !cur || title2 !== null || s2.speaker || splitPause && (gap >= pauseMs || long);
+      const brk = !cur || title !== null || s.speaker || splitPause && (gap >= pauseMs || long);
       if (brk) {
-        cur = { startMs: s2.startMs, title: title2, segs: [], chars: 0 };
+        cur = { startMs: s.startMs, title, segs: [], chars: 0 };
         paras.push(cur);
       }
-      cur.segs.push(s2);
-      cur.chars += s2.text.length + 1;
+      cur.segs.push(s);
+      cur.chars += s.text.length + 1;
     }
     return paras;
   }
   function stats(segs) {
-    const words = segs.reduce((n, s2) => n + s2.text.split(/\s+/).filter(Boolean).length, 0);
+    const words = segs.reduce((n, s) => n + s.text.split(/\s+/).filter(Boolean).length, 0);
     return { words, readingMin: Math.max(1, Math.round(words / 230)) };
   }
-  var joinText = (segs) => segs.map((s2) => s2.text).join(" ").replace(/\s+([,.!?;:])/g, "$1");
+  var joinText = (segs) => segs.map((s) => s.text).join(" ").replace(/\s+([,.!?;:])/g, "$1");
   function videoLink(videoId, sec) {
     return `https://www.youtube.com/watch?v=${videoId}${sec ? `&t=${Math.floor(sec)}s` : ""}`;
   }
@@ -7398,16 +7541,16 @@ ${VIEW_CSS}` });
   }
   function render(format, { meta, segs, paras }, { header = true, timestampEvery = "paragraph" } = {}) {
     if (format === "srt") {
-      return segs.map((s2, i) => `${i + 1}
-${subtitleTime(s2.startMs, ",")} --> ${subtitleTime(Math.max(s2.endMs, s2.startMs + 500), ",")}
-${s2.text}
+      return segs.map((s, i) => `${i + 1}
+${subtitleTime(s.startMs, ",")} --> ${subtitleTime(Math.max(s.endMs, s.startMs + 500), ",")}
+${s.text}
 `).join("\n");
     }
     if (format === "vtt") {
       return `WEBVTT
 
-${segs.map((s2) => `${subtitleTime(s2.startMs, ".")} --> ${subtitleTime(Math.max(s2.endMs, s2.startMs + 500), ".")}
-${s2.text}
+${segs.map((s) => `${subtitleTime(s.startMs, ".")} --> ${subtitleTime(Math.max(s.endMs, s.startMs + 500), ".")}
+${s.text}
 `).join("\n")}`;
     }
     const out = [];
@@ -7416,7 +7559,7 @@ ${s2.text}
       for (const p of paras) {
         if (p.title) out.push(`## [${p.title}](${videoLink(meta.videoId, p.startMs / 1e3)})`, "");
         if (timestampEvery === "segment") {
-          out.push(p.segs.map((s2) => `[${clock(s2.startMs / 1e3)}](${videoLink(meta.videoId, s2.startMs / 1e3)}) ${s2.text}`).join("  \n"), "");
+          out.push(p.segs.map((s) => `[${clock(s.startMs / 1e3)}](${videoLink(meta.videoId, s.startMs / 1e3)}) ${s.text}`).join("  \n"), "");
         } else {
           out.push(`[${clock(p.startMs / 1e3)}](${videoLink(meta.videoId, p.startMs / 1e3)}) ${joinText(p.segs)}`, "");
         }
@@ -7427,7 +7570,7 @@ ${s2.text}
     for (const p of paras) {
       if (p.title) out.push(format === "timestamps" ? `[${clock(p.startMs / 1e3)}] ${p.title}` : p.title, "");
       if (format === "timestamps") {
-        if (timestampEvery === "segment") out.push(p.segs.map((s2) => `[${clock(s2.startMs / 1e3)}] ${s2.text}`).join("\n"), "");
+        if (timestampEvery === "segment") out.push(p.segs.map((s) => `[${clock(s.startMs / 1e3)}] ${s.text}`).join("\n"), "");
         else out.push(`[${clock(p.startMs / 1e3)}] ${joinText(p.segs)}`, "");
       } else {
         out.push(joinText(p.segs), "");
@@ -7499,7 +7642,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
       ["transcript.quote", "Aktuelle Stelle zitieren", "Alt+Q"]
     ],
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let tracks = [];
       let chosen = /* @__PURE__ */ new Map();
       let lastStats = null;
@@ -7512,16 +7655,16 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
         const prVid = pr?.videoDetails?.videoId;
         tracks = prVid && prVid === vid ? listTracks(pr) : [];
       };
-      const currentTrack2 = () => chosen.get(ctx.nav.videoId) || pickTrack(tracks, s2);
+      const currentTrack2 = () => chosen.get(ctx.nav.videoId) || pickTrack(tracks, s);
       async function buildDoc(track, onStatus) {
         const vid = ctx.nav.videoId;
         const json = await fetchTrack(vid, track, { onStatus });
         const pr = watch3.playerResponse();
         const vd = pr?.videoDetails || {};
         const segsRaw = parseJson3(json);
-        const segs = cleanSegments(segsRaw, s2);
-        const chapters = s2.paragraphs === "chapters" ? watch3.chapters() : [];
-        const paras = toParagraphs(segs, { mode: s2.paragraphs === "none" ? "none" : s2.paragraphs, pauseMs: s2.pauseMs, chapters });
+        const segs = cleanSegments(segsRaw, s);
+        const chapters = s.paragraphs === "chapters" ? watch3.chapters() : [];
+        const paras = toParagraphs(segs, { mode: s.paragraphs === "none" ? "none" : s.paragraphs, pauseMs: s.pauseMs, chapters });
         const meta = {
           videoId: vid,
           title: vd.title || document.title.replace(/ - YouTube$/, ""),
@@ -7534,7 +7677,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
         lastStats = { ...stats(segs), segments: segs.length, track: track.label, video: vid };
         return { meta, segs, paras };
       }
-      async function copy(format = s2.format, track = currentTrack2(), btn2) {
+      async function copy(format = s.format, track = currentTrack2(), btn2) {
         if (busy) return;
         if (!track) return toast("Für dieses Video gibt es kein Transkript", "error");
         busy = true;
@@ -7542,10 +7685,10 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
         try {
           const doc = await buildDoc(track, (label) => btn2 && setButtonBusy(btn2, true, label));
           if (!doc.segs.length) throw new Error("Transkript ist leer");
-          const text = render(format, doc, s2);
+          const text = render(format, doc, s);
           const ok = await ctx.copyText(text);
           lastError = null;
-          const extra = s2.showStats ? ` · ${lastStats.words.toLocaleString("de-DE")} Wörter · ~${lastStats.readingMin} min Lesezeit` : "";
+          const extra = s.showStats ? ` · ${lastStats.words.toLocaleString("de-DE")} Wörter · ~${lastStats.readingMin} min Lesezeit` : "";
           if (ok) toast(`Kopiert: ${FORMAT_LABELS[format]}${extra}`);
           else textDialog(`Transkript (${FORMAT_LABELS[format]})`, text);
         } catch (e) {
@@ -7579,7 +7722,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
       function openMenu3(anchor) {
         const cur = currentTrack2();
         const items = [{ title: "Kopieren als" }];
-        for (const [id, label] of FORMATS) items.push({ label, sub: id === s2.format ? "Standard" : "", run: () => copy(id, cur, anchor.parentElement?.main) });
+        for (const [id, label] of FORMATS) items.push({ label, sub: id === s.format ? "Standard" : "", run: () => copy(id, cur, anchor.parentElement?.main) });
         items.push({ sep: true }, { label: "Aktuelle Stelle zitieren", sub: "Alt+Q", run: quote });
         if (tracks.length > 1) {
           items.push({ sep: true }, { title: "Spur" });
@@ -7594,7 +7737,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
       const mounts2 = [];
       const mountAll = () => {
         for (const m of mounts2.splice(0)) m.destroy();
-        if (s2.placement.includes("actions")) {
+        if (s.placement.includes("actions")) {
           mounts2.push(
             ctx.mount({
               id: "actions.transcript",
@@ -7602,13 +7745,13 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
               position: "before",
               when: available,
               create: () => {
-                const sb = splitButton({ label: "Transkript", icon: "copy", title: "Transkript kopieren (Alt+T)", onMain: () => copy(s2.format, currentTrack2(), sb.main), onMenu: (more) => openMenu3(more) });
+                const sb = splitButton({ label: "Transkript", icon: "copy", title: "Transkript kopieren (Alt+T)", onMain: () => copy(s.format, currentTrack2(), sb.main), onMenu: (more) => openMenu3(more) });
                 return sb;
               }
             })
           );
         }
-        if (s2.placement.includes("panel")) {
+        if (s.placement.includes("panel")) {
           mounts2.push(
             ctx.mount({
               id: "panel.transcript",
@@ -7616,7 +7759,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
               position: "append",
               when: available,
               create: () => {
-                const b = button({ label: "Kopieren", icon: "copy", small: true, title: "Komplettes Transkript kopieren", onClick: () => copy(s2.format, currentTrack2(), b) });
+                const b = button({ label: "Kopieren", icon: "copy", small: true, title: "Komplettes Transkript kopieren", onClick: () => copy(s.format, currentTrack2(), b) });
                 b.style.marginLeft = "8px";
                 return b;
               }
@@ -7686,7 +7829,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
         if (!t || t.closest(videoMenu3.popup) || !t.closest("button, yt-icon-button")) return;
         for (const old of qsa(".ytx-yt-item")) old.remove();
         menuFor = null;
-        if (!s2.placement.includes("menu")) return;
+        if (!s.placement.includes("menu")) return;
         const card = t.closest(videoMenu3.cards);
         let videoId = null;
         if (card) {
@@ -7718,8 +7861,8 @@ ${MENU_CSS}`);
           checkPending();
         },
         update(next) {
-          const placementChanged = JSON.stringify(next.placement) !== JSON.stringify(s2.placement);
-          s2 = next;
+          const placementChanged = JSON.stringify(next.placement) !== JSON.stringify(s.placement);
+          s = next;
           if (placementChanged) mountAll();
         },
         dispose() {
@@ -7861,31 +8004,31 @@ ${MENU_CSS}`);
       longFormat: { type: "select", label: "Lange Dauer als", options: [["hours", "Stunden (27 h)"], ["days", "Tage (1 d 3 h)"]], default: "hours" }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let last3 = null;
       let autoTriedFor = null;
       const rate = () => {
-        if (!s2.speed) return null;
-        if (s2.speed === "player") {
+        if (!s.speed) return null;
+        if (s.speed === "player") {
           const r = player()?.getPlaybackRate?.();
           return r && r !== 1 ? r : null;
         }
-        return Number(s2.speed);
+        return Number(s.speed);
       };
-      const fmt = (sec) => formatDuration(sec, { long: s2.longFormat });
+      const fmt = (sec) => formatDuration(sec, { long: s.longFormat });
       function statsParts(sum, complete, approx) {
         const pre = complete ? "" : "≥ ";
         const parts = [];
-        if (s2.show.includes("total")) parts.push([`${pre}${fmt(sum.total)}`, "gesamt"]);
-        if (s2.show.includes("watched") && sum.withProgress) parts.push([`~${fmt(sum.watched)}`, "gesehen"]);
-        if (s2.show.includes("remaining")) parts.push([`${approx && sum.withProgress ? "~" : pre}${fmt(sum.remaining)}`, "übrig"]);
+        if (s.show.includes("total")) parts.push([`${pre}${fmt(sum.total)}`, "gesamt"]);
+        if (s.show.includes("watched") && sum.withProgress) parts.push([`~${fmt(sum.watched)}`, "gesehen"]);
+        if (s.show.includes("remaining")) parts.push([`${approx && sum.withProgress ? "~" : pre}${fmt(sum.remaining)}`, "übrig"]);
         const r = rate();
         if (r) parts.push([`${pre}${fmt(sum.remaining / r)}`, `bei ${String(r).replace(".", ",")}×`]);
         return parts;
       }
       function renderPage(node) {
         const data2 = readPlaylist();
-        const sum = summarize(data2.items, s2);
+        const sum = summarize(data2.items, s);
         last3 = { ...sum, loaded: data2.items.length, expected: data2.total, complete: data2.complete, kind: data2.kind };
         clear(node);
         node.append(h("span", { text: "⏱" }));
@@ -7921,7 +8064,7 @@ ${MENU_CSS}`);
         const total = d.total ?? d.items.length;
         const cur = d.current ?? 0;
         const complete = !d.infinite && maxIndex >= total - 1;
-        const all = summarize(d.items.map((i) => ({ ...i, unavailable: !i.durationSec })), s2);
+        const all = summarize(d.items.map((i) => ({ ...i, unavailable: !i.durationSec })), s);
         const rest = d.items.filter((i) => i.index >= cur);
         let restSec = rest.reduce((n, i) => n + (i.durationSec || 0), 0);
         const t = player()?.getCurrentTime?.() || 0;
@@ -7929,10 +8072,10 @@ ${MENU_CSS}`);
         const pre = complete ? "" : "≥ ";
         clear(node);
         const parts = [];
-        if (s2.panelFromHere) parts.push([`${pre}${fmt(restSec)}`, "ab hier"]);
-        if (s2.show.includes("total")) parts.push([`${complete && minIndex === 0 ? "" : "≥ "}${fmt(all.total)}`, "gesamt"]);
+        if (s.panelFromHere) parts.push([`${pre}${fmt(restSec)}`, "ab hier"]);
+        if (s.show.includes("total")) parts.push([`${complete && minIndex === 0 ? "" : "≥ "}${fmt(all.total)}`, "gesamt"]);
         const r = rate();
-        if (r && s2.panelFromHere) parts.push([`${pre}${fmt(restSec / r)}`, `bei ${String(r).replace(".", ",")}×`]);
+        if (r && s.panelFromHere) parts.push([`${pre}${fmt(restSec / r)}`, `bei ${String(r).replace(".", ",")}×`]);
         node.append(h("span", { text: "⏱" }), ...parts.map(([v, l]) => h("span", null, h("b", { text: v }), ` ${l}`)));
         last3 = { panel: true, restSec, loaded: d.items.length, expected: total, complete };
       }
@@ -7959,14 +8102,14 @@ ${MENU_CSS}`);
       }, 5e3);
       return {
         onSweep() {
-          if (s2.autoLoadAll && ctx.nav.page === "playlist" && autoTriedFor !== ctx.nav.url && pageMount.node?.isConnected) {
+          if (s.autoLoadAll && ctx.nav.page === "playlist" && autoTriedFor !== ctx.nav.url && pageMount.node?.isConnected) {
             autoTriedFor = ctx.nav.url;
             const d = readPlaylist();
             if (!d.complete && d.items.length) startLoad(pageMount.node);
           }
         },
         update(next) {
-          s2 = next;
+          s = next;
           pageMount.refresh();
           panelMount.refresh();
         },
@@ -8003,7 +8146,7 @@ ${MENU_CSS}`);
       threshold: { type: "range", label: "Ab Fortschritt", min: 10, max: 100, step: 5, unit: "%", default: 90 }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let marked = 0;
       ctx.css(`
 [${ATTR2}="dim"] { opacity: var(--ytx-dim-opacity, .35) !important; }
@@ -8016,9 +8159,9 @@ ${MENU_CSS}`);
         marked = 0;
         if (ctx.nav.page === "playlist") {
           for (const it of readPlaylist().items) {
-            const on = it.percent != null && it.percent >= s2.threshold;
+            const on = it.percent != null && it.percent >= s.threshold;
             if (on) {
-              it.wrapper.setAttribute(ATTR2, s2.mode);
+              it.wrapper.setAttribute(ATTR2, s.mode);
               marked++;
             } else if (it.wrapper.hasAttribute(ATTR2)) it.wrapper.removeAttribute(ATTR2);
           }
@@ -8028,7 +8171,7 @@ ${MENU_CSS}`);
           const els = playlistPanel3.itemElements();
           els.forEach((el, i) => {
             const it = d.items[i];
-            const on = it && !it.selected && it.percent != null && it.percent >= s2.threshold;
+            const on = it && !it.selected && it.percent != null && it.percent >= s.threshold;
             if (on) {
               el.setAttribute(ATTR2, "dim");
               marked++;
@@ -8040,7 +8183,7 @@ ${MENU_CSS}`);
         onSweep: run2,
         onPage: run2,
         update(next) {
-          s2 = next;
+          s = next;
           clearAll();
           run2();
         },
@@ -8096,7 +8239,7 @@ ${MENU_CSS}`);
       loadBeforeSort: { type: "toggle", label: "Vor dem Sortieren alle Einträge laden", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let key2 = "";
       let applied = 0;
       ctx.css(`
@@ -8125,7 +8268,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
       const select2 = h("select", { class: "ytx-btn ytx-small", title: "Anzeige sortieren", style: { paddingRight: "8px" } }, SORTS.map(([v, l]) => h("option", { value: v, text: l })));
       select2.addEventListener("change", async () => {
         key2 = select2.value;
-        if (key2 && s2.loadBeforeSort && !readPlaylist().complete) {
+        if (key2 && s.loadBeforeSort && !readPlaylist().complete) {
           select2.disabled = true;
           toast("Lade alle Einträge zum Sortieren …");
           await loadAll();
@@ -8153,7 +8296,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           if (key2 && !isLoading()) apply();
         },
         update(next) {
-          s2 = next;
+          s = next;
         },
         dispose() {
           reset();
@@ -8191,7 +8334,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
       autoLoad: { type: "toggle", label: "Beim Suchen große Playlists komplett nachladen", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       const q2 = { page: "", panel: "" };
       const stats2 = { page: null, panel: null };
       ctx.css(`[${ATTR3}] { display: none !important; }`);
@@ -8244,7 +8387,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
         return wrap;
       }
       const autoLoad = debounce(async () => {
-        if (!s2.autoLoad || !q2.page || isLoading()) return;
+        if (!s.autoLoad || !q2.page || isLoading()) return;
         const d = readPlaylist();
         if (d.complete) return;
         await loadAll(() => refresh("page"));
@@ -8295,7 +8438,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           }
         },
         update(next) {
-          s2 = next;
+          s = next;
         },
         dispose() {
           clearHidden();
@@ -8317,24 +8460,19 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
     const d = new Date(ts);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-  function startOfDay(ts) {
-    const d = new Date(ts);
-    d.setHours(0, 0, 0, 0);
-    return d.getTime();
-  }
   function createSession(p, now, device = null) {
     return { id: `${now}-${p.videoId}`, videoId: p.videoId, kind: p.kind, title: p.title, channel: p.channel, category: p.category || null, device, startedAt: now, endedAt: now, day: dayKey2(now), wallSec: 0, maxPos: 0, durationSec: Math.round(p.dur || 0) };
   }
-  function tickSession(s2, p, dtSec, now) {
-    if (p.playing && !p.ad) s2.wallSec += dtSec;
-    s2.maxPos = Math.max(s2.maxPos, p.pos || 0);
-    if (p.dur) s2.durationSec = Math.round(p.dur);
-    if (!s2.title && p.title) s2.title = p.title;
-    if (!s2.channel?.name && p.channel?.name) s2.channel = p.channel;
-    if (!s2.category && p.category) s2.category = p.category;
-    s2.endedAt = now;
-    s2.percent = s2.durationSec ? Math.min(1, s2.maxPos / s2.durationSec) : null;
-    return s2;
+  function tickSession(s, p, dtSec, now) {
+    if (p.playing && !p.ad) s.wallSec += dtSec;
+    s.maxPos = Math.max(s.maxPos, p.pos || 0);
+    if (p.dur) s.durationSec = Math.round(p.dur);
+    if (!s.title && p.title) s.title = p.title;
+    if (!s.channel?.name && p.channel?.name) s.channel = p.channel;
+    if (!s.category && p.category) s.category = p.category;
+    s.endedAt = now;
+    s.percent = s.durationSec ? Math.min(1, s.maxPos / s.durationSec) : null;
+    return s;
   }
   function reminderDue({ todaySec, streakSec, limitMin, breakMin, remindEveryMin, state: state2 }) {
     if (limitMin > 0 && !state2.limitOff && todaySec >= limitMin * 60) {
@@ -8343,41 +8481,6 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
     }
     if (breakMin > 0 && streakSec >= breakMin * 60 && (state2.breakAt == null || streakSec >= state2.breakAt + breakMin * 60)) return { kind: "break", mark: streakSec };
     return null;
-  }
-  function add(map, key2, init2, sec) {
-    const v = map.get(key2) || { ...init2, sec: 0, count: 0 };
-    v.sec += sec;
-    v.count++;
-    map.set(key2, v);
-  }
-  function watchStats(views, { from, to, now = Date.now(), days = 7, limit = 10 }) {
-    const list = views.filter((v) => v.startedAt >= from && v.startedAt < to && v.wallSec > 0);
-    const byDay = /* @__PURE__ */ new Map();
-    for (let i = days - 1; i >= 0; i--) byDay.set(dayKey2(startOfDay(now) - i * DAY3), 0);
-    const channels = /* @__PURE__ */ new Map();
-    const videos = /* @__PURE__ */ new Map();
-    let total = 0;
-    let shorts = 0;
-    for (const v of list) {
-      total += v.wallSec;
-      if (v.kind === "short") shorts += v.wallSec;
-      if (byDay.has(v.day)) byDay.set(v.day, byDay.get(v.day) + v.wallSec);
-      const ck = v.channel?.id || v.channel?.name || "?";
-      add(channels, ck, { name: v.channel?.name || "Unbekannt", id: v.channel?.id || null }, v.wallSec);
-      add(videos, v.videoId, { videoId: v.videoId, title: v.title, channel: v.channel?.name || "", kind: v.kind }, v.wallSec);
-    }
-    const top2 = (m) => [...m.values()].sort((a, b) => b.sec - a.sec).slice(0, limit);
-    const activeDays = [...byDay.values()].filter((x) => x > 0).length;
-    return {
-      total,
-      shorts,
-      videos: videos.size,
-      avgPerDay: days ? total / days : 0,
-      activeDays,
-      byDay: [...byDay.entries()].map(([day, sec]) => ({ day, sec })),
-      topChannels: top2(channels),
-      topVideos: top2(videos)
-    };
   }
 
   // src/features/youtube/watchtime/index.js
@@ -8408,23 +8511,24 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
   };
   var watchtime_default = {
     id: "watch.time",
-    label: "Schauzeit & Tageslimit",
+    label: "Schauzeit",
     group: "Wohlbefinden",
-    description: "Misst lokal, wie lange Videos wirklich laufen (Werbung zählt nicht). „Heute: 42 min“ oben rechts, sanfte Erinnerung beim Tageslimit und nach langem Schauen am Stück. Statistik im Tab „Schauzeit“",
+    description: "Misst lokal, wie lange Videos wirklich laufen (Werbung zählt nicht). „Heute: 42 min“ oben rechts, Statistik unter „Medienzeit“. Auf Wunsch mit Tageslimit und Erinnerung an Pausen",
     stability: "mittel-hoch",
     anchors: ["top.buttons"],
     settings: {
       record: { type: "toggle", label: "Schauzeit aufzeichnen", default: true },
       showToday: { type: "toggle", label: "„Heute: …“ in der Kopfzeile", default: true },
-      limitMinutes: { type: "range", label: "Tageslimit (Minuten, 0 = aus)", min: 0, max: 480, step: 15, default: 120 },
-      remindEveryMinutes: { type: "range", label: "Nach dem Limit erneut erinnern alle (Minuten)", min: 5, max: 60, step: 5, default: 15 },
-      breakMinutes: { type: "range", label: "Pausen-Erinnerung nach (Minuten am Stück, 0 = aus)", min: 0, max: 240, step: 15, default: 60 },
-      pauseAtLimit: { type: "toggle", label: "Beim Tageslimit Video anhalten", default: false },
+      limitOn: { type: "toggle", label: "Tageslimit und Pausen-Erinnerung", default: false },
+      limitMinutes: { needs: "limitOn", type: "range", label: "Tageslimit (Minuten, 0 = aus)", min: 0, max: 480, step: 15, default: 120 },
+      remindEveryMinutes: { needs: "limitOn", type: "range", label: "Nach dem Limit erneut erinnern alle (Minuten)", min: 5, max: 60, step: 5, default: 15 },
+      breakMinutes: { needs: "limitOn", type: "range", label: "Pausen-Erinnerung nach (Minuten am Stück, 0 = aus)", min: 0, max: 240, step: 15, default: 60 },
+      pauseAtLimit: { needs: "limitOn", type: "toggle", label: "Beim Tageslimit Video anhalten", default: false },
       countShorts: { type: "toggle", label: "Shorts mitzählen", default: true },
       retentionDays: { type: "range", label: "Aufbewahren (Tage)", min: 30, max: 730, step: 30, default: 365 }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       const db3 = ytDb();
       const st = { session: null, day: dayKey2(Date.now()), todayBase: 0, lastTick: Date.now(), lastSave: 0, streak: 0, lastPlayAt: 0, remind: freshRemind(), error: null, saved: 0 };
       st.remind = loadRemind(st.day);
@@ -8446,7 +8550,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
         id: "top.watchtime",
         anchor: "top.buttons",
         position: "prepend",
-        when: () => s2.showToday && s2.record,
+        when: () => s.showToday && s.record,
         create: () => {
           const b = button({ label: "Heute –", small: true, title: "Schauzeit heute (ytx)", onClick: () => {
             const panel = pageWindow.__ytx?.panel;
@@ -8462,7 +8566,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           const text = innerWidth < 520 ? `⏱ ${t}` : `Heute ${t}`;
           const label = node.querySelector(".ytx-label");
           if (label && label.textContent !== text) label.textContent = text;
-          const over = s2.limitMinutes > 0 && sec >= s2.limitMinutes * 60;
+          const over = s.limitOn && s.limitMinutes > 0 && sec >= s.limitMinutes * 60;
           node.style.color = over ? "var(--yt-sys-color-baseline--call-to-action, #3ea6ff)" : "";
         }
       });
@@ -8474,18 +8578,18 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
       const remind = (kind) => {
         closeCard();
         const sec = todaySec();
-        const paused = kind === "limit" && s2.pauseAtLimit;
+        const paused = kind === "limit" && s.pauseAtLimit;
         if (paused) pauseActive3();
-        const title2 = kind === "limit" ? "Tageslimit erreicht" : "Zeit für eine kurze Pause?";
-        const text = kind === "limit" ? `Du hast heute schon ${formatDuration(sec)} geschaut (Limit ${formatDuration(s2.limitMinutes * 60)}).${paused ? " Das Video ist angehalten." : ""}` : `Du schaust seit ${formatDuration(st.streak)} am Stück.`;
+        const title = kind === "limit" ? "Tageslimit erreicht" : "Zeit für eine kurze Pause?";
+        const text = kind === "limit" ? `Du hast heute schon ${formatDuration(sec)} geschaut (Limit ${formatDuration(s.limitMinutes * 60)}).${paused ? " Das Video ist angehalten." : ""}` : `Du schaust seit ${formatDuration(st.streak)} am Stück.`;
         const actions2 = h("div", { class: "ytx-row" });
         if (!paused) actions2.append(button({ label: "Video anhalten", small: true, onClick: () => {
           pauseActive3();
           closeCard();
         } }));
         if (kind === "limit") {
-          const keep = (change2) => () => {
-            change2(st.remind);
+          const keep = (change) => () => {
+            change(st.remind);
             saveRemind(st.day, st.remind);
             if (paused) playActive3();
             closeCard();
@@ -8493,7 +8597,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           actions2.append(button({ label: "+1 Stunde", small: true, onClick: keep((r) => r.limitNext = todaySec() + 3600) }));
           actions2.append(button({ label: "Heute ignorieren", small: true, onClick: keep((r) => r.limitOff = true) }));
         } else actions2.append(button({ label: "Weiter", small: true, onClick: closeCard }));
-        card = h("div", { class: "ytx-wt-card", role: "status", "data-ytx-own": "" }, h("b", { text: title2 }), h("div", { text }), actions2);
+        card = h("div", { class: "ytx-wt-card", role: "status", "data-ytx-own": "" }, h("b", { text: title }), h("div", { text }), actions2);
         document.body.append(card);
       };
       ctx.css(`.ytx-wt-card { position: fixed; z-index: 2400; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(420px, 92vw); box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px;
@@ -8513,9 +8617,9 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           st.remind = freshRemind();
           saveRemind(day, st.remind);
         }
-        if (!s2.record) return;
+        if (!s.record) return;
         let p = activePlayback3();
-        if (p && p.kind === "short" && !s2.countShorts) p = null;
+        if (p && p.kind === "short" && !s.countShorts) p = null;
         if (st.session && (!p || p.videoId !== st.session.videoId)) {
           save3(st.session);
           st.todayBase += st.session.wallSec;
@@ -8536,7 +8640,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           st.streak = 0;
           st.remind.breakAt = null;
         }
-        const due = reminderDue({ todaySec: todaySec(), streakSec: st.streak, limitMin: s2.limitMinutes, breakMin: s2.breakMinutes, remindEveryMin: s2.remindEveryMinutes, state: st.remind });
+        const due = reminderDue({ todaySec: todaySec(), streakSec: st.streak, limitMin: s.limitOn ? s.limitMinutes : 0, breakMin: s.limitOn ? s.breakMinutes : 0, remindEveryMin: s.remindEveryMinutes, state: st.remind });
         if (due) {
           if (due.kind === "limit") {
             st.remind.limitAt = due.mark;
@@ -8549,7 +8653,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
       const timer3 = setInterval(tick2, 1e3);
       const badgeTimer = setInterval(() => badge2.refresh(), 1e4);
       const offHide = listen(window, "pagehide", () => save3(st.session));
-      const prune = () => db3.deleteWhere("views", "startedAt", IDBKeyRange.upperBound(Date.now() - s2.retentionDays * DAY3)).catch(() => {
+      const prune = () => db3.deleteWhere("views", "startedAt", IDBKeyRange.upperBound(Date.now() - s.retentionDays * DAY3)).catch(() => {
       });
       const pruneTimer = setTimeout(prune, 2e4);
       const inst = {
@@ -8560,7 +8664,8 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
         state: st,
         remind,
         update(next) {
-          s2 = next;
+          s = next;
+          if (!s.limitOn) closeCard();
           badge2.refresh();
         },
         dispose() {
@@ -8574,10 +8679,10 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           if (current === inst) current = null;
         },
         health() {
-          if (!s2.record) return { status: "skip", detail: "Aufzeichnung aus" };
+          if (!s.record) return { status: "skip", detail: "Aufzeichnung aus" };
           if (st.error) return { status: "fail", detail: `Speichern: ${st.error}` };
           const p = st.session;
-          return { status: "ok", detail: `heute ${formatDuration(todaySec())}${p ? ` · läuft: ${p.title || p.videoId} (${Math.round(p.wallSec)} s)` : ""} · am Stück ${Math.round(st.streak / 60)} min${s2.limitMinutes ? ` · Limit ${s2.limitMinutes} min` : ""}` };
+          return { status: "ok", detail: `heute ${formatDuration(todaySec())}${p ? ` · läuft: ${p.title || p.videoId} (${Math.round(p.wallSec)} s)` : ""} · am Stück ${Math.round(st.streak / 60)} min${s.limitMinutes ? ` · Limit ${s.limitMinutes} min` : ""}` };
         }
       };
       current = inst;
@@ -8599,7 +8704,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
       speedAdjusted: { type: "toggle", label: "Geschwindigkeit berücksichtigen", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let lastText = "";
       const text = () => {
         const p = player();
@@ -8609,10 +8714,10 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
         const dur = p.getDuration?.() || 0;
         const cur = p.getCurrentTime?.() || 0;
         if (!dur) return "";
-        const r = s2.speedAdjusted ? p.getPlaybackRate?.() || 1 : 1;
+        const r = s.speedAdjusted ? p.getPlaybackRate?.() || 1 : 1;
         const left = Math.max(0, (dur - cur) / r);
         const end = formatTimeOfDay(new Date(Date.now() + left * 1e3));
-        return `${s2.showRemaining ? ` · −${clock(left)}` : ""} · endet ${end}`;
+        return `${s.showRemaining ? ` · −${clock(left)}` : ""} · endet ${end}`;
       };
       const m = ctx.mount({
         id: "player.endsAt",
@@ -8636,7 +8741,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
       const off2 = listen(document, "ratechange", () => m.refresh(), true);
       return {
         update(next) {
-          s2 = next;
+          s = next;
           lastText = "";
           m.refresh();
         },
@@ -8661,7 +8766,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
       withTime: { type: "toggle", label: "Mit Uhrzeit", default: false }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let shown = "";
       const m = ctx.mount({
         id: "watch.publishDate",
@@ -8673,14 +8778,14 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
           const pr = watch3.playerResponse();
           if (pr?.videoDetails?.videoId !== ctx.nav.videoId) return;
           const iso = watch3.publishDate(pr);
-          const t = iso ? `Veröffentlicht am ${formatDate(iso, s2.withTime && /T/.test(iso))}` : "";
+          const t = iso ? `Veröffentlicht am ${formatDate(iso, s.withTime && /T/.test(iso))}` : "";
           if (t !== shown) node.textContent = shown = t;
         }
       });
       return {
         onVideo: () => m.refresh(),
         update(next) {
-          s2 = next;
+          s = next;
           shown = "";
           m.refresh();
         },
@@ -8702,7 +8807,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
     },
     hotkeys: [["info.linkHere", "Link an aktueller Stelle kopieren", "Alt+L"]],
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       const meta = () => {
         const pr = watch3.playerResponse();
         const vd = pr?.videoDetails || {};
@@ -8713,7 +8818,7 @@ ${playlistPage3.dragHandles} { visibility: hidden !important; }
         if (await ctx.copyText(text)) toast(`${what} kopiert`);
         else textDialog(what, text);
       };
-      const link = (title2, sec) => s2.linkFormat === "markdown" ? `[${title2}](${videoLink(meta().id, sec)})` : videoLink(meta().id, sec);
+      const link = (title, sec) => s.linkFormat === "markdown" ? `[${title}](${videoLink(meta().id, sec)})` : videoLink(meta().id, sec);
       const chaptersText = (md) => {
         const m = meta();
         const ch = watch3.chapters();
@@ -8753,7 +8858,7 @@ ${chaptersText(true)}
       });
       return {
         update(next) {
-          s2 = next;
+          s = next;
         },
         dispose: () => mt.destroy(),
         health: () => mt.ok ? { status: "ok", detail: `${watch3.chapters().length} Kapitel erkannt` } : { status: "warn", detail: "Aktionsleiste nicht gefunden" }
@@ -8774,7 +8879,7 @@ ${chaptersText(true)}
       doneLabel: { type: "toggle", label: "Ab 95 % „✓ gesehen“ zeigen", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let count = 0;
       const run2 = () => {
         count = 0;
@@ -8783,11 +8888,11 @@ ${chaptersText(true)}
           const thumb = bar.closest("ytd-thumbnail, yt-thumbnail-view-model, ytm-thumbnail-cover, ytm-compact-thumbnail");
           if (!thumb) continue;
           let badge2 = thumb.querySelector(":scope > .ytx-badge");
-          if (pct3 == null || pct3 < s2.min) {
+          if (pct3 == null || pct3 < s.min) {
             badge2?.remove();
             continue;
           }
-          const text = s2.doneLabel && pct3 >= 95 ? "✓ gesehen" : `${pct3} %`;
+          const text = s.doneLabel && pct3 >= 95 ? "✓ gesehen" : `${pct3} %`;
           if (!badge2) {
             badge2 = h("span", { class: "ytx-badge", "data-ytx-own": "" });
             if (getComputedStyle(thumb).position === "static") thumb.style.position = "relative";
@@ -8800,7 +8905,7 @@ ${chaptersText(true)}
       return {
         onSweep: run2,
         update(next) {
-          s2 = next;
+          s = next;
           run2();
         },
         dispose() {
@@ -8832,7 +8937,7 @@ ${chaptersText(true)}
       labels: { type: "toggle", label: "Beschriftung zeigen", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let missing = [];
       let m = null;
       const clickOriginal = (id) => {
@@ -8845,14 +8950,14 @@ ${chaptersText(true)}
         m?.destroy();
         m = ctx.mount({
           id: "proxy.buttons",
-          anchor: s2.placement,
-          position: s2.placement === "player.rightControls" ? "prepend" : "append",
+          anchor: s.placement,
+          position: s.placement === "player.rightControls" ? "prepend" : "append",
           when: () => ctx.nav.page === "watch",
           create: () => {
-            const row2 = h("div", { style: { display: "inline-flex", gap: "6px", alignItems: "center", margin: s2.placement === "watch.titleRow" ? "8px 0" : "0 6px" } });
+            const row2 = h("div", { style: { display: "inline-flex", gap: "6px", alignItems: "center", margin: s.placement === "watch.titleRow" ? "8px 0" : "0 6px" } });
             for (const [id, label, icon2] of PROXY) {
-              if (!s2.buttons.includes(id)) continue;
-              const b = button({ label: s2.labels ? label : "", icon: icon2, small: true, title: label, onClick: () => clickOriginal(id) });
+              if (!s.buttons.includes(id)) continue;
+              const b = button({ label: s.labels ? label : "", icon: icon2, small: true, title: label, onClick: () => clickOriginal(id) });
               b.dataset.proxy = id;
               row2.append(b);
             }
@@ -8871,7 +8976,7 @@ ${chaptersText(true)}
       build();
       return {
         update(next) {
-          s2 = next;
+          s = next;
           build();
         },
         dispose: () => m?.destroy(),
@@ -8960,7 +9065,7 @@ ${chaptersText(true)}
     filters: { pages: FILTER_PAGES, CARD_SELECTORS, CARD_PARENT, readCard, activePageRoots },
     channels: { channelRefOf, channelPageInfo, subscribedChannels },
     playback: { activePlayback, pauseActive, playActive },
-    panelTabs: ["display", "look", "layout", "behavior", "filters", "features", "subGroups", "watchStats", "stats", "profiles", "diagnose"],
+    panelTabs: ["display", "look", "layout", "behavior", "filters", "features", "subGroups", "watchStats", "musicStats", "stats", "profiles", "diagnose"],
     boot() {
       initTimedtextCapture();
       bootHashTokens(() => document.documentElement.hasAttribute("dark"), "youtube");
@@ -9327,7 +9432,7 @@ ${chaptersText(true)}
     return { artists, album, year, owner };
   }
   function splitArtistNames(text) {
-    return String(text || "").split(/\s*(?:,|&| und | and | x | feat\.? | ft\.? )\s*/i).map((s2) => s2.trim()).filter(Boolean);
+    return String(text || "").split(/\s*(?:,|&| und | and | x | feat\.? | ft\.? )\s*/i).map((s) => s.trim()).filter(Boolean);
   }
   var flexRuns = (r, i) => r.flexColumns?.[i]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs || [];
   var fixedText = (r) => (r.fixedColumns || []).map((c) => runsText2(c.musicResponsiveListItemFixedColumnRenderer?.text)).join(" ");
@@ -9337,7 +9442,7 @@ ${chaptersText(true)}
   }
   function parseListItem(r) {
     if (!r) return null;
-    const title2 = runsText2({ runs: flexRuns(r, 0) });
+    const title = runsText2({ runs: flexRuns(r, 0) });
     const videoId = r.playlistItemData?.videoId || flexRuns(r, 0)[0]?.navigationEndpoint?.watchEndpoint?.videoId || null;
     const playEp = r.overlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer?.playNavigationEndpoint;
     const vType = videoTypeOf(playEp) || videoTypeOf(flexRuns(r, 0)[0]?.navigationEndpoint);
@@ -9345,7 +9450,7 @@ ${chaptersText(true)}
     const by = parseByline(allRuns);
     const thumbnail = thumbOf(r);
     if (videoId) {
-      if (vType === "PODCAST_EPISODE") return { type: "episode", videoId, title: title2, thumbnail };
+      if (vType === "PODCAST_EPISODE") return { type: "episode", videoId, title, thumbnail };
       const durationSec = parseDuration(fixedText(r)) ?? parseDuration(runsText2({ runs: allRuns.filter((x) => /^\d+:\d{2}/.test(x.text || "")) }));
       if (!by.artists.length) {
         const plain = runsText2({ runs: flexRuns(r, 1) });
@@ -9354,7 +9459,7 @@ ${chaptersText(true)}
       return {
         type: vType === "OMV" || vType === "UGC" ? "video" : "song",
         videoId,
-        title: title2,
+        title,
         artists: by.artists,
         album: by.album,
         year: by.year,
@@ -9368,36 +9473,36 @@ ${chaptersText(true)}
     const id = ep?.browseEndpoint?.browseId;
     const pt = pageTypeOf(ep);
     if (!id) return null;
-    if (pt === "ARTIST") return { type: "artist", id, name: title2, thumbnail };
-    if (pt === "ALBUM") return { type: "album", id, title: title2, artists: by.artists, year: by.year, thumbnail };
-    if (pt === "PLAYLIST") return { type: "playlist", id: id.replace(/^VL/, ""), title: title2, owner: by.owner, editorial: !by.owner, thumbnail };
-    if (pt === "PODCAST_SHOW_DETAIL_PAGE") return { type: "podcast", id, title: title2, thumbnail };
-    if (pt === "USER_CHANNEL") return { type: "profile", id, name: title2, thumbnail };
-    return { type: "other", id, title: title2, pageType: pt };
+    if (pt === "ARTIST") return { type: "artist", id, name: title, thumbnail };
+    if (pt === "ALBUM") return { type: "album", id, title, artists: by.artists, year: by.year, thumbnail };
+    if (pt === "PLAYLIST") return { type: "playlist", id: id.replace(/^VL/, ""), title, owner: by.owner, editorial: !by.owner, thumbnail };
+    if (pt === "PODCAST_SHOW_DETAIL_PAGE") return { type: "podcast", id, title, thumbnail };
+    if (pt === "USER_CHANNEL") return { type: "profile", id, name: title, thumbnail };
+    return { type: "other", id, title, pageType: pt };
   }
   function parseTwoRow(r) {
     if (!r) return null;
     const ep = r.navigationEndpoint;
-    const title2 = runsText2(r.title);
+    const title = runsText2(r.title);
     const subRuns = r.subtitle?.runs || [];
     const by = parseByline(subRuns);
     const thumbnail = thumbOf(r);
     if (ep?.watchEndpoint?.videoId) {
       const vType = videoTypeOf(ep);
-      return { type: vType === "ATV" ? "song" : "video", videoId: ep.watchEndpoint.videoId, title: title2, artists: by.artists, album: by.album, year: by.year, videoType: vType || null, thumbnail };
+      return { type: vType === "ATV" ? "song" : "video", videoId: ep.watchEndpoint.videoId, title, artists: by.artists, album: by.album, year: by.year, videoType: vType || null, thumbnail };
     }
     const id = ep?.browseEndpoint?.browseId;
     const pt = pageTypeOf(ep);
     if (!id) return null;
-    if (pt === "ARTIST") return { type: "artist", id, name: title2, subtitle: runsText2(r.subtitle), thumbnail };
+    if (pt === "ARTIST") return { type: "artist", id, name: title, subtitle: runsText2(r.subtitle), thumbnail };
     if (pt === "ALBUM") {
-      const parts = runsText2(r.subtitle).split("•").map((s2) => s2.trim()).filter(Boolean);
+      const parts = runsText2(r.subtitle).split("•").map((s) => s.trim()).filter(Boolean);
       const kind = parts.length > 1 && !YEAR.test(parts[0]) ? parts[0] : "Album";
-      return { type: "album", id, title: title2, kind, year: by.year ?? firstYear(parts), artists: by.artists, thumbnail };
+      return { type: "album", id, title, kind, year: by.year ?? firstYear(parts), artists: by.artists, thumbnail };
     }
-    if (pt === "PLAYLIST") return { type: "playlist", id: id.replace(/^VL/, ""), title: title2, owner: by.owner, editorial: !by.owner && !subRuns.some((x) => x.navigationEndpoint), subtitle: runsText2(r.subtitle), thumbnail };
-    if (pt === "PODCAST_SHOW_DETAIL_PAGE") return { type: "podcast", id, title: title2, thumbnail };
-    return { type: "other", id, title: title2, pageType: pt };
+    if (pt === "PLAYLIST") return { type: "playlist", id: id.replace(/^VL/, ""), title, owner: by.owner, editorial: !by.owner && !subRuns.some((x) => x.navigationEndpoint), subtitle: runsText2(r.subtitle), thumbnail };
+    if (pt === "PODCAST_SHOW_DETAIL_PAGE") return { type: "podcast", id, title, thumbnail };
+    return { type: "other", id, title, pageType: pt };
   }
   var firstYear = (parts) => {
     const y = parts.find((p) => YEAR.test(p));
@@ -9415,9 +9520,9 @@ ${chaptersText(true)}
   }
   function parseShelves(data2) {
     const out = [];
-    for (const s2 of sectionsOf(data2)) {
-      const key2 = Object.keys(s2)[0];
-      const v = s2[key2];
+    for (const s of sectionsOf(data2)) {
+      const key2 = Object.keys(s)[0];
+      const v = s[key2];
       const head = v?.header?.musicCarouselShelfBasicHeaderRenderer;
       const items = (v?.contents || []).map(parseItem).filter(Boolean);
       out.push({
@@ -9442,7 +9547,7 @@ ${chaptersText(true)}
         else if (it.type === "artist") artist.similar.push(it);
       }
     }
-    if (!artist.id) artist.id = artist.topSongs.flatMap((s2) => s2.artists).find((a) => a.name === artist.name)?.id || null;
+    if (!artist.id) artist.id = artist.topSongs.flatMap((s) => s.artists).find((a) => a.name === artist.name)?.id || null;
     for (const r of artist.releases) if (!r.artists.length && artist.id) r.artists = [{ id: artist.id, name: artist.name }];
     return artist;
   }
@@ -9455,16 +9560,16 @@ ${chaptersText(true)}
     const h2 = responsiveHeader(data2) || {};
     const pageType = (params.browseEndpointContextSupportedConfigs ? JSON.parse(params.browseEndpointContextSupportedConfigs)?.browseEndpointContextMusicConfig?.pageType : "")?.replace("MUSIC_PAGE_TYPE_", "") || "";
     const straps = parseByline(h2.straplineTextOne?.runs || []);
-    const subParts = runsText2(h2.subtitle).split("•").map((s2) => s2.trim());
+    const subParts = runsText2(h2.subtitle).split("•").map((s) => s.trim());
     const tracks = [];
     const related = [];
-    for (const s2 of sectionsOf(data2)) {
-      const v = s2.musicShelfRenderer || s2.musicPlaylistShelfRenderer;
+    for (const s of sectionsOf(data2)) {
+      const v = s.musicShelfRenderer || s.musicPlaylistShelfRenderer;
       if (v) for (const it of v.contents || []) {
         const p = parseItem(it);
         if (p && (p.type === "song" || p.type === "video")) tracks.push(p);
       }
-      if (s2.musicCarouselShelfRenderer) related.push(...(s2.musicCarouselShelfRenderer.contents || []).map(parseItem).filter(Boolean));
+      if (s.musicCarouselShelfRenderer) related.push(...(s.musicCarouselShelfRenderer.contents || []).map(parseItem).filter(Boolean));
     }
     const artists = straps.artists;
     const year = firstYear(subParts) ?? straps.year;
@@ -9492,14 +9597,14 @@ ${chaptersText(true)}
   }
   function parseSearchPage(data2) {
     const out = { songs: [], videos: [], artists: [], albums: [], playlists: [], podcasts: [], top: null };
-    for (const s2 of sectionsOf(data2)) {
-      if (s2.musicCardShelfRenderer) {
-        const c = s2.musicCardShelfRenderer;
+    for (const s of sectionsOf(data2)) {
+      if (s.musicCardShelfRenderer) {
+        const c = s.musicCardShelfRenderer;
         const ep = c.title?.runs?.[0]?.navigationEndpoint;
         out.top = { title: runsText2(c.title), subtitle: runsText2(c.subtitle), id: ep?.browseEndpoint?.browseId || ep?.watchEndpoint?.videoId || null, pageType: pageTypeOf(ep) };
         continue;
       }
-      const v = s2.itemSectionRenderer || s2.musicShelfRenderer;
+      const v = s.itemSectionRenderer || s.musicShelfRenderer;
       for (const it of v?.contents || []) {
         const p = parseItem(it);
         if (!p) continue;
@@ -9594,8 +9699,8 @@ ${chaptersText(true)}
     }
     const ep = d?.header?.musicCarouselShelfBasicHeaderRenderer?.moreContentButton?.buttonRenderer?.navigationEndpoint;
     if (/immersive/i.test(ep?.browseEndpoint?.browseId || "")) return "samples";
-    const top2 = Object.entries(counts2).sort((a, b) => b[1] - a[1])[0];
-    return top2 ? top2[0] : null;
+    const top = Object.entries(counts2).sort((a, b) => b[1] - a[1])[0];
+    return top ? top[0] : null;
   }
   var tagRules2 = [
     {
@@ -9684,8 +9789,8 @@ ${chaptersText(true)}
       label: "Player-Tabs",
       run() {
         const tabs = qsa("ytmusic-player-page tp-yt-paper-tab");
-        const page = document.querySelector("ytmusic-player-page");
-        const st = page?.polymerController?.store?.getState?.() || document.querySelector("ytmusic-app")?.polymerController?.store?.getState?.();
+        const page2 = document.querySelector("ytmusic-player-page");
+        const st = page2?.polymerController?.store?.getState?.() || document.querySelector("ytmusic-app")?.polymerController?.store?.getState?.();
         const data2 = st?.playerPage?.playerPageTabs || [];
         let n = 0;
         tabs.forEach((el, i) => {
@@ -9919,37 +10024,37 @@ ytmusic-inline-badge-renderer yt-icon { color: ${dim} !important; }`);
       id: "compact",
       label: "Kompakt",
       pages: ["home", "explore", "artist", "library"],
-      css: (s2) => `
-${s2} ytmusic-carousel ytmusic-two-row-item-renderer:not([aspect-ratio*="16_9"]) { width: 140px !important; }
-${s2} ytmusic-carousel ytmusic-two-row-item-renderer #item-thumbnail, ${s2} ytmusic-carousel ytmusic-two-row-item-renderer ytmusic-thumbnail-renderer { width: 140px !important; height: 140px !important; }
-${s2} ytmusic-carousel-shelf-renderer { margin-bottom: 20px !important; }
-${s2} ytmusic-responsive-list-item-renderer { min-height: 44px !important; }`
+      css: (s) => `
+${s} ytmusic-carousel ytmusic-two-row-item-renderer:not([aspect-ratio*="16_9"]) { width: 140px !important; }
+${s} ytmusic-carousel ytmusic-two-row-item-renderer #item-thumbnail, ${s} ytmusic-carousel ytmusic-two-row-item-renderer ytmusic-thumbnail-renderer { width: 140px !important; height: 140px !important; }
+${s} ytmusic-carousel-shelf-renderer { margin-bottom: 20px !important; }
+${s} ytmusic-responsive-list-item-renderer { min-height: 44px !important; }`
     },
     {
       id: "list",
       label: "Listen statt Karussells",
       pages: ["home", "explore"],
-      css: (s2) => `
-${s2} ytmusic-carousel-shelf-renderer ytmusic-carousel #items { display: flex !important; flex-wrap: wrap !important; gap: 12px !important; transform: none !important; }
-${s2} ytmusic-carousel-shelf-renderer ytmusic-carousel { overflow: visible !important; }
-${s2} ytmusic-carousel-shelf-renderer #next-items-button, ${s2} ytmusic-carousel-shelf-renderer #previous-items-button { display: none !important; }`
+      css: (s) => `
+${s} ytmusic-carousel-shelf-renderer ytmusic-carousel #items { display: flex !important; flex-wrap: wrap !important; gap: 12px !important; transform: none !important; }
+${s} ytmusic-carousel-shelf-renderer ytmusic-carousel { overflow: visible !important; }
+${s} ytmusic-carousel-shelf-renderer #next-items-button, ${s} ytmusic-carousel-shelf-renderer #previous-items-button { display: none !important; }`
     },
     {
       id: "lyricsFocus",
       label: "Songtext groß",
       pages: ["watch"],
-      css: (s2) => `
-${s2} ytmusic-player-page #side-panel { flex: 1 1 60% !important; max-width: none !important; }
-${s2} ytmusic-player-page #main-panel { flex: 1 1 40% !important; }
-${s2} ytmusic-player-page ytmusic-description-shelf-renderer .description { font-size: 22px !important; line-height: 1.6 !important; }`
+      css: (s) => `
+${s} ytmusic-player-page #side-panel { flex: 1 1 60% !important; max-width: none !important; }
+${s} ytmusic-player-page #main-panel { flex: 1 1 40% !important; }
+${s} ytmusic-player-page ytmusic-description-shelf-renderer .description { font-size: 22px !important; line-height: 1.6 !important; }`
     },
     {
       id: "queueWide",
       label: "Warteschlange breit",
       pages: ["watch"],
-      css: (s2) => `
-${s2} ytmusic-player-page #side-panel { flex: 1 1 55% !important; max-width: none !important; }
-${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
+      css: (s) => `
+${s} ytmusic-player-page #side-panel { flex: 1 1 55% !important; max-width: none !important; }
+${s} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     }
   ];
   var presetById3 = Object.fromEntries(layoutPresets2.map((p) => [p.id, p]));
@@ -10032,7 +10137,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     if (/^\/@[^/]+\/?$/.test(p)) return "artist";
     const id = browseIdFromUrl(href);
     if (id) {
-      for (const [re, page] of BROWSE_PAGES) if (re.test(id)) return page;
+      for (const [re, page2] of BROWSE_PAGES) if (re.test(id)) return page2;
     }
     return "other";
   }
@@ -10049,8 +10154,8 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   var appEl = () => document.querySelector("ytmusic-app");
   function appStore() {
     try {
-      const s2 = appEl()?.polymerController?.store;
-      return s2 && typeof s2.getState === "function" ? s2 : null;
+      const s = appEl()?.polymerController?.store;
+      return s && typeof s.getState === "function" ? s : null;
     } catch {
       return null;
     }
@@ -10180,8 +10285,8 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     const content = st?.playerPage?.playerPageTabsContent?.[id];
     if (!content) return null;
     const sections = content?.contents?.sectionListRenderer?.contents || [];
-    for (const s2 of sections) {
-      const timed = s2.musicTimedLyricsRenderer || s2.timedLyricsRenderer;
+    for (const s of sections) {
+      const timed = s.musicTimedLyricsRenderer || s.timedLyricsRenderer;
       if (timed?.timedLyricsData) {
         return {
           available: true,
@@ -10190,13 +10295,13 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
           source: runsText2(timed.footer || timed.sourceMessage)
         };
       }
-      const d = s2.musicDescriptionShelfRenderer;
+      const d = s.musicDescriptionShelfRenderer;
       if (d?.description) {
         const text = runsText2(d.description);
         return { available: true, timed: false, lines: text.split("\n").map((t) => ({ text: t })), source: runsText2(d.footer) };
       }
     }
-    const msg = sections.map((s2) => runsText2(s2.messageRenderer?.text || s2.musicMessageRenderer?.text)).find(Boolean);
+    const msg = sections.map((s) => runsText2(s.messageRenderer?.text || s.musicMessageRenderer?.text)).find(Boolean);
     return { available: false, reason: msg || "kein Songtext" };
   }
   var lastTouchAt = 0;
@@ -10251,8 +10356,8 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
   // src/behaviors/musicBack.js
   var CLOSED = ["", "PLAYER_BAR_ONLY", "INACTIVE", "MINIPLAYER"];
   var isOpen = () => {
-    const s2 = document.querySelector("ytmusic-app-layout")?.getAttribute("player-ui-state") || "";
-    return !CLOSED.includes(s2);
+    const s = document.querySelector("ytmusic-app-layout")?.getAttribute("player-ui-state") || "";
+    return !CLOSED.includes(s);
   };
   var tap = (el) => el.dispatchEvent(new CustomEvent("tap", { bubbles: true, composed: true, detail: { x: 0, y: 0 } }));
   var INTERACTIVE = "button, a, tp-yt-paper-slider, tp-yt-paper-icon-button, yt-icon-button, ytmusic-like-button-renderer, #progress-bar, .right-controls, .left-controls, input";
@@ -10410,11 +10515,11 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     if (!p?.width || !t?.left) return null;
     const b = bar.getBoundingClientRect();
     if (b.top >= innerHeight) return null;
-    const [title2, all = ""] = textOf(row2);
+    const [title, all = ""] = textOf(row2);
     let sub = all.replace(/^(Mix|Titel|Song|Video) [·•] /, "").split(/[·•]/)[0].trim();
     if (/^\d+:\d\d|Wiedergaben|Aufrufe/.test(sub)) sub = "";
     if (!src2) sub = pageHeader()?.querySelector(".strapline-text")?.textContent.trim() || "";
-    if (!title2) return null;
+    if (!title) return null;
     const btns = [...bar.querySelectorAll("button")].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.left > t.left);
     const right = Math.min(b.right, ...btns.map((r) => r.left));
     const el = make("ytx-tap-bar", { left: p.left, top: b.top + 3, width: right - p.left, height: b.height - 4 });
@@ -10426,7 +10531,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     if (src2) im.src = src2;
     else im.style.visibility = "hidden";
     const box2 = document.createElement("div");
-    for (const x of [title2, sub]) {
+    for (const x of [title, sub]) {
       const line = document.createElement("p");
       line.textContent = x;
       box2.append(line);
@@ -10455,9 +10560,9 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
         const bar = song ? barPreview(row2, im?.currentSrc || im?.src) : null;
         if (spin) {
           row2.append(spin);
-          const s2 = spin.getBoundingClientRect();
-          spin.style.left = `${2 * r.left - s2.left}px`;
-          spin.style.top = `${2 * r.top - s2.top}px`;
+          const s = spin.getBoundingClientRect();
+          spin.style.left = `${2 * r.left - s.left}px`;
+          spin.style.top = `${2 * r.top - s.top}px`;
         }
         if (bar) document.body.append(bar);
         const started = Date.now();
@@ -10539,12 +10644,12 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       jobs.delete(id);
       orig.apply(host2, j.args);
     };
-    const patched = function(prop, id, change2) {
-      const list = change2?.value;
-      const whole = change2?.path === prop && Array.isArray(list);
+    const patched = function(prop, id, change) {
+      const list = change?.value;
+      const whole = change?.path === prop && Array.isArray(list);
       if (!LISTS.includes(id)) return orig.apply(this, arguments);
       if (!whole) {
-        if (change2?.path === prop) clearTimeout(jobs.get(id)?.timer), jobs.delete(id);
+        if (change?.path === prop) clearTimeout(jobs.get(id)?.timer), jobs.delete(id);
         else finish(id);
         return orig.apply(this, arguments);
       }
@@ -10554,14 +10659,14 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       const box2 = el.querySelector(`#${id}`);
       const done2 = sameStart([...box2?.children || []].map((x) => idOf(dataOf2(x))), list.map(itemId));
       if (!box2 || list.length - done2 <= STEP || !closed() && !was) return orig.apply(this, arguments);
-      const job = { args: [prop, id, change2], n: done2, timer: 0 };
+      const job = { args: [prop, id, change], n: done2, timer: 0 };
       const step = () => {
         job.timer = 0;
         if (closed()) return;
         job.n += STEP;
         if (job.n >= list.length) return finish(id);
         job.timer = setTimeout(step, STEP_MS);
-        orig.call(host2, prop, id, { ...change2, value: list.slice(0, job.n) });
+        orig.call(host2, prop, id, { ...change, value: list.slice(0, job.n) });
       };
       job.go = () => {
         if (!job.timer) job.timer = setTimeout(step, FIRST_MS);
@@ -10637,9 +10742,9 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     return out;
   }
   function summarize2(results) {
-    const s2 = { ok: 0, warn: 0, fail: 0, skip: 0 };
-    for (const r of results) s2[r.status] = (s2[r.status] || 0) + 1;
-    return s2;
+    const s = { ok: 0, warn: 0, fail: 0, skip: 0 };
+    for (const r of results) s[r.status] = (s[r.status] || 0) + 1;
+    return s;
   }
   function reportText(results, meta) {
     const lines2 = [`ytx Diagnose ${(/* @__PURE__ */ new Date()).toISOString()}`, ...Object.entries(meta).map(([k, v]) => `${k}: ${v}`), ""];
@@ -10691,8 +10796,8 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     const n = points.length;
     const x = (i) => i / (n - 1) * w;
     const lo = Math.min(...points);
-    const span = Math.max(...points) - lo;
-    const y = (v) => h2 - Math.max(0.06, span > 0.05 ? (v - lo) / span : v) * h2;
+    const span2 = Math.max(...points) - lo;
+    const y = (v) => h2 - Math.max(0.06, span2 > 0.05 ? (v - lo) / span2 : v) * h2;
     let d = `M0,${h2} L0,${y(points[0]).toFixed(1)}`;
     for (let i = 1; i < n; i++) {
       const mx = ((x(i - 1) + x(i)) / 2).toFixed(1);
@@ -10986,8 +11091,8 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
           const full2 = !!state2 && state2 !== "PLAYER_BAR_ONLY" && state2 !== "INACTIVE";
           nav2.hidden = !!full2;
           document.documentElement.toggleAttribute("data-ytx-mnav", !full2);
-          const page = document.documentElement.getAttribute("data-ytx-page");
-          for (const b of buttons) b.toggleAttribute("aria-current", b.dataset.key === page);
+          const page2 = document.documentElement.getAttribute("data-ytx-page");
+          for (const b of buttons) b.toggleAttribute("aria-current", b.dataset.key === page2);
         };
         sync();
         const t = setInterval(sync, 400);
@@ -11141,20 +11246,20 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
     const o = { ...TRACKER_DEFAULTS, ...options };
     let cur = null;
     let last3 = null;
-    function start(s2) {
+    function start(s) {
       cur = {
-        videoId: s2.videoId,
-        meta: s2.meta || null,
-        startedAt: s2.ts,
-        lastTs: s2.ts,
-        lastPos: s2.pos || 0,
-        maxPos: s2.pos || 0,
+        videoId: s.videoId,
+        meta: s.meta || null,
+        startedAt: s.ts,
+        lastTs: s.ts,
+        lastPos: s.pos || 0,
+        maxPos: s.pos || 0,
         listened: 0,
-        duration: s2.dur || 0,
+        duration: s.dur || 0,
         samples: 1,
-        liked: !!s2.liked,
-        repeat: !!(last3 && last3.videoId === s2.videoId && s2.ts - last3.endedAt < o.repeatWindowMs),
-        context: s2.context || null
+        liked: !!s.liked,
+        repeat: !!(last3 && last3.videoId === s.videoId && s.ts - last3.endedAt < o.repeatWindowMs),
+        context: s.context || null
       };
     }
     function finalize(reason, ts) {
@@ -11199,35 +11304,35 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
         return cur;
       },
       // s = { ts, videoId, pos, dur, playing, ad, liked, rate, meta, context }
-      sample(s2) {
+      sample(s) {
         const out = [];
-        if (!s2 || !s2.videoId || s2.ad) return out;
-        if (cur && cur.videoId !== s2.videoId) {
-          const r = finalize("change", s2.ts);
+        if (!s || !s.videoId || s.ad) return out;
+        if (cur && cur.videoId !== s.videoId) {
+          const r = finalize("change", s.ts);
           if (r) out.push(r);
         }
         if (!cur) {
-          start(s2);
+          start(s);
           return out;
         }
-        if (cur.duration && s2.pos < 3 && cur.maxPos >= cur.duration - o.endSlackSec && s2.playing) {
-          const r = finalize("ended", s2.ts);
+        if (cur.duration && s.pos < 3 && cur.maxPos >= cur.duration - o.endSlackSec && s.playing) {
+          const r = finalize("ended", s.ts);
           if (r) out.push(r);
-          last3 = { videoId: s2.videoId, endedAt: s2.ts };
-          start(s2);
+          last3 = { videoId: s.videoId, endedAt: s.ts };
+          start(s);
           return out;
         }
-        const wall = Math.max(0, (s2.ts - cur.lastTs) / 1e3);
-        const allowed = wall * (s2.rate || 1) + 2;
-        const delta = s2.pos - cur.lastPos;
-        if (s2.playing && delta > 0 && delta <= allowed) cur.listened += delta;
-        cur.lastPos = s2.pos;
-        cur.lastTs = s2.ts;
-        cur.maxPos = Math.max(cur.maxPos, s2.pos);
+        const wall = Math.max(0, (s.ts - cur.lastTs) / 1e3);
+        const allowed = wall * (s.rate || 1) + 2;
+        const delta = s.pos - cur.lastPos;
+        if (s.playing && delta > 0 && delta <= allowed) cur.listened += delta;
+        cur.lastPos = s.pos;
+        cur.lastTs = s.ts;
+        cur.maxPos = Math.max(cur.maxPos, s.pos);
         cur.samples++;
-        if (s2.dur) cur.duration = s2.dur;
-        if (s2.liked) cur.liked = true;
-        if (s2.meta && (!cur.meta || !cur.meta.artists?.length)) cur.meta = s2.meta;
+        if (s.dur) cur.duration = s.dur;
+        if (s.liked) cur.liked = true;
+        if (s.meta && (!cur.meta || !cur.meta.artists?.length)) cur.meta = s.meta;
         return out;
       },
       // ende des songs laut player, seitenwechsel oder schliessen
@@ -11520,8 +11625,8 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       listeners2.add(fn);
       return () => listeners2.delete(fn);
     },
-    async play(items, { start = 0, title: title2 = "" } = {}) {
-      q = { items: items.map((x) => ({ videoId: x.videoId, title: x.title, artists: x.artists || [], album: x.album || null, durationSec: x.durationSec || null, thumbnail: x.thumbnail || "", reasons: x.reasons || [] })), index: -1, active: true, title: title2, note: "" };
+    async play(items, { start = 0, title = "" } = {}) {
+      q = { items: items.map((x) => ({ videoId: x.videoId, title: x.title, artists: x.artists || [], album: x.album || null, durationSec: x.durationSec || null, thumbnail: x.thumbnail || "", reasons: x.reasons || [] })), index: -1, active: true, title, note: "" };
       prev = null;
       startTimer();
       return jump(start);
@@ -11550,7 +11655,7 @@ ${s2} ytmusic-player-page #main-panel { flex: 1 1 45% !important; }`
       stopTimer();
     },
     remaining() {
-      return q.items.slice(q.index + 1).reduce((s2, x) => s2 + (x.durationSec || 0), 0);
+      return q.items.slice(q.index + 1).reduce((s, x) => s + (x.durationSec || 0), 0);
     }
   };
   if (q.active) startTimer();
@@ -11677,8 +11782,8 @@ ytmusic-responsive-header-renderer .action-buttons { flex-wrap: wrap !important;
     onDispose(() => clearInterval(ti));
     onDispose(() => clearInterval(t));
   }
-  function iconButton({ icon: icon2, label, title: title2, pressed, onClick }) {
-    const b = h("button", { type: "button", class: "ytx-m-iconbtn", title: title2 || label || "", "aria-pressed": pressed == null ? void 0 : String(!!pressed) }, h("span", { class: "ytx-m-ico" }, hasIcon(icon2) ? icon(icon2, 22) : icon2), label && h("span", { class: "ytx-m-lbl", text: label }));
+  function iconButton({ icon: icon2, label, title, pressed, onClick }) {
+    const b = h("button", { type: "button", class: "ytx-m-iconbtn", title: title || label || "", "aria-pressed": pressed == null ? void 0 : String(!!pressed) }, h("span", { class: "ytx-m-ico" }, hasIcon(icon2) ? icon(icon2, 22) : icon2), label && h("span", { class: "ytx-m-lbl", text: label }));
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -11686,8 +11791,8 @@ ytmusic-responsive-header-renderer .action-buttons { flex-wrap: wrap !important;
     });
     return b;
   }
-  function pill({ label, title: title2, onClick }) {
-    const b = h("button", { type: "button", class: "ytx-m-pill", title: title2 || label, text: label });
+  function pill({ label, title, onClick }) {
+    const b = h("button", { type: "button", class: "ytx-m-pill", title: title || label, text: label });
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -11711,8 +11816,9 @@ header h2 { flex: 1; margin: 0; font-size: 20px; font-weight: 700; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 14px 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
 .tools label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ytmusic-text-secondary, #aaa); }
 .tools input[type=range] { width: 130px; accent-color: #fff; }
-.tools select, .tools input[type=search] { font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); color: inherit; background: rgba(255,255,255,.06); }
-.tools select option, .tools select optgroup { color: #000; }
+.tools button.select { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; cursor: pointer; }
+.tools button.select > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tools button.select, .tools input[type=search] { font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); color: inherit; background: rgba(255,255,255,.06); }
 main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
 .status { padding: 8px 10px; font-size: 12px; color: var(--ytmusic-text-secondary, #aaa); }
 .status.err { color: #ff8a80; }
@@ -11748,12 +11854,12 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   .row img, .row .ph { width: 48px; height: 48px; border-radius: 6px; }
 }
 `;
-  function createDrawer({ title: title2, onClose }) {
+  function createDrawer({ title, onClose }) {
     const host2 = h("ytx-music-drawer", { "data-ytx-own": "" });
     const shadow = host2.attachShadow({ mode: "closed" });
     const style = document.createElement("style");
     style.textContent = DRAWER_CSS;
-    const heading = h("h2", { text: title2 });
+    const heading = h("h2", { text: title });
     const close = h("button", { class: "ib", title: "Schließen", "aria-label": "Schließen" }, icon("close", 20));
     const tabs = h("div", { class: "tabs" });
     const tools = h("div", { class: "tools" });
@@ -11890,13 +11996,13 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     for (const f of list) {
       if (f.type !== "artist" || f.thumbnail || !f.id || triedImages.has(f.id)) continue;
       triedImages.add(f.id);
-      let page = await catalog.artist(f.id, { cacheOnly: true }).catch(() => null);
-      if (!page?.thumbnail && fetched < 8) {
+      let page2 = await catalog.artist(f.id, { cacheOnly: true }).catch(() => null);
+      if (!page2?.thumbnail && fetched < 8) {
         fetched++;
-        page = await catalog.artist(f.id).catch(() => null);
+        page2 = await catalog.artist(f.id).catch(() => null);
       }
-      if (!page?.thumbnail) continue;
-      f.thumbnail = page.thumbnail;
+      if (!page2?.thumbnail) continue;
+      f.thumbnail = page2.thumbnail;
       await music.db().put("favorites", { ...f }).catch(() => {
       });
       node.__dirty = true;
@@ -11908,10 +12014,10 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     const all = (await music.favorites.all().catch(() => [])).sort((a, b) => (b.weight ?? 1) - (a.weight ?? 1) || (b.addedAt || 0) - (a.addedAt || 0));
     const type = ctx.state.get("m.fav.libType", "all");
     const list = all.filter((f) => type === "all" || f.type === type);
-    const title2 = h("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", margin: "8px 0 12px" } }, h("div", { text: "Deine Favoriten (ytx)", style: { font: "700 24px/1.3 Roboto, Arial, sans-serif", color: C4.primary, marginRight: "8px" } }));
+    const title = h("div", { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "8px", margin: "8px 0 12px" } }, h("div", { text: "Deine Favoriten (ytx)", style: { font: "700 24px/1.3 Roboto, Arial, sans-serif", color: C4.primary, marginRight: "8px" } }));
     const songs = all.filter((f) => f.type === "song");
-    if (songs.length) title2.append(pill({ label: songs.length === 1 ? "▶ Lieblingssong abspielen" : `▶ ${songs.length} Lieblingssongs abspielen`, onClick: () => ytxQueue.play(songs.map((f) => ({ videoId: f.id, title: f.name, artists: f.artists || [], thumbnail: f.thumbnail || "" })), { title: "Lieblingssongs" }) }));
-    title2.append(pill({ label: "Verwalten", title: "Gewichte ändern und Favoriten entfernen im ytx-Panel", onClick: () => {
+    if (songs.length) title.append(pill({ label: songs.length === 1 ? "▶ Lieblingssong abspielen" : `▶ ${songs.length} Lieblingssongs abspielen`, onClick: () => ytxQueue.play(songs.map((f) => ({ videoId: f.id, title: f.name, artists: f.artists || [], thumbnail: f.thumbnail || "" })), { title: "Lieblingssongs" }) }));
+    title.append(pill({ label: "Verwalten", title: "Gewichte ändern und Favoriten entfernen im ytx-Panel", onClick: () => {
       const panel = pageWindow.__ytx?.panel;
       panel?.open();
       panel?.select("music");
@@ -11928,11 +12034,11 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       return c;
     }));
     if (!all.length) {
-      node.replaceChildren(title2, h("div", { text: "Noch keine Favoriten. ★ in der Playerleiste oder auf Künstler-, Album- und Playlist-Seiten antippen, dann stehen sie hier.", style: { color: C4.secondary, font: "400 14px Roboto, Arial, sans-serif" } }));
+      node.replaceChildren(title, h("div", { text: "Noch keine Favoriten. ★ in der Playerleiste oder auf Künstler-, Album- und Playlist-Seiten antippen, dann stehen sie hier.", style: { color: C4.secondary, font: "400 14px Roboto, Arial, sans-serif" } }));
       return;
     }
     const row2 = h("div", { style: { display: "flex", gap: "16px", overflowX: "auto", paddingBottom: "6px" } }, ...list.map(favCard));
-    node.replaceChildren(title2, chips2, list.length ? row2 : h("div", { text: "Keine Favoriten dieser Art.", style: { color: C4.secondary, font: "400 14px Roboto, Arial, sans-serif" } }));
+    node.replaceChildren(title, chips2, list.length ? row2 : h("div", { text: "Keine Favoriten dieser Art.", style: { color: C4.secondary, font: "400 14px Roboto, Arial, sans-serif" } }));
     if (list.some((f) => f.type === "artist" && !f.thumbnail && !triedImages.has(f.id))) {
       await fillArtistImages(list, node);
       if (node.__dirty) {
@@ -11957,7 +12063,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       libraryShelf: { type: "toggle", label: "Regal „Deine Favoriten (ytx)“ in der Mediathek", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       const state2 = { bar: null, page: null };
       const refreshBar = async (node) => {
         const t = currentTrack();
@@ -12001,7 +12107,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         id: "m.fav.bar",
         anchor: "m.bar.middleButtons",
         position: "prepend",
-        when: () => s2.barButton,
+        when: () => s.barButton,
         create: () => iconButton({ icon: "star", title: "Favorisieren", pressed: false, onClick: (e, b) => barMenu(b) }),
         update: (node) => refreshBar(node)
       });
@@ -12009,7 +12115,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         id: "m.fav.page",
         anchor: "m.header.buttons",
         position: "append",
-        when: () => s2.pageButton && ["artist", "album", "playlist"].includes(ctx.nav.page),
+        when: () => s.pageButton && ["artist", "album", "playlist"].includes(ctx.nav.page),
         create: () => {
           const b = iconButton({
             icon: "star",
@@ -12040,7 +12146,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         id: "m.fav.library",
         anchor: "m.browse.top",
         position: "prepend",
-        when: () => s2.libraryShelf && ctx.nav.page === "library",
+        when: () => s.libraryShelf && ctx.nav.page === "library",
         create: () => h("div", { class: "ytx-m-shelf", style: { margin: "8px 0 28px" } }),
         update: (node) => drawLibrary(node, ctx)
       });
@@ -12058,7 +12164,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       });
       return {
         update(next) {
-          s2 = next;
+          s = next;
           state2.bar.refresh();
           state2.page.refresh();
           state2.lib.refresh();
@@ -12077,7 +12183,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           state2.lib.destroy();
         },
         health() {
-          if (s2.barButton && !state2.bar.ok) return { status: currentTrack() ? "warn" : "skip", detail: currentTrack() ? "Playerleiste nicht gefunden" : "Kein Titel aktiv" };
+          if (s.barButton && !state2.bar.ok) return { status: currentTrack() ? "warn" : "skip", detail: currentTrack() ? "Playerleiste nicht gefunden" : "Kein Titel aktiv" };
           return { status: "ok", detail: `Stern ${state2.bar.ok ? "in der Playerleiste" : ""}${state2.page.ok ? " und auf der Seite" : ""}` };
         }
       };
@@ -12147,11 +12253,11 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     let fit = 0;
     const reasons = [];
     const seen3 = /* @__PURE__ */ new Set();
-    for (const s2 of c.sources) {
-      const w = (SOURCE_WEIGHTS[s2.kind] ?? 0.3) * (s2.weight ?? 1);
+    for (const s of c.sources) {
+      const w = (SOURCE_WEIGHTS[s.kind] ?? 0.3) * (s.weight ?? 1);
       rel = Math.max(rel, w) + Math.min(w, rel) * 0.25;
-      if (s2.viaKey) fit = Math.max(fit, profile.artistAffinity(s2.viaKey) * (s2.kind === "similar" ? 0.6 : 0.4));
-      const txt = reasonText(s2);
+      if (s.viaKey) fit = Math.max(fit, profile.artistAffinity(s.viaKey) * (s.kind === "similar" ? 0.6 : 0.4));
+      const txt = reasonText(s);
       if (txt && !seen3.has(txt)) {
         seen3.add(txt);
         reasons.push(txt);
@@ -12172,7 +12278,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       reasons.push("Oft übersprungen");
     }
     const last3 = profile.songs.get(c.videoId)?.lastPlayed || 0;
-    if (last3 && now - last3 < (opts.recentHours ?? 3) * 3600 * 1e3 && !c.sources.some((s2) => s2.kind === "history")) score -= 0.6;
+    if (last3 && now - last3 < (opts.recentHours ?? 3) * 3600 * 1e3 && !c.sources.some((s) => s.kind === "history")) score -= 0.6;
     const favoriteArtist = keys.some((k) => profile.artists.get(k)?.favorite);
     if (!songPlays && !artistPlays && !favoriteArtist) reasons.push("Noch nie gehört");
     if (last3 && now - last3 > (opts.longAgoDays ?? 45) * DAY && profile.songs.get(c.videoId)?.score > 0 && !reasons.includes("Lange nicht gehört")) reasons.push("Lange nicht gehört");
@@ -12233,8 +12339,8 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     available: () => true,
     async similarArtists(artist) {
       if (!artist?.id) return [];
-      const page = await catalog.artist(artist.id);
-      return (page.similar || []).map((a) => ({ id: a.id, name: a.name }));
+      const page2 = await catalog.artist(artist.id);
+      return (page2.similar || []).map((a) => ({ id: a.id, name: a.name }));
     },
     async genresOf() {
       return [];
@@ -12421,7 +12527,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   }
   function recentIds(profile, hours) {
     const since = Date.now() - hours * 3600 * 1e3;
-    return new Set([...profile.songs.values()].filter((s2) => s2.lastPlayed > since).map((s2) => s2.videoId));
+    return new Set([...profile.songs.values()].filter((s) => s.lastPlayed > since).map((s) => s.videoId));
   }
   async function forYou(ctx) {
     const { profile, b } = ctx;
@@ -12435,13 +12541,13 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       for (const t of col?.tracks.slice(0, 20) || []) cands.push(toCandidate(t, { kind: "genre", genre }));
     }
     const seeds = await seedArtists(profile, 8);
-    const similarSeen = new Set(seeds.map((s2) => s2.id));
+    const similarSeen = new Set(seeds.map((s) => s.id));
     let similarCount = 0;
     for (const seed of seeds) {
-      const page = await b.get((o) => catalog.artist(seed.id, o));
-      if (!page) continue;
-      for (const t of page.topSongs.slice(0, 6)) cands.push(toCandidate(t, { kind: seed.kind, via: seed.name, viaKey: seed.key }));
-      for (const sim of shuffled(page.similar.slice(0, 6)).slice(0, 3)) {
+      const page2 = await b.get((o) => catalog.artist(seed.id, o));
+      if (!page2) continue;
+      for (const t of page2.topSongs.slice(0, 6)) cands.push(toCandidate(t, { kind: seed.kind, via: seed.name, viaKey: seed.key }));
+      for (const sim of shuffled(page2.similar.slice(0, 6)).slice(0, 3)) {
         if (similarCount >= 6 || similarSeen.has(sim.id)) continue;
         similarSeen.add(sim.id);
         similarCount++;
@@ -12450,15 +12556,15 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       }
     }
     for (const seed of shuffled(seeds).slice(0, 2)) {
-      const page = await b.get((o) => catalog.artist(seed.id, o));
-      const pl = shuffled(page?.featuredOn || [])[0];
+      const page2 = await b.get((o) => catalog.artist(seed.id, o));
+      const pl = shuffled(page2?.featuredOn || [])[0];
       if (!pl) continue;
       const col = await b.get((o) => catalog.playlist(pl.id, o));
       for (const t of col?.tracks.slice(0, 12) || []) cands.push(toCandidate(t, { kind: "featured", via: seed.name, viaKey: seed.key }));
     }
-    for (const s2 of await music.favorites.byType("song")) cands.push(toCandidate({ videoId: s2.id, title: s2.name, artists: s2.artists }, { kind: "seed", via: "deinen Lieblingssongs", weight: 0.9 }));
+    for (const s of await music.favorites.byType("song")) cands.push(toCandidate({ videoId: s.id, title: s.name, artists: s.artists }, { kind: "seed", via: "deinen Lieblingssongs", weight: 0.9 }));
     const old = Date.now() - 45 * DAY;
-    for (const s2 of profile.topSongs(40)) if (s2.lastPlayed && s2.lastPlayed < old) cands.push(toCandidate(s2, { kind: "history" }));
+    for (const s of profile.topSongs(40)) if (s.lastPlayed && s.lastPlayed < old) cands.push(toCandidate(s, { kind: "history" }));
     return { candidates: cands.filter(Boolean), excludeIds: recentIds(profile, 2) };
   }
   async function releasesMix(ctx) {
@@ -12484,20 +12590,20 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     }
     const artists = res.artists.slice(0, 6).sort((a, c) => profile.artistAffinity(artistKey(c)) - profile.artistAffinity(artistKey(a)));
     for (const a of artists.slice(0, 3)) {
-      const page = await b.get((o) => catalog.artist(a.id, o));
-      for (const t of page?.topSongs.slice(0, 4) || []) cands.push(toCandidate(t, { kind: "genre", genre, viaKey: a.id }));
+      const page2 = await b.get((o) => catalog.artist(a.id, o));
+      for (const t of page2?.topSongs.slice(0, 4) || []) cands.push(toCandidate(t, { kind: "genre", genre, viaKey: a.id }));
     }
     return { candidates: cands.filter(Boolean) };
   }
   async function longAgo(ctx) {
     const old = Date.now() - 45 * DAY;
-    const cands = ctx.profile.topSongs(300).filter((s2) => s2.lastPlayed && s2.lastPlayed < old && s2.completes > 0).map((s2) => toCandidate(s2, { kind: "history" }));
+    const cands = ctx.profile.topSongs(300).filter((s) => s.lastPlayed && s.lastPlayed < old && s.completes > 0).map((s) => toCandidate(s, { kind: "history" }));
     return { candidates: cands.filter(Boolean), overrides: { discovery: 0.1, maxPerArtist: 3 } };
   }
   async function songMixes(ctx) {
     const p = ctx.profile;
-    const cands = p.topSongs(250).filter((s2) => (s2.completes > 0 || s2.liked) && !p.isHighSkip(s2.videoId)).map((s2) => toCandidate(s2, { kind: "history" }));
-    for (const s2 of await music.favorites.byType("song")) cands.push(toCandidate({ videoId: s2.id, title: s2.name, artists: s2.artists }, { kind: "seed", via: "deinen Lieblingssongs", weight: 1.2 }));
+    const cands = p.topSongs(250).filter((s) => (s.completes > 0 || s.liked) && !p.isHighSkip(s.videoId)).map((s) => toCandidate(s, { kind: "history" }));
+    for (const s of await music.favorites.byType("song")) cands.push(toCandidate({ videoId: s.id, title: s.name, artists: s.artists }, { kind: "seed", via: "deinen Lieblingssongs", weight: 1.2 }));
     const thumb = (c) => ({ ...c, thumbnail: c.thumbnail || `https://i.ytimg.com/vi/${c.videoId}/hq720.jpg` });
     return { candidates: cands.filter(Boolean).map(thumb), overrides: { discovery: 0, maxPerArtist: 3, limit: 200 } };
   }
@@ -12510,12 +12616,12 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   async function similarMix(ctx, { artist }) {
     const { b } = ctx;
     if (!artist?.id) throw new Error("kein Künstler");
-    const page = await b.get((o) => catalog.artist(artist.id, o));
+    const page2 = await b.get((o) => catalog.artist(artist.id, o));
     const cands = [];
-    const similar = [...page?.similar || []];
+    const similar = [...page2?.similar || []];
     const prefs = music.prefs();
     for (const extra of await metadata.similarArtists(artist, prefs).catch(() => [])) {
-      if (extra.source === "local" || similar.some((s2) => s2.name.toLowerCase() === extra.name.toLowerCase())) continue;
+      if (extra.source === "local" || similar.some((s) => s.name.toLowerCase() === extra.name.toLowerCase())) continue;
       similar.push({ id: extra.id, name: extra.name, external: extra.source });
     }
     for (const sim of similar.slice(0, 8)) {
@@ -12526,19 +12632,19 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       }
       if (!id) continue;
       const sp = await b.get((o) => catalog.artist(id, o));
-      for (const t of sp?.topSongs.slice(0, 4) || []) cands.push(toCandidate(t, { kind: "similar", via: page?.name || artist.name, viaKey: artist.id }));
+      for (const t of sp?.topSongs.slice(0, 4) || []) cands.push(toCandidate(t, { kind: "similar", via: page2?.name || artist.name, viaKey: artist.id }));
     }
     return { candidates: cands.filter(Boolean), overrides: { maxPerArtist: 3 } };
   }
   async function moreFrom(ctx, { artist }) {
     const { b, profile } = ctx;
     if (!artist?.id) throw new Error("kein Künstler");
-    const page = await b.get((o) => catalog.artist(artist.id, o));
-    if (!page) return { candidates: [] };
-    const cands = page.topSongs.map((t) => toCandidate(t, { kind: "seed", via: page.name, viaKey: artist.id }));
-    for (const r of page.releases.slice(0, 4)) {
+    const page2 = await b.get((o) => catalog.artist(artist.id, o));
+    if (!page2) return { candidates: [] };
+    const cands = page2.topSongs.map((t) => toCandidate(t, { kind: "seed", via: page2.name, viaKey: artist.id }));
+    for (const r of page2.releases.slice(0, 4)) {
       const col = await b.get((o) => catalog.album(r.id, o));
-      for (const t of col?.tracks || []) cands.push(toCandidate(t, { kind: "seed", via: page.name, viaKey: artist.id, weight: 0.8 }));
+      for (const t of col?.tracks || []) cands.push(toCandidate(t, { kind: "seed", via: page2.name, viaKey: artist.id, weight: 0.8 }));
     }
     return { candidates: cands.filter(Boolean), excludeIds: recentIds(profile, 3), overrides: { maxPerArtist: 50, discovery: 0.5 } };
   }
@@ -12566,7 +12672,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
     const cands = [];
     if (artist) {
       const own = await moreFrom(ctx, { artist });
-      for (const c of own.candidates.slice(0, 12)) cands.push({ ...c, sources: c.sources.map((s2) => ({ ...s2, weight: 0.7 })) });
+      for (const c of own.candidates.slice(0, 12)) cands.push({ ...c, sources: c.sources.map((s) => ({ ...s, weight: 0.7 })) });
       cands.push(...(await similarMix(ctx, { artist })).candidates);
     }
     if (seed.type === "song") cands.unshift(toCandidate(seed, { kind: "seed", via: seed.title, weight: 2 }));
@@ -12629,16 +12735,16 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       const errors = [];
       for (const a of due) {
         try {
-          const page = await catalog.artist(a.id, { maxAge: 3600 * 1e3 });
+          const page2 = await catalog.artist(a.id, { maxAge: 3600 * 1e3 });
           const baseline = !a.rec;
-          for (const r of page.releases) {
+          for (const r of page2.releases) {
             const prev2 = await db3.get("releases", r.id);
             if (prev2) continue;
             const isFresh = !baseline;
             if (isFresh) fresh++;
-            await db3.put("releases", { id: r.id, artistId: a.id, artistName: page.name || a.name, title: r.title, kind: r.kind || "Album", year: r.year || null, thumbnail: r.thumbnail || "", firstSeen: now, fresh: isFresh, recent: !!r.year && r.year >= thisYear });
+            await db3.put("releases", { id: r.id, artistId: a.id, artistName: page2.name || a.name, title: r.title, kind: r.kind || "Album", year: r.year || null, thumbnail: r.thumbnail || "", firstSeen: now, fresh: isFresh, recent: !!r.year && r.year >= thisYear });
           }
-          await db3.put("artists", { id: a.id, name: page.name || a.name, checkedAt: Date.now(), releaseCount: page.releases.length, similar: page.similar.slice(0, 10) });
+          await db3.put("artists", { id: a.id, name: page2.name || a.name, checkedAt: Date.now(), releaseCount: page2.releases.length, similar: page2.similar.slice(0, 10) });
         } catch (e) {
           errors.push(`${a.name}: ${e.message}`);
         }
@@ -12671,7 +12777,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       notify: { type: "toggle", label: "Hinweis bei neuen Veröffentlichungen", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let last3 = null;
       let timer3 = null;
       let stopped = false;
@@ -12682,7 +12788,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         try {
           const res = await checkReleases({ force });
           last3 = res;
-          if (res.fresh && s2.notify) toast(`${res.fresh} neue Veröffentlichung${res.fresh === 1 ? "" : "en"} deiner Künstler`);
+          if (res.fresh && s.notify) toast(`${res.fresh} neue Veröffentlichung${res.fresh === 1 ? "" : "en"} deiner Künstler`);
           return res;
         } catch (e) {
           ctx.log.warn("music releases", e);
@@ -12700,7 +12806,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           return last3;
         },
         update(next) {
-          s2 = next;
+          s = next;
         },
         dispose() {
           stopped = true;
@@ -12752,7 +12858,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       explain: { type: "toggle", label: "Begründungen anzeigen", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       const ui = { tab: ctx.state.get("m.hub.tab", "forYou"), discovery: null, genre: ctx.state.get("m.hub.genre", ""), seed: null, result: null, loading: false };
       let badge2 = 0;
       let renderToken = 0;
@@ -12769,7 +12875,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         id: "m.hub.button",
         anchor: "top.buttons",
         position: "prepend",
-        when: () => s2.navButton,
+        when: () => s.navButton,
         create: () => {
           const b = pill({ label: "Mix", title: "ytx Mix (Alt+M)", onClick: () => toggle2() });
           b.style.margin = "0 8px";
@@ -12810,13 +12916,11 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           load5(true);
         });
         t.append(h("label", { title: "Nur für diese Ansicht, Standard im ytx-Panel" }, "Bekannt", slider, "Entdecken"));
-        const sel = h("select", { title: "Session-Preset, gilt nur in diesem Tab" }, h("option", { value: "", text: "Keine Session", selected: !session }), ...SESSION_PRESETS.map((p) => h("option", { value: p.id, text: p.label, selected: session?.presetId === p.id })));
-        sel.addEventListener("change", () => {
-          music.setSession(sel.value || null);
+        t.append(menuSelect([["", "Keine Session"], ...SESSION_PRESETS.map((p) => [p.id, p.label])], session?.presetId || "", (v) => {
+          music.setSession(v || null);
           ui.discovery = null;
           load5(true);
-        });
-        t.append(sel);
+        }, { title: "Session, gilt nur in diesem Fenster" }));
         if (ui.tab === "genre") {
           const input = h("input", { type: "search", placeholder: "Genre wählen oder eingeben", value: ui.genre, list: "ytx-genres", title: "Genre oder Stimmung, z. B. Hard Techno, Deutschrap, Chill" });
           const dl = h("datalist", { id: "ytx-genres" }, ...ALL_GENRES.map((g) => h("option", { value: g })));
@@ -12875,12 +12979,10 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
             ...SESSION_PRESETS.map((p) => [`mood:${p.id}`, `Stimmung: ${p.label}`])
           ].filter(Boolean);
           const cur = ui.seed?.key || opts[0]?.[0] || "";
-          const seedSel = h("select", null, ...opts.map(([v, l]) => h("option", { value: v, text: l, selected: v === cur })));
-          seedSel.addEventListener("change", () => {
-            ui.seed = { key: seedSel.value };
+          t.append(menuSelect(opts, cur, (v) => {
+            ui.seed = { key: v };
             load5(true);
-          });
-          t.append(seedSel);
+          }, { title: "Radio starten mit" }));
         }
         const reload = h("button", { class: "btn sec", type: "button", title: "Neu berechnen" }, icon("refresh", 18));
         reload.addEventListener("click", () => load5(true, true));
@@ -12954,7 +13056,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         ui.loading = true;
         ui.result = null;
         drawBody("lädt …");
-        const res = await buildMix(ui.tab === "radio" ? "radio" : ui.tab, args, { maxRequests: s2.maxRequests, onProgress: (n, max) => token === renderToken && drawBody(`lädt Seiten … ${n}/${max}`) });
+        const res = await buildMix(ui.tab === "radio" ? "radio" : ui.tab, args, { maxRequests: s.maxRequests, onProgress: (n, max) => token === renderToken && drawBody(`lädt Seiten … ${n}/${max}`) });
         if (token !== renderToken) return;
         ui.loading = false;
         ui.result = { ...res, tab };
@@ -13026,7 +13128,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         }
         main.append(head);
         if (!items.length && ui.tab !== "releases") main.append(h("div", { class: "status", text: emptyHint() }));
-        for (const it of items) main.append(trackRow(it, { explain: s2.explain && music.prefs().explain, onPlay: (x) => navigateEndpoint(endpoints.radio(x.videoId)), onMenu: menuFor }));
+        for (const it of items) main.append(trackRow(it, { explain: s.explain && music.prefs().explain, onPlay: (x) => navigateEndpoint(endpoints.radio(x.videoId)), onMenu: menuFor }));
       }
       function emptyHint() {
         if (ui.tab === "longAgo") return "Noch nichts: hier landen Songs, die du früher gern gehört hast und seit über 45 Tagen nicht mehr.";
@@ -13066,7 +13168,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           const args = { artist: a, ...ui.discovery == null ? {} : { discovery: ui.discovery } };
           const token = ++renderToken;
           drawBody("lädt …");
-          buildMix(ui.tab, args, { maxRequests: s2.maxRequests }).then((res) => {
+          buildMix(ui.tab, args, { maxRequests: s.maxRequests }).then((res) => {
             if (token !== renderToken) return;
             ui.result = res;
             drawBody();
@@ -13086,12 +13188,12 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         if (!ok || !await reacted(() => location.href !== before)) location.href = `https://music.youtube.com/browse/${id}`;
       };
       const shelfRow = () => h("div", { style: { display: "flex", gap: "16px", overflowX: "auto", paddingBottom: "6px" } });
-      const shelfCard = ({ img, title: title2, sub, highlight, song, onClick }) => {
+      const shelfCard = ({ img, title, sub, highlight, song, onClick }) => {
         const card = h(
           "div",
           { "data-ytx-card": song ? "song" : "page", style: { flex: "none", width: "150px", cursor: "pointer", color: T3.primary, font: "400 13px/1.35 Roboto, Arial, sans-serif" } },
           img ? h("img", { src: img, loading: "eager", decoding: "async", alt: "", style: { width: "150px", height: "150px", borderRadius: "4px", objectFit: "cover", background: "rgba(255,255,255,.08)" } }) : h("div", { style: { width: "150px", height: "150px", borderRadius: "4px", background: "rgba(255,255,255,.08)" } }),
-          h("div", { text: title2, style: { marginTop: "6px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: highlight ? "#ffc83d" : "inherit" } }),
+          h("div", { text: title, style: { marginTop: "6px", fontWeight: "500", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: highlight ? "#ffc83d" : "inherit" } }),
           h("div", { text: sub, title: sub, style: { color: T3.secondary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } })
         );
         const im = card.querySelector("img");
@@ -13144,7 +13246,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         ctx.state.set(SHOWN, [...shown, ...out.map((x) => x.videoId)].slice(-400));
         return out;
       }
-      const isGenre = (x) => x.sources?.some((s3) => s3.kind === "genre");
+      const isGenre = (x) => x.sources?.some((s2) => s2.kind === "genre");
       function pickMixed(items, n) {
         const favs = music.prefs().genres;
         if (home.mode !== "forYou" || !favs.inForYou || !favs.favorites.length) return pickFresh(items, n);
@@ -13222,19 +13324,19 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           });
           bar.append(c);
         }
-        const add2 = h("button", { type: "button", class: "ytx-m-chip ghost", "aria-expanded": String(home.picking), title: "Genres als Chips hinzufügen oder entfernen", text: home.picking ? "✓ Fertig" : "+ Genre" });
-        add2.addEventListener("click", (e) => {
+        const add = h("button", { type: "button", class: "ytx-m-chip ghost", "aria-expanded": String(home.picking), title: "Genres als Chips hinzufügen oder entfernen", text: home.picking ? "✓ Fertig" : "+ Genre" });
+        add.addEventListener("click", (e) => {
           e.preventDefault();
           home.picking = !home.picking;
           drawForYou(target, true);
         });
-        bar.append(add2);
+        bar.append(add);
         return bar;
       }
       function genrePicker(target) {
         const favs = music.prefs().genres.favorites;
         const setFavs = (fn) => music.updatePrefs((p) => p.genres.favorites = fn(p.genres.favorites));
-        const add2 = (g) => {
+        const add = (g) => {
           g = g.trim();
           if (!g || favs.some((x) => x.toLowerCase() === g.toLowerCase())) return;
           setFavs((list) => [...list, g]);
@@ -13252,8 +13354,8 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           }
           reload();
         };
-        const chip = (text, title2, run2, ghost = false) => {
-          const c = h("button", { type: "button", class: ghost ? "ytx-m-chip ghost" : "ytx-m-chip", text, title: title2 });
+        const chip = (text, title, run2, ghost = false) => {
+          const c = h("button", { type: "button", class: ghost ? "ytx-m-chip ghost" : "ytx-m-chip", text, title });
           c.addEventListener("click", (e) => {
             e.preventDefault();
             run2();
@@ -13264,14 +13366,14 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         const dl = h("datalist", { id: "ytx-genres-home" }, ...ALL_GENRES.map((g) => h("option", { value: g })));
         catalog.moods().then((m) => dl.replaceChildren(...[.../* @__PURE__ */ new Set([...ALL_GENRES, ...m.genres.map((g) => g.name)])].map((g) => h("option", { value: g })))).catch(() => {
         });
-        input.addEventListener("change", () => add2(input.value));
+        input.addEventListener("change", () => add(input.value));
         const label = (text) => h("span", { class: "ytx-m-pick-label", text });
         const last3 = ctx.state.get("m.hub.genre", "");
         return h(
           "div",
           { class: "ytx-m-pick" },
           favs.length ? h("div", { class: "ytx-m-chips" }, label("Deine Genres"), ...favs.map((g) => chip(`${g} ×`, "Entfernen", () => remove2(g)))) : null,
-          h("div", { class: "ytx-m-chips" }, label("Vorschläge"), ...suggestGenres(favs, { extra: last3 ? [last3] : [] }).map((g) => chip(`+ ${g}`, "Als Chip hinzufügen", () => add2(g), true)), input, dl)
+          h("div", { class: "ytx-m-chips" }, label("Vorschläge"), ...suggestGenres(favs, { extra: last3 ? [last3] : [] }).map((g) => chip(`+ ${g}`, "Als Chip hinzufügen", () => add(g), true)), input, dl)
         );
       }
       function moreMenu(anchor, target) {
@@ -13287,7 +13389,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       }
       function drawForYou(target, force = false) {
         if (!target) return;
-        if (!s2.forYouShelf) {
+        if (!s.forYouShelf) {
           target.replaceChildren();
           return;
         }
@@ -13329,7 +13431,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       }
       async function drawReleases(node) {
         if (!node) return;
-        if (!s2.homeShelf || s2.forYouShelf && home.mode === "releases") {
+        if (!s.homeShelf || s.forYouShelf && home.mode === "releases") {
           node.replaceChildren();
           node.__at = 0;
           return;
@@ -13349,7 +13451,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         id: "m.hub.homeShelf",
         anchor: "m.browse.top",
         position: "prepend",
-        when: () => (s2.homeShelf || s2.forYouShelf) && ctx.nav.page === "home",
+        when: () => (s.homeShelf || s.forYouShelf) && ctx.nav.page === "home",
         create: () => {
           const forYou2 = h("div", { class: "ytx-m-shelf-foryou" });
           const rel = h("div", { class: "ytx-m-shelf-releases" });
@@ -13378,7 +13480,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         music.on("session", () => drawer.isOpen && drawTools())
       ];
       updateBadge();
-      const chipsAttr = () => document.documentElement.toggleAttribute("data-ytx-mchips-off", !!(s2.forYouShelf && s2.hideYouTubeChips));
+      const chipsAttr = () => document.documentElement.toggleAttribute("data-ytx-mchips-off", !!(s.forYouShelf && s.hideYouTubeChips));
       chipsAttr();
       return {
         drawer,
@@ -13387,7 +13489,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           render3();
         },
         update(next) {
-          s2 = next;
+          s = next;
           chipsAttr();
           btn2.refresh();
           if (shelf.node?.__forYou) drawForYou(shelf.node.__forYou, true);
@@ -13406,52 +13508,13 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           drawer.host.remove();
         },
         health() {
-          if (s2.navButton && !btn2.ok) return { status: "warn", detail: "Kopfzeile für den Mix-Button nicht gefunden" };
+          if (s.navButton && !btn2.ok) return { status: "warn", detail: "Kopfzeile für den Mix-Button nicht gefunden" };
           const r = ui.result;
           return { status: r?.errors?.length ? "warn" : "ok", detail: `Button da${badge2 ? ` · ${badge2} neue Veröffentlichungen` : ""}${r ? ` · letzter Mix ${r.items?.length || 0} Titel, ${r.requests} Abrufe${r.errors?.length ? `, Fehler: ${r.errors[0]}` : ""}` : ""}` };
         }
       };
     }
   };
-
-  // src/core/clipboard.js
-  var clipboardState = { last: null, method: null };
-  async function copyText(text) {
-    clipboardState.last = text;
-    if (typeof GM_setClipboard === "function") {
-      try {
-        GM_setClipboard(text, "text");
-        clipboardState.method = "gm";
-        return true;
-      } catch (e) {
-        log.warn("GM_setClipboard", e);
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      clipboardState.method = "navigator";
-      return true;
-    } catch {
-    }
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
-      document.body.append(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      ta.remove();
-      if (ok) {
-        clipboardState.method = "execCommand";
-        return true;
-      }
-    } catch {
-    }
-    clipboardState.method = "failed";
-    log.warn("clipboard: kopieren fehlgeschlagen");
-    return false;
-  }
 
   // src/features/music/logic/recap.js
   function weekStart(ts) {
@@ -13492,10 +13555,10 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       listenedSec += p.listenedSec || 0;
       days[(new Date(p.startedAt).getDay() + 6) % 7] += p.listenedSec || 0;
       if (p.skipped) skips++;
-      const s2 = songs.get(p.videoId) || { videoId: p.videoId, title: p.title, artists: p.artists || [], plays: 0, listenedSec: 0 };
-      s2.plays++;
-      s2.listenedSec += p.listenedSec || 0;
-      songs.set(p.videoId, s2);
+      const s = songs.get(p.videoId) || { videoId: p.videoId, title: p.title, artists: p.artists || [], plays: 0, listenedSec: 0 };
+      s.plays++;
+      s.listenedSec += p.listenedSec || 0;
+      songs.set(p.videoId, s);
       const seen3 = /* @__PURE__ */ new Set();
       for (const a of p.artists || []) {
         const k = artistKey(a);
@@ -13536,7 +13599,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       ...r.topArtists.map((a, i) => `${i + 1}. ${a.name} (${fmt(a.listenedSec)})`),
       "",
       "Top-Songs",
-      ...r.topSongs.map((s2, i) => `${i + 1}. ${s2.title}, ${names(s2.artists)} (${s2.plays}×)`),
+      ...r.topSongs.map((s, i) => `${i + 1}. ${s.title}, ${names(s.artists)} (${s.plays}×)`),
       ...r.newArtists.length ? ["", `Neu entdeckt (${r.newArtistCount})`, names(r.newArtists)] : []
     ].join("\n");
   }
@@ -13590,12 +13653,12 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       h("h4", { text: "Am längsten gehört" }),
       ...r.topArtists.map((a) => withVar(h("div", { class: "ytx-rc-artist" }, h("div", null, line("ytx-rc-name", a.name), line("ytx-rc-num", formatDuration(a.listenedSec))), h("i")), pct2(a.listenedSec, maxArtist))),
       h("h4", { text: "Am häufigsten gespielt" }),
-      ...r.topSongs.map((s2) => h(
+      ...r.topSongs.map((s) => h(
         "div",
         { class: "ytx-rc-song" },
-        h("img", { src: `https://i.ytimg.com/vi/${encodeURIComponent(s2.videoId)}/mqdefault.jpg`, alt: "", loading: "lazy" }),
-        h("div", null, line("ytx-rc-name", s2.title), line("ytx-rc-name", s2.artists.map((a) => a.name).join(", "))),
-        line("ytx-rc-num", `${s2.plays}×`)
+        h("img", { src: `https://i.ytimg.com/vi/${encodeURIComponent(s.videoId)}/mqdefault.jpg`, alt: "", loading: "lazy" }),
+        h("div", null, line("ytx-rc-name", s.title), line("ytx-rc-name", s.artists.map((a) => a.name).join(", "))),
+        line("ytx-rc-num", `${s.plays}×`)
       )),
       h("h4", { text: "Neu entdeckt" }),
       r.newArtists.length ? h(
@@ -13683,7 +13746,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       button: { type: "toggle", label: "Knopf in der Playerleiste", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       const st = { until: 0, endOfTrack: false, timer: 0 };
       const active = () => !!st.until || st.endOfTrack;
       const label = () => {
@@ -13729,7 +13792,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
         id: "m.sleep.bar",
         anchor: "m.bar.middleButtons",
         position: "prepend",
-        when: () => s2.button,
+        when: () => s.button,
         create: () => iconButton({ icon: "moon", title: "Sleep-Timer", pressed: false, onClick: (e, b) => menu(b) }),
         update: (node) => {
           node.setAttribute("aria-pressed", String(active()));
@@ -13740,7 +13803,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
       });
       return {
         update(next) {
-          s2 = next;
+          s = next;
           bar.refresh();
         },
         onVideo() {
@@ -13751,7 +13814,7 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
           bar.destroy();
         },
         health() {
-          return s2.button && !bar.ok ? { status: "warn", detail: "Playerleiste nicht gefunden" } : { status: "ok", detail: active() ? `läuft: ${label()}` : "bereit" };
+          return s.button && !bar.ok ? { status: "warn", detail: "Playerleiste nicht gefunden" } : { status: "ok", detail: active() ? `läuft: ${label()}` : "bereit" };
         }
       };
     }
@@ -13805,9 +13868,9 @@ main { flex: 1; overflow: auto; padding: 6px 6px 16px; }
   function stamp(ms, lrc) {
     const total = Math.max(0, Math.floor(ms / 10));
     const cs = total % 100;
-    const s2 = Math.floor(total / 100) % 60;
+    const s = Math.floor(total / 100) % 60;
     const m = Math.floor(total / 6e3);
-    return lrc ? `${String(m).padStart(2, "0")}:${String(s2).padStart(2, "0")}.${String(cs).padStart(2, "0")}` : `${m}:${String(s2).padStart(2, "0")}`;
+    return lrc ? `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(cs).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
   }
   function formatLyrics(data2, { mode = "plain", meta = {} } = {}) {
     if (!data2?.available || !data2.lines?.length) return "";
@@ -13843,7 +13906,7 @@ ${data2.source}` : ""].join("\n").trim();
       notify: { type: "toggle", label: "Hinweis beim automatischen Überspringen", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let profile = null;
       const recentKeys = /* @__PURE__ */ new Map();
       const recentIds2 = /* @__PURE__ */ new Map();
@@ -13909,11 +13972,11 @@ ${data2.source}` : ""].join("\n").trim();
         autoSkipped.set(t.videoId, now);
         stats2.skipped++;
         stats2.last.skipped = true;
-        if (s2.notify) toast(`Übersprungen: ${t.title} – ${d.label}`);
+        if (s.notify) toast(`Übersprungen: ${t.title} – ${d.label}`);
         nextVideo();
       };
       const marks = () => {
-        if (!s2.marks) return;
+        if (!s.marks) return;
         const items = qsa("ytmusic-player-page ytmusic-player-queue-item, ytmusic-player-queue ytmusic-player-queue-item");
         const seenKeys = /* @__PURE__ */ new Map();
         let n = 0;
@@ -13948,8 +14011,8 @@ ${data2.source}` : ""].join("\n").trim();
       return {
         stats: stats2,
         update(next) {
-          s2 = next;
-          if (!s2.marks) for (const m of qsa(".ytx-m-mark")) m.remove();
+          s = next;
+          if (!s.marks) for (const m of qsa(".ytx-m-mark")) m.remove();
           marks();
         },
         dispose() {
@@ -13982,7 +14045,7 @@ ${data2.source}` : ""].join("\n").trim();
       automix: { type: "toggle", label: "Automix-Titel mitzählen", default: false }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let text = "";
       const m = ctx.mount({
         id: "m.queueInfo",
@@ -13990,7 +14053,7 @@ ${data2.source}` : ""].join("\n").trim();
         position: "prepend",
         create: () => h("div", { class: "ytx-m-info" }),
         update: (node) => {
-          const all = queueItems().filter((x) => s2.automix || !x.automix);
+          const all = queueItems().filter((x) => s.automix || !x.automix);
           if (!all.length) {
             node.textContent = text = "";
             return;
@@ -14000,7 +14063,7 @@ ${data2.source}` : ""].join("\n").trim();
           const tot = queueTotals(all, sel, t?.pos || 0);
           const rate = t?.rate || 1;
           const parts = [`${tot.count} Titel`, formatDuration(tot.total), `noch ${formatDuration(tot.remaining / rate)}`];
-          if (s2.endTime && tot.remaining) parts.push(`endet ${formatTimeOfDay(new Date(Date.now() + tot.remaining / rate * 1e3))}`);
+          if (s.endTime && tot.remaining) parts.push(`endet ${formatTimeOfDay(new Date(Date.now() + tot.remaining / rate * 1e3))}`);
           if (tot.unknown) parts.push(`${tot.unknown} ohne Dauer`);
           const next = parts.join(" · ");
           if (next !== text) node.textContent = text = next;
@@ -14009,7 +14072,7 @@ ${data2.source}` : ""].join("\n").trim();
       const timer3 = setInterval(() => m.refresh(), 5e3);
       return {
         update(next) {
-          s2 = next;
+          s = next;
           m.refresh();
         },
         dispose() {
@@ -14048,7 +14111,7 @@ ${data2.source}` : ""].join("\n").trim();
       format: { type: "select", label: "Standardformat", options: LYRICS_FORMATS, default: "plain" }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
+      let s = ctx.settings;
       let last3 = null;
       const copy = async (mode) => {
         const d = await ensureLyrics();
@@ -14071,21 +14134,21 @@ ${data2.source}` : ""].join("\n").trim();
           const more = h("button", { type: "button", class: "ytx-m-pill", title: "Format wählen" }, icon("down", 20));
           main.addEventListener("click", (e) => {
             e.stopPropagation();
-            copy(s2.format);
+            copy(s.format);
           });
           more.addEventListener("click", (e) => {
             e.stopPropagation();
             const d = lyricsData();
-            showMenu(more, [{ title: "Kopieren als" }, ...LYRICS_FORMATS.map(([id, label]) => ({ label, checked: id === s2.format, disabled: id === "timestamps" && !d?.timed, sub: id === "timestamps" && !d?.timed ? "nicht verfügbar" : "", run: () => copy(id) }))]);
+            showMenu(more, [{ title: "Kopieren als" }, ...LYRICS_FORMATS.map(([id, label]) => ({ label, checked: id === s.format, disabled: id === "timestamps" && !d?.timed, sub: id === "timestamps" && !d?.timed ? "nicht verfügbar" : "", run: () => copy(id) }))]);
           });
           return h("div", { style: { display: "flex", gap: "6px", margin: "8px 0 12px" } }, main, more);
         }
       });
-      ctx.action("music.lyricsCopy", () => copy(s2.format));
+      ctx.action("music.lyricsCopy", () => copy(s.format));
       const timer3 = setInterval(() => m.refresh(), 1500);
       return {
         update(next) {
-          s2 = next;
+          s = next;
         },
         onVideo() {
           m.refresh();
@@ -14103,34 +14166,22 @@ ${data2.source}` : ""].join("\n").trim();
       };
     }
   };
-  var EQ_BANDS = [60, 230, 910, 3600, 14e3];
-  var EQ_PRESETS = {
-    flat: [0, 0, 0, 0, 0],
-    bass: [6, 3, 0, 0, 0],
-    vocal: [-2, 0, 3, 3, 0],
-    treble: [0, 0, 0, 3, 5],
-    loudness: [5, 2, 0, 2, 4],
-    night: [-4, -1, 1, 1, -2]
-  };
   var audioFeature = {
     id: "m.audio",
     site: "music",
-    label: "Audio statt Video & Equalizer",
+    label: "Audio statt Video",
     group: "Player",
-    description: "Schaltet Musikvideos automatisch auf die Audiofassung um, wenn es eine gibt. Equalizer ist experimentell: er leitet den Ton durch Web Audio, bei Problemen einfach ausschalten und die Seite neu laden",
+    description: "Schaltet Musikvideos automatisch auf die Audiofassung um, wenn es eine gibt",
     stability: "experimentell",
     settings: {
-      preferAudio: { type: "toggle", label: "Immer Audiofassung (Titel statt Video)", default: true },
-      eq: { type: "select", label: "Equalizer (experimentell)", options: [["", "Aus"], ["flat", "Neutral"], ["bass", "Bass+"], ["vocal", "Stimme"], ["treble", "Höhen+"], ["loudness", "Loudness"], ["night", "Nacht (leise Bässe)"]], default: "" },
-      preamp: { type: "range", label: "Vorverstärkung (dB)", min: -12, max: 6, step: 1, default: 0 }
+      preferAudio: { type: "toggle", label: "Immer Audiofassung (Titel statt Video)", default: true }
     },
     setup(ctx) {
-      let s2 = ctx.settings;
-      const stats2 = { switched: 0, lastSwitch: null, eq: "aus", eqError: null };
+      let s = ctx.settings;
+      const stats2 = { switched: 0, lastSwitch: null };
       let lastTry = { videoId: null, at: 0 };
-      let graph = null;
       const switchAudio = () => {
-        if (!s2.preferAudio) return;
+        if (!s.preferAudio) return;
         const t = currentTrack();
         const toggle2 = document.querySelector("ytmusic-player-page ytmusic-av-toggle");
         if (!toggle2 || !t) return;
@@ -14145,75 +14196,22 @@ ${data2.source}` : ""].join("\n").trim();
           stats2.lastSwitch = t.title;
         }
       };
-      const ensureGraph = () => {
-        if (!s2.eq) return applyEq();
-        const el = mediaEl();
-        if (!el) return;
-        try {
-          if (!graph || graph.el !== el) {
-            const ac = graph?.ac || new AudioContext();
-            const src2 = ac.createMediaElementSource(el);
-            const pre = ac.createGain();
-            const filters = EQ_BANDS.map((f, i) => {
-              const b = ac.createBiquadFilter();
-              b.type = i === 0 ? "lowshelf" : i === EQ_BANDS.length - 1 ? "highshelf" : "peaking";
-              b.frequency.value = f;
-              b.Q.value = 1;
-              return b;
-            });
-            src2.connect(pre);
-            let node = pre;
-            for (const f of filters) {
-              node.connect(f);
-              node = f;
-            }
-            node.connect(ac.destination);
-            graph = { ac, el, src: src2, pre, filters };
-          }
-          if (graph.ac.state === "suspended") graph.ac.resume().catch(() => {
-          });
-          applyEq();
-        } catch (e) {
-          stats2.eqError = e.message;
-        }
-      };
-      const applyEq = () => {
-        if (!graph) return;
-        const gains = EQ_PRESETS[s2.eq] || EQ_PRESETS.flat;
-        graph.filters.forEach((f, i) => f.gain.value = s2.eq ? gains[i] : 0);
-        graph.pre.gain.value = s2.eq ? Math.pow(10, (s2.preamp || 0) / 20) : 1;
-        stats2.eq = s2.eq || "aus (neutral durchgeleitet)";
-      };
-      const resume = () => graph?.ac.state === "suspended" && graph.ac.resume().catch(() => {
-      });
-      const offs = [listen(document, "pointerdown", resume, true), listen(document, "keydown", resume, true)];
-      const timer3 = setInterval(() => {
-        switchAudio();
-        if (s2.eq || graph) ensureGraph();
-      }, 1500);
+      const timer3 = setInterval(switchAudio, 1500);
       return {
         stats: stats2,
         update(next) {
-          s2 = next;
-          ensureGraph();
+          s = next;
         },
         onVideo() {
           setTimeout(switchAudio, 800);
         },
         dispose() {
           clearInterval(timer3);
-          for (const off of offs) off();
-          if (graph) {
-            graph.filters.forEach((f) => f.gain.value = 0);
-            graph.pre.gain.value = 1;
-          }
         },
         health() {
           const toggle2 = document.querySelector("ytmusic-player-page ytmusic-av-toggle");
           const parts = [`${stats2.switched} Mal auf Audio umgeschaltet`];
           if (!toggle2) parts.push("kein Titel/Video-Umschalter sichtbar");
-          if (s2.eq || graph) parts.push(`EQ ${stats2.eq}${graph ? ` · AudioContext ${graph.ac.state}` : ""}`);
-          if (stats2.eqError) return { status: "warn", detail: `EQ-Fehler: ${stats2.eqError}` };
           return { status: "ok", detail: parts.join(" · ") };
         }
       };
@@ -14390,8 +14388,8 @@ ${data2.source}` : ""].join("\n").trim();
   }
   var ago = (ts) => {
     if (!ts) return "nie";
-    const s2 = Math.round((Date.now() - ts) / 1e3);
-    return s2 < 90 ? `vor ${s2} s` : s2 < 5400 ? `vor ${Math.round(s2 / 60)} min` : s2 < 172800 ? `vor ${Math.round(s2 / 3600)} h` : `vor ${Math.round(s2 / 86400)} Tagen`;
+    const s = Math.round((Date.now() - ts) / 1e3);
+    return s < 90 ? `vor ${s} s` : s < 5400 ? `vor ${Math.round(s / 60)} min` : s < 172800 ? `vor ${Math.round(s / 3600)} h` : `vor ${Math.round(s / 86400)} Tagen`;
   };
   function registerMusicChecks() {
     registerCheck("music.page", "Music", "Seite & Konto", () => {
@@ -14458,14 +14456,14 @@ ${data2.source}` : ""].join("\n").trim();
     appHost: "ytmusic-app",
     // alben oeffnen unter /playlist?list=OLAK..., die browse id im app zustand verraet den echten typ
     pageFromUrl(href) {
-      const page = pageFromUrl2(href);
-      if (page !== "playlist" || href !== location.href) return page;
+      const page2 = pageFromUrl2(href);
+      if (page2 !== "playlist" || href !== location.href) return page2;
       const id = currentBrowse()?.browseId || "";
-      return id.startsWith("MPREb_") ? "album" : page;
+      return id.startsWith("MPREb_") ? "album" : page2;
     },
     videoIdFromUrl: videoIdFromUrl2,
     // der player laeuft seitenuebergreifend, der titel kommt nicht aus der url
-    currentVideoId(page, href) {
+    currentVideoId(page2, href) {
       try {
         const id = playerApi()?.getVideoData?.()?.video_id;
         if (id) return id;
@@ -14490,7 +14488,7 @@ ${data2.source}` : ""].join("\n").trim();
     get debug() {
       return { music, catalog, buildMix, checkReleases, ytxQueue };
     },
-    panelTabs: ["display", "look", "layout", "behavior", "features", "music", "musicData", "musicStats", "stats", "profiles", "diagnose"],
+    panelTabs: ["display", "look", "layout", "behavior", "features", "music", "musicData", "watchStats", "musicStats", "stats", "profiles", "diagnose"],
     boot() {
       initMusicUiCss();
       registerMusicChecks();
@@ -15027,7 +15025,7 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
     const m = document.createElement("div");
     m.className = "ytx-plmenu";
     m.setAttribute("data-ytx-own", "");
-    const add2 = (label, fn) => {
+    const add = (label, fn) => {
       const b = document.createElement("button");
       b.textContent = label;
       b.addEventListener("click", () => {
@@ -15037,11 +15035,11 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
       m.append(b);
     };
     const id = videoOf(el);
-    add2("Gefällt mir", async () => {
+    add("Gefällt mir", async () => {
       const j = await post("like/like", { target: { videoId: id } }).catch(() => false);
       toast(j ? "Gefällt mir gesetzt" : "Gefällt mir nicht möglich", j ? "info" : "warn");
     });
-    add2("Link kopieren", async () => {
+    add("Link kopieren", async () => {
       try {
         await navigator.clipboard.writeText(`https://youtu.be/${id}`);
         toast("Link kopiert");
@@ -15049,7 +15047,7 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
         toast("Kopieren nicht möglich", "warn");
       }
     });
-    add2("Aus Playlist entfernen", () => remove(el));
+    add("Aus Playlist entfernen", () => remove(el));
     const r = btn2.getBoundingClientRect();
     m.style.top = `${Math.min(r.bottom, innerHeight - 190)}px`;
     document.body.append(m);
@@ -15171,7 +15169,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
     return null;
   }
   var imageName = (o) => JSON.stringify(o).match(/"imageName":"([A-Z_]+)"/)?.[1] || null;
-  var idOfShort = (s2) => s2.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId || String(s2.entityId || "").match(/([\w-]{11})$/)?.[1] || null;
+  var idOfShort = (s) => s.onTap?.innertubeCommand?.reelWatchEndpoint?.videoId || String(s.entityId || "").match(/([\w-]{11})$/)?.[1] || null;
   function extractFeedback(json, out = /* @__PURE__ */ new Map(), id = null, depth = 0) {
     if (!json || typeof json !== "object" || depth > 90) return out;
     if (Array.isArray(json)) {
@@ -15790,9 +15788,9 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
           }
         }, { passive: true, capture: true }),
         listen(document, "touchend", () => {
-          const s2 = t0;
+          const s = t0;
           t0 = null;
-          if (!s2?.active) return hide();
+          if (!s?.active) return hide();
           const d = mk();
           const done2 = parseFloat(d.style.opacity) >= 1;
           if (!done2) return hide();
@@ -15825,12 +15823,12 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
           if (bar) t0 = { bar, x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() };
         }, { passive: true, capture: true }),
         listen(document, "touchend", (e) => {
-          const s2 = t0;
+          const s = t0;
           t0 = null;
           const t = e.changedTouches[0];
-          if (!s2 || !t || Date.now() - s2.at > 600 || Math.abs(t.clientX - s2.x) > 24 || Math.abs(t.clientY - s2.y) > 24) return;
-          const r = s2.bar.getBoundingClientRect();
-          const frac = Math.min(1, Math.max(0, (s2.x - r.left) / r.width));
+          if (!s || !t || Date.now() - s.at > 600 || Math.abs(t.clientX - s.x) > 24 || Math.abs(t.clientY - s.y) > 24) return;
+          const r = s.bar.getBoundingClientRect();
+          const frac = Math.min(1, Math.max(0, (s.x - r.left) / r.width));
           const p = document.getElementById("movie_player");
           const dur = p?.getDuration?.() || document.querySelector("#movie_player video")?.duration;
           if (!dur) return;
@@ -15955,8 +15953,8 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
         const box2 = playerBox();
         if (!box2) return;
         if (pinned !== box2) {
-          const top2 = Math.round(box2.getBoundingClientRect().top + scrollY);
-          document.documentElement.style.setProperty("--ytx-pin-top", top2 + "px");
+          const top = Math.round(box2.getBoundingClientRect().top + scrollY);
+          document.documentElement.style.setProperty("--ytx-pin-top", top + "px");
         }
         box2.setAttribute("data-ytx-pin", "");
         document.documentElement.toggleAttribute("data-ytx-pinned", true);
@@ -16248,10 +16246,10 @@ html[data-ytx-mini] .ytp-unmute-text, html[data-ytx-mini] .ytp-unmute-box { disp
     return { items: items.filter((i) => i && /^[\w-]{11}$/.test(i.id)).map((i) => ({ id: i.id, title: String(i.title || i.id), at: Number(i.at) || 0 })).slice(0, 500) };
   };
   var downloadList = () => store.bucket(BUCKET, normalize2).items;
-  function addDownload(id, title2) {
+  function addDownload(id, title) {
     store.updateBucket(BUCKET, (d) => {
       d.items = d.items.filter((i) => i.id !== id);
-      d.items.unshift({ id, title: String(title2 || id).slice(0, 200), at: Date.now() });
+      d.items.unshift({ id, title: String(title || id).slice(0, 200), at: Date.now() });
     }, normalize2);
   }
   function removeDownload(id) {
@@ -16337,10 +16335,10 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     if (!last3) return;
     let slot = last3;
     while (slot.parentElement && slot.parentElement !== bar && slot.parentElement.children.length < 3) slot = slot.parentElement;
-    const NS3 = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS3, "svg");
+    const NS2 = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS2, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    const path = document.createElementNS(NS3, "path");
+    const path = document.createElementNS(NS2, "path");
     path.setAttribute("d", "M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z");
     svg.append(path);
     const icon2 = h("button", { class: "ytx-dl-icon", type: "button", title: "In der YouTube-App herunterladen", "aria-label": "In der YouTube-App herunterladen", "data-ytx-own": "" }, svg);
@@ -16400,7 +16398,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     filters: { pages: FILTER_PAGES2, CARD_SELECTORS: CARD_SELECTORS2, CARD_PARENT: CARD_PARENT2, readCard: readCard3, activePageRoots: activePageRoots2 },
     channels: { channelRefOf, channelPageInfo: channelPageInfo3, subscribedChannels: subscribedChannels3 },
     playback: { activePlayback: activePlayback2, pauseActive: pauseActive2, playActive: playActive2 },
-    panelTabs: ["display", "look", "behavior", "filters", "features", "subGroups", "watchStats", "stats", "downloads", "profiles", "diagnose"],
+    panelTabs: ["display", "look", "behavior", "filters", "features", "subGroups", "watchStats", "musicStats", "stats", "downloads", "profiles", "diagnose"],
     boot() {
       const noOpen = window.__ytxNative ? '\nytm-mobile-topbar-renderer ytm-button-renderer:has(> a[href^="intent:"]) { display: none !important; }' : "";
       setCss("mobile.baseTokens", BASE_TOKENS + OPEN_YT_CSS + noOpen);
@@ -16440,10 +16438,10 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   }
   function checkNav() {
     const href = location.href;
-    const page = site2.pageFromUrl(href);
+    const page2 = site2.pageFromUrl(href);
     let videoId = null;
     try {
-      videoId = site2.currentVideoId ? site2.currentVideoId(page, href) : site2.videoIdFromUrl(href);
+      videoId = site2.currentVideoId ? site2.currentVideoId(page2, href) : site2.videoIdFromUrl(href);
     } catch {
     }
     let playlistId = null;
@@ -16451,17 +16449,17 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       playlistId = new URL(href).searchParams.get("list");
     } catch {
     }
-    const pageChanged = page !== nav.page || href !== nav.url;
+    const pageChanged = page2 !== nav.page || href !== nav.url;
     const videoChanged = videoId !== nav.videoId;
     nav.url = href;
     nav.playlistId = playlistId;
     nav.lastCheck = Date.now();
-    if (page !== nav.page) {
-      nav.page = page;
-      document.documentElement.setAttribute("data-ytx-page", page);
+    if (page2 !== nav.page) {
+      nav.page = page2;
+      document.documentElement.setAttribute("data-ytx-page", page2);
     }
     if (videoChanged) nav.videoId = videoId;
-    if (pageChanged) emit3("page", page);
+    if (pageChanged) emit3("page", page2);
     if (videoChanged) emit3("video", videoId);
   }
   function initNav() {
@@ -16574,9 +16572,9 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   function buildDisplayCss() {
     const out = [];
     for (const t of site2.targets) {
-      const good = t.sel.filter((s2) => {
-        const ok = validSelector(s2);
-        if (!ok) invalid.set(`${t.id} ${s2}`, true);
+      const good = t.sel.filter((s) => {
+        const ok = validSelector(s);
+        if (!ok) invalid.set(`${t.id} ${s}`, true);
         return ok;
       });
       for (const mode of t.modes) {
@@ -16691,7 +16689,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       if (invalid.size) results.push({ id: "display.invalid", label: "Ungültige Selektoren", status: "fail", detail: Array.from(invalid.keys()).join(" · ") });
       for (const t of site2.targets) {
         if (t.pages && !t.pages.includes(nav.page)) continue;
-        const n = t.sel.filter(validSelector).reduce((sum, s2) => sum + qsa(s2).length, 0);
+        const n = t.sel.filter(validSelector).reduce((sum, s) => sum + qsa(s).length, 0);
         const mode = current2[t.id] || "show";
         const ready = !t.core || nav.page !== "watch" || document.querySelector("ytd-watch-metadata #actions ytd-menu-renderer");
         results.push({
@@ -16707,16 +16705,16 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   function countMatches(id) {
     const t = site2.targetById[id];
     if (!t) return 0;
-    return t.sel.filter(validSelector).reduce((sum, s2) => sum + qsa(s2).length, 0);
+    return t.sel.filter(validSelector).reduce((sum, s) => sum + qsa(s).length, 0);
   }
 
   // src/appliers/layout.js
   var P = () => site2.presets;
-  var presetAttr = (page) => `data-ytx-l-${page}`;
+  var presetAttr = (page2) => `data-ytx-l-${page2}`;
   function buildPresetCss() {
     const out = [];
     for (const p of P().layoutPresets) {
-      for (const page of p.pages) out.push(p.css(`html[data-ytx-page="${page}"][${presetAttr(page)}="${p.id}"]`));
+      for (const page2 of p.pages) out.push(p.css(`html[data-ytx-page="${page2}"][${presetAttr(page2)}="${p.id}"]`));
     }
     return out.join("\n");
   }
@@ -16726,9 +16724,9 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const root = document.documentElement;
     const pages = new Set(P().layoutPresets.flatMap((p) => p.pages));
     let needResize = false;
-    for (const page of pages) {
-      const id = cfg.layout.presets[page];
-      const name = presetAttr(page);
+    for (const page2 of pages) {
+      const id = cfg.layout.presets[page2];
+      const name = presetAttr(page2);
       if (id) {
         if (root.getAttribute(name) !== id) {
           root.setAttribute(name, id);
@@ -16884,7 +16882,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     old: "zu alt",
     watched: "gesehen"
   };
-  var norm2 = (s2) => String(s2 || "").trim().toLowerCase();
+  var norm2 = (s) => String(s || "").trim().toLowerCase();
   function channelMatches(entry, meta) {
     const e = norm2(entry);
     if (!e) return false;
@@ -16914,9 +16912,9 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       if (!f.channels.allowOnly.some((c) => channelMatches(c, meta))) return REASONS.allowOnly;
     }
     if (f.channels.block.some((c) => channelMatches(c, meta))) return REASONS.channel;
-    const title2 = f.title.caseSensitive ? meta.title : norm2(meta.title);
-    if (title2) {
-      if (rules2.keywords.some((k) => k && title2.includes(k))) return REASONS.keyword;
+    const title = f.title.caseSensitive ? meta.title : norm2(meta.title);
+    if (title) {
+      if (rules2.keywords.some((k) => k && title.includes(k))) return REASONS.keyword;
       if (rules2.regex.some((re) => re.test(meta.title))) return REASONS.regex;
     }
     if (!isVideo) return null;
@@ -17066,10 +17064,10 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   function initFeatures(list, ctxFactory) {
     manifests = list;
     makeCtx = ctxFactory;
-    nav.on("page", (page) => {
+    nav.on("page", (page2) => {
       for (const [id, r] of running3) {
         const m = manifests.find((x) => x.id === id);
-        call(r.inst, onPage2(m) ? "onPage" : "onLeave", page);
+        call(r.inst, onPage2(m) ? "onPage" : "onLeave", page2);
       }
     });
     nav.on("video", (videoId) => {
@@ -17153,7 +17151,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   function isInteresting(tag2) {
     return /^(ytm?d?-|ytmusic-|yt-)/.test(tag2) || /-(view-model|renderer)$/.test(tag2);
   }
-  function applyScan(state2, { tags, flags, page, now }) {
+  function applyScan(state2, { tags, flags, page: page2, now }) {
     if (!state2.since) state2.since = now;
     const settling = now - state2.since < BASELINE_MS;
     let changed = false;
@@ -17164,7 +17162,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         if (Object.keys(known3).length >= MAX3) break;
         known3[n] = now;
         changed = true;
-        if (!settling) state2.fresh.push({ kind, name: n, at: now, page });
+        if (!settling) state2.fresh.push({ kind, name: n, at: now, page: page2 });
       }
     };
     seen3("tags", tags);
@@ -17199,7 +17197,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     } catch {
     }
   };
-  function scan(page) {
+  function scan(page2) {
     const tags = /* @__PURE__ */ new Set();
     for (const el of document.getElementsByTagName("*")) {
       const n = el.localName;
@@ -17211,7 +17209,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       for (const k of Object.keys(f)) if (f[k] === true || f[k] === "true") flags.push(k);
     } catch {
     }
-    if (applyScan(state, { tags: [...tags], flags, page, now: Date.now() })) save2();
+    if (applyScan(state, { tags: [...tags], flags, page: page2, now: Date.now() })) save2();
   }
   function initRadar(getPage) {
     state = load4();
@@ -17273,9 +17271,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     return b;
   }
   function select(options, value, onChange) {
-    const s2 = h("select", null, options.map(([v, l]) => h("option", { value: v, text: l, selected: v === value })));
-    s2.addEventListener("change", () => onChange(s2.value));
-    return s2;
+    return menuSelect(options, value, onChange, { title: (b) => b.closest(".row")?.querySelector(".label")?.firstChild?.textContent?.trim() });
   }
   function range({ min, max, step = 1, unit = "", placeholder }, value, onChange) {
     const set = value !== void 0 && value !== null && value !== "";
@@ -17322,7 +17318,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   function lines(values, onChange, placeholder = "") {
     const ta = h("textarea", { placeholder, spellcheck: "false" });
     ta.value = (values || []).join("\n");
-    const push2 = debounce(() => onChange(ta.value.split("\n").map((s2) => s2.trim()).filter(Boolean)), 500);
+    const push2 = debounce(() => onChange(ta.value.split("\n").map((s) => s.trim()).filter(Boolean)), 500);
     ta.addEventListener("input", push2);
     ta.addEventListener("blur", () => push2.flush());
     return ta;
@@ -17525,9 +17521,9 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const update = (fn) => app.store.update(fn, "panel");
     const { layoutPresets: layoutPresets3, LAYOUT_PAGES: LAYOUT_PAGES3, orderGroups: orderGroups3, topbarModes: topbarModes3 } = site2.presets;
     root.append(h("h3", { text: "Presets pro Seite" }));
-    for (const [page, label] of LAYOUT_PAGES3) {
-      const opts = [["", "Standard"], ...layoutPresets3.filter((p) => p.pages.includes(page)).map((p) => [p.id, p.label])];
-      root.append(row(label, select(opts, cfg.layout.presets[page] || "", (v) => update((c) => v ? c.layout.presets[page] = v : delete c.layout.presets[page]))));
+    for (const [page2, label] of LAYOUT_PAGES3) {
+      const opts = [["", "Standard"], ...layoutPresets3.filter((p) => p.pages.includes(page2)).map((p) => [p.id, p.label])];
+      root.append(row(label, select(opts, cfg.layout.presets[page2] || "", (v) => update((c) => v ? c.layout.presets[page2] = v : delete c.layout.presets[page2]))));
     }
     root.append(h("h3", { text: "Kopfzeile" }));
     root.append(row("Verhalten beim Scrollen", select(topbarModes3, cfg.layout.topbar, (v) => update((c) => c.layout.topbar = v))));
@@ -17644,7 +17640,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     for (const m of app.features) root.append(featureCard(app, m, results.find((r) => r.id === `feature.${m.id}`)));
     return root;
   }
-  function featureCard(app, m, health = null, { title: title2 } = {}) {
+  function featureCard(app, m, health = null, { title } = {}) {
     if (typeof m === "string") m = app.features.find((x) => x.id === m);
     if (!m) return h("div");
     const st = app.store.config.features[m.id];
@@ -17653,14 +17649,19 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       settings.replaceChildren();
       if (!app.store.config.features[m.id].enabled) return;
       for (const [key2, def] of Object.entries(m.settings || {})) {
-        const value = app.store.config.features[m.id][key2];
-        settings.append(row(def.label, settingControl(def, value, (v) => app.store.update((c) => c.features[m.id][key2] = v, "panel")), { stack: def.type === "multi" }));
+        const cur = app.store.config.features[m.id];
+        if (def.needs && !cur[def.needs]) continue;
+        const opens = Object.values(m.settings).some((d) => d.needs === key2);
+        settings.append(row(def.label, settingControl(def, cur[key2], (v) => {
+          app.store.update((c) => c.features[m.id][key2] = v, "panel");
+          if (opens) draw();
+        }), { stack: def.type === "multi" }));
       }
     };
     const bad = health && (health.status === "warn" || health.status === "fail");
-    const open2 = !!title2 || app.ui.openCards?.has(m.id);
+    const open2 = !!title || app.ui.openCards?.has(m.id);
     const more = h("div", { class: "more", hidden: !open2 }, h("p", { class: "desc", text: m.description }), bad && h("div", { class: "status" }, h("span", { class: `dot ${health.status}` }), h("div", { class: "txt", text: health.detail })), settings);
-    const name = h("button", { type: "button", class: "title", "aria-expanded": String(open2) }, title2 || m.label, bad && h("span", { class: `dot ${health.status}` }));
+    const name = h("button", { type: "button", class: "title", "aria-expanded": String(open2) }, title || m.label, bad && h("span", { class: `dot ${health.status}` }));
     name.addEventListener("click", () => {
       app.ui.openCards ||= /* @__PURE__ */ new Set();
       more.hidden = !more.hidden;
@@ -17727,9 +17728,9 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
           window.removeEventListener("keydown", onKey, true);
           b.classList.remove("rec");
           const value = e.key === "Escape" ? "" : e.key === "Backspace" ? "" : combo;
-          st.updateSettings((s2) => {
-            s2.hotkeys ||= {};
-            s2.hotkeys[a.id] = value;
+          st.updateSettings((s) => {
+            s.hotkeys ||= {};
+            s.hotkeys[a.id] = value;
           });
           app.applyHotkeys();
           b.textContent = value || "keins";
@@ -17738,13 +17739,13 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       }, "kbd");
       root.append(row(a.label, b, { note: a.id === "panel.toggle" ? "Esc/Backspace entfernt ein Kürzel" : void 0 }));
     }
-    root.append(row("ytx-Button in der Kopfzeile", toggle(st.settings.panelButton !== false, (v) => st.updateSettings((s2) => s2.panelButton = v))));
+    root.append(row("ytx-Button in der Kopfzeile", toggle(st.settings.panelButton !== false, (v) => st.updateSettings((s) => s.panelButton = v))));
     root.append(h("h3", { text: "Nextcloud-Abgleich" }));
     const cc = cloudConfig();
     const fields = {};
     const field = (key2, ph, type = "text") => {
       const i = h("input", { type, placeholder: ph, value: cc[key2] || "", autocomplete: "off", spellcheck: "false" });
-      i.addEventListener("change", () => st.updateSettings((s2) => (s2.cloud ||= {})[key2] = i.value.trim()));
+      i.addEventListener("change", () => st.updateSettings((s) => (s.cloud ||= {})[key2] = i.value.trim()));
       fields[key2] = i;
       return i;
     };
@@ -17754,9 +17755,9 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         cloudStatus.textContent = text;
         app.flash(text);
       };
-      st.updateSettings((s2) => {
-        s2.cloud ||= {};
-        for (const [k, el] of Object.entries(fields)) s2.cloud[k] = el.value.trim();
+      st.updateSettings((s) => {
+        s.cloud ||= {};
+        for (const [k, el] of Object.entries(fields)) s.cloud[k] = el.value.trim();
       });
       if (!cloudReady()) return say("Zuerst Adresse, Benutzer und App-Passwort eintragen");
       say(doing);
@@ -17892,80 +17893,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     );
   }
 
-  // src/features/music/logic/stats.js
-  var pad2 = (n) => String(n).padStart(2, "0");
-  function weekKey(ts) {
-    const d = new Date(ts);
-    const day = (d.getDay() + 6) % 7;
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - day + 3);
-    const jan4 = new Date(d.getFullYear(), 0, 4);
-    const week = 1 + Math.round(((d - jan4) / 864e5 - 3 + (jan4.getDay() + 6) % 7) / 7);
-    return `${d.getFullYear()}-W${pad2(week)}`;
-  }
-  var monthKey2 = (ts) => {
-    const d = new Date(ts);
-    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
-  };
-  function top(map, n) {
-    return [...map.values()].sort((a, b) => b.listenedSec - a.listenedSec || b.plays - a.plays).slice(0, n);
-  }
-  function computeStats(plays = [], { from = 0, to = Infinity, groupBy = "week", limit = 10 } = {}) {
-    const list = plays.filter((p) => p.startedAt >= from && p.startedAt <= to);
-    const songs = /* @__PURE__ */ new Map();
-    const artists = /* @__PURE__ */ new Map();
-    const albums = /* @__PURE__ */ new Map();
-    const series = /* @__PURE__ */ new Map();
-    const byHour = Array.from({ length: 24 }, () => ({ plays: 0, listenedSec: 0 }));
-    const byWeekday = Array.from({ length: 7 }, () => ({ plays: 0, listenedSec: 0 }));
-    const totals = { plays: 0, listenedSec: 0, completes: 0, skips: 0, quickSkips: 0, liked: 0, songs: 0, artists: 0 };
-    const add2 = (map, key2, init2, p) => {
-      let v = map.get(key2);
-      if (!v) {
-        v = { ...init2, plays: 0, listenedSec: 0, skips: 0, completes: 0 };
-        map.set(key2, v);
-      }
-      v.plays++;
-      v.listenedSec += p.listenedSec || 0;
-      if (p.skipped) v.skips++;
-      if (p.completed) v.completes++;
-      return v;
-    };
-    for (const p of list) {
-      totals.plays++;
-      totals.listenedSec += p.listenedSec || 0;
-      if (p.completed) totals.completes++;
-      if (p.skipped) totals.skips++;
-      if (p.quickSkip) totals.quickSkips++;
-      if (p.liked) totals.liked++;
-      add2(songs, p.videoId, { videoId: p.videoId, title: p.title, artists: p.artists || [] }, p);
-      const a = p.artists?.[0];
-      if (a) add2(artists, artistKey(a), { key: artistKey(a), id: a.id || null, name: a.name }, p);
-      if (p.album?.id) add2(albums, p.album.id, { id: p.album.id, name: p.album.name, artists: p.artists || [] }, p);
-      const k = groupBy === "month" ? monthKey2(p.startedAt) : weekKey(p.startedAt);
-      add2(series, k, { period: k }, p);
-      const d = new Date(p.startedAt);
-      byHour[d.getHours()].plays++;
-      byHour[d.getHours()].listenedSec += p.listenedSec || 0;
-      byWeekday[(d.getDay() + 6) % 7].plays++;
-      byWeekday[(d.getDay() + 6) % 7].listenedSec += p.listenedSec || 0;
-    }
-    totals.songs = songs.size;
-    totals.artists = artists.size;
-    totals.skipRate = totals.plays ? totals.skips / totals.plays : 0;
-    const seriesList = [...series.values()].sort((a, b) => a.period < b.period ? -1 : 1).map((s2) => ({ ...s2, skipRate: s2.plays ? s2.skips / s2.plays : 0 }));
-    return {
-      totals,
-      topSongs: top(songs, limit),
-      topArtists: top(artists, limit),
-      topAlbums: top(albums, limit),
-      series: seriesList,
-      byHour,
-      byWeekday,
-      highSkip: [...songs.values()].filter((s2) => s2.skips >= 3 && s2.skips / s2.plays >= 0.6).sort((a, b) => b.skips - a.skips).slice(0, limit)
-    };
-  }
-
   // src/panel/musicTabs.js
   var up = (fn) => music.updatePrefs(fn);
   function async(root, fn) {
@@ -17996,11 +17923,11 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       row("Begründungen zeigen", toggle(p.explain, (v) => up((x) => x.explain = v)), { note: "„Ähnlich zu …“, „Genre: …“, „Lange nicht gehört“" }),
       row(
         "Session (nur dieser Tab)",
-        select([["", "Keine"], ...SESSION_PRESETS.map((s2) => [s2.id, s2.label])], session?.presetId || "", (v) => {
+        select([["", "Keine"], ...SESSION_PRESETS.map((s) => [s.id, s.label])], session?.presetId || "", (v) => {
           music.setSession(v || null);
           app.rerender();
         }),
-        { note: session ? SESSION_PRESETS.find((s2) => s2.id === session.presetId)?.description : "Überschreibt Entdecken-Regler und Filter vorübergehend, das Profil bleibt unverändert" }
+        { note: session ? SESSION_PRESETS.find((s) => s.id === session.presetId)?.description : "Überschreibt Entdecken-Regler und Filter vorübergehend, das Profil bleibt unverändert" }
       )
     );
     root.append(h("h3", { text: "Blocklisten" }));
@@ -18038,8 +17965,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const songs = music.prefs().blocklist.songs;
     if (songs.length) {
       root.append(h("div", { class: "label", style: { marginTop: "8px" } }, "Songs"));
-      for (const s2 of songs) root.append(listItem(s2.title || s2.videoId, s2.artists?.map((a) => a.name).join(", "), btn("✕", () => {
-        up((x) => x.blocklist.songs = x.blocklist.songs.filter((y) => y.videoId !== s2.videoId));
+      for (const s of songs) root.append(listItem(s.title || s.videoId, s.artists?.map((a) => a.name).join(", "), btn("✕", () => {
+        up((x) => x.blocklist.songs = x.blocklist.songs.filter((y) => y.videoId !== s.videoId));
         app.rerender();
       }, "tiny")));
     }
@@ -18196,8 +18123,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       up((x) => x.excluded.artists = x.excluded.artists.filter((y) => artistKey(y) !== artistKey(a)));
       app.rerender();
     }, "tiny")));
-    for (const s2 of ex.songs) root.append(listItem(`Song: ${s2.title || s2.videoId}`, s2.artists?.map((a) => a.name).join(", "), btn("✕", () => {
-      up((x) => x.excluded.songs = x.excluded.songs.filter((y) => y.videoId !== s2.videoId));
+    for (const s of ex.songs) root.append(listItem(`Song: ${s.title || s.videoId}`, s.artists?.map((a) => a.name).join(", "), btn("✕", () => {
+      up((x) => x.excluded.songs = x.excluded.songs.filter((y) => y.videoId !== s.videoId));
       app.rerender();
     }, "tiny")));
     const exName = h("input", { type: "text", placeholder: "Künstlername ausschließen" });
@@ -18267,86 +18194,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     });
     return root;
   }
-  function musicStatsTab(app) {
-    const root = h("div");
-    const ranges = [
-      ["7", "Letzte 7 Tage"],
-      ["30", "Letzte 30 Tage"],
-      ["month", "Dieser Monat"],
-      ["year", "Dieses Jahr"],
-      ["all", "Alles"]
-    ];
-    app.ui.statsRange ||= "30";
-    const body = h("div");
-    root.append(
-      h("div", { class: "btns" }, btn("Wochenrückblick (letzte Woche)", async () => {
-        if (!await showRecap()) app.flash("Letzte Woche keine Hördaten");
-      }, "primary")),
-      row("Zeitraum", select(ranges, app.ui.statsRange, (v) => {
-        app.ui.statsRange = v;
-        draw();
-      })),
-      body
-    );
-    const bars3 = (list, labelFn, valueFn) => {
-      const max = Math.max(1, ...list.map(valueFn));
-      return h(
-        "div",
-        { style: { display: "flex", alignItems: "flex-end", gap: "2px", height: "70px", margin: "6px 0 2px" } },
-        ...list.map((x, i) => h("div", { title: `${labelFn(x, i)}: ${Math.round(valueFn(x) / 60)} min`, style: { flex: "1", minWidth: "3px", height: `${Math.max(2, valueFn(x) / max * 70)}px`, background: "var(--accent)", borderRadius: "2px 2px 0 0", opacity: valueFn(x) ? "1" : ".25" } }))
-      );
-    };
-    async function draw() {
-      body.replaceChildren(h("p", { class: "muted", text: "rechnet …" }));
-      const now = /* @__PURE__ */ new Date();
-      const r = app.ui.statsRange;
-      const from = r === "all" ? 0 : r === "month" ? new Date(now.getFullYear(), now.getMonth(), 1).getTime() : r === "year" ? new Date(now.getFullYear(), 0, 1).getTime() : Date.now() - Number(r) * 864e5;
-      const plays = await music.history.list({ from });
-      const st = computeStats(plays, { from, groupBy: r === "year" || r === "all" ? "month" : "week", limit: 10 });
-      const t = st.totals;
-      body.replaceChildren();
-      if (!t.plays) return body.append(h("p", { class: "muted", text: "Noch keine Hör-Einträge in diesem Zeitraum. Feature „Hörverlauf“ muss an sein." }));
-      body.append(
-        h(
-          "div",
-          { class: "summary", style: { flexWrap: "wrap" } },
-          h("span", null, h("b", { text: formatDuration(t.listenedSec) }), "gehört"),
-          h("span", null, h("b", { text: String(t.plays) }), "Wiedergaben"),
-          h("span", null, h("b", { text: String(t.songs) }), "Songs"),
-          h("span", null, h("b", { text: String(t.artists) }), "Künstler"),
-          h("span", null, h("b", { text: `${Math.round(t.skipRate * 100)} %` }), "Skip-Quote")
-        )
-      );
-      const top2 = (title2, list, fmt) => {
-        body.append(h("h3", { text: title2 }));
-        list.forEach((x, i) => body.append(listItem(`${i + 1}. ${fmt(x)}`, `${x.plays}× · ${formatDuration(x.listenedSec)}${x.skips ? ` · ${x.skips} Skips` : ""}`)));
-      };
-      top2("Top-Songs", st.topSongs, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(", ")}`);
-      top2("Top-Künstler", st.topArtists, (x) => x.name);
-      if (st.topAlbums.length) top2("Top-Alben", st.topAlbums, (x) => x.name);
-      body.append(h("h3", { text: "Verlauf" }), bars3(st.series, (x) => x.period, (x) => x.listenedSec), h("div", { class: "hint", text: `${st.series[0]?.period || ""} … ${st.series.at(-1)?.period || ""}` }));
-      body.append(h("h3", { text: "Tageszeit" }), bars3(st.byHour, (x, i) => `${i} Uhr`, (x) => x.listenedSec), h("div", { class: "hint", text: "0 Uhr … 23 Uhr" }));
-      const days = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
-      body.append(h("h3", { text: "Wochentag" }), bars3(st.byWeekday, (x, i) => days[i], (x) => x.listenedSec), h("div", { class: "hint", text: days.join(" · ") }));
-      if (st.highSkip.length) top2("Oft übersprungen", st.highSkip, (x) => `${x.title}, ${(x.artists || []).map((a) => a.name).join(", ")}`);
-      body.append(h("div", { class: "btns" }, btn("Als Text kopieren", async () => {
-        const label = ranges.find(([v]) => v === r)?.[1];
-        const text = [
-          `Mein ytx Music Rückblick · ${label}`,
-          `${formatDuration(t.listenedSec)} gehört · ${t.plays} Wiedergaben · ${t.songs} Songs · ${t.artists} Künstler · Skip-Quote ${Math.round(t.skipRate * 100)} %`,
-          "",
-          "Top-Songs",
-          ...st.topSongs.map((x, i) => `${i + 1}. ${x.title}, ${(x.artists || []).map((a) => a.name).join(", ")} (${x.plays}×)`),
-          "",
-          "Top-Künstler",
-          ...st.topArtists.map((x, i) => `${i + 1}. ${x.name} (${formatDuration(x.listenedSec)})`)
-        ].join("\n");
-        app.flash(await app.copyText(text) ? "Rückblick kopiert" : "Kopieren fehlgeschlagen");
-      })));
-    }
-    draw().catch((e) => body.replaceChildren(h("p", { class: "err", text: e.message })));
-    return root;
-  }
 
   // src/panel/youtubeTabs.js
   function subGroupsTab(app) {
@@ -18380,11 +18227,11 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       root.append(rowEl);
     }
     const newName = h("input", { type: "text", placeholder: "Neue Gruppe, z. B. Tech" });
-    const add2 = () => {
+    const add = () => {
       if (addGroup(newName.value)) app.rerender();
     };
-    newName.addEventListener("keydown", (e) => e.key === "Enter" && add2());
-    root.append(h("div", { class: "row" }, newName, btn("Anlegen", add2, "primary")));
+    newName.addEventListener("keydown", (e) => e.key === "Enter" && add());
+    root.append(h("div", { class: "row" }, newName, btn("Anlegen", add, "primary")));
     if (!data2.groups.length) {
       root.append(h("p", { class: "hint", text: "Lege zuerst eine Gruppe an." }));
       return root;
@@ -18427,101 +18274,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     draw();
     return root;
   }
-  var WD2 = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-  function bars2(list, limitSec) {
-    const top2 = Math.max(60, ...list.map((x) => x.sec));
-    const max = limitSec && limitSec <= top2 * 1.25 ? Math.max(top2, limitSec) : top2;
-    const H5 = 90;
-    const few = list.length <= 14;
-    const cols = list.map((x) => {
-      const d = /* @__PURE__ */ new Date(`${x.day}T12:00:00`);
-      const over = limitSec && x.sec > limitSec;
-      return h(
-        "div",
-        { title: `${x.day}: ${formatDuration(x.sec)}`, style: { flex: "1", minWidth: "6px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", gap: "2px", height: `${H5 + (few ? 30 : 0)}px` } },
-        few && x.sec ? h("span", { text: `${Math.round(x.sec / 60)}m`, style: { fontSize: "10px", opacity: ".7", whiteSpace: "nowrap" } }) : null,
-        h("div", { style: { width: "100%", height: `${x.sec ? Math.max(3, x.sec / max * H5) : 2}px`, background: over ? "var(--danger, #e53935)" : "var(--accent)", borderRadius: "3px 3px 0 0", opacity: x.sec ? "1" : ".25" } }),
-        few ? h("span", { text: WD2[d.getDay()], style: { fontSize: "10px", opacity: ".7" } }) : null
-      );
-    });
-    const wrap = h("div", { style: { position: "relative", display: "flex", alignItems: "flex-end", gap: "4px", margin: "6px 0 2px" } }, ...cols);
-    if (limitSec && limitSec <= max) wrap.append(h("div", { title: `Tageslimit ${formatDuration(limitSec)}`, style: { position: "absolute", left: 0, right: 0, bottom: `${limitSec / max * H5 + (few ? 16 : 0)}px`, borderTop: "1px dashed var(--danger, #e53935)", opacity: ".7", pointerEvents: "none" } }));
-    return wrap;
-  }
-  function watchStatsTab(app) {
-    const root = h("div");
-    const f = app.store.config.features["watch.time"];
-    if (!f?.enabled) {
-      root.append(h("p", { class: "hint", text: "Schauzeit ist aus. Unten einschalten." }));
-    }
-    const ranges = [["7", "7 Tage"], ["30", "30 Tage"], ["90", "90 Tage"]];
-    app.ui.wtRange ||= "7";
-    const body = h("div");
-    const rangeBox = h("div", { class: "chips" }, ...ranges.map(([v, l]) => {
-      const b = h("button", { type: "button", class: "chip", "aria-pressed": String(app.ui.wtRange === v), text: l });
-      b.addEventListener("click", () => {
-        app.ui.wtRange = v;
-        app.rerender();
-      });
-      return b;
-    }));
-    root.append(row("Zeitraum", rangeBox), body);
-    const draw = async () => {
-      const days = Number(app.ui.wtRange);
-      const now = Date.now();
-      const from = startOfDay(now) - (days - 1) * DAY3;
-      const views = await ytDb().byIndex("views", "startedAt", IDBKeyRange.lowerBound(from));
-      const live = watchTime.instance?.session;
-      if (live && live.wallSec >= 1 && !views.some((v) => v.id === live.id)) views.push({ ...live });
-      else if (live) Object.assign(views.find((v) => v.id === live.id), { wallSec: live.wallSec });
-      const st = watchStats(views, { from, to: now + 1, now, days });
-      const today = st.byDay.at(-1)?.sec || 0;
-      const limit = f?.limitMinutes || 0;
-      body.replaceChildren(
-        h(
-          "div",
-          { class: "summary", style: { flexWrap: "wrap" } },
-          h("span", null, h("b", { text: formatDuration(today) }), "heute"),
-          h("span", null, h("b", { text: formatDuration(st.avgPerDay) }), "Ø pro Tag"),
-          h("span", null, h("b", { text: formatDuration(st.total) }), `in ${days} Tagen`),
-          h("span", null, h("b", { text: st.total ? `${Math.round(st.shorts / st.total * 100)} %` : "0 %" }), "Shorts")
-        ),
-        limit ? h("p", { class: "hint", text: `${Math.min(999, Math.round(today / (limit * 60) * 100))} % vom Tageslimit (${formatDuration(limit * 60)})` }) : ""
-      );
-      const shown = st.byDay.slice(-Math.min(days, 31));
-      const lim = limit * 60;
-      body.append(h("h3", { text: "Pro Tag" }), bars2(shown, lim));
-      body.append(h("h3", { text: "Meiste Zeit bei" }));
-      if (!st.topChannels.length) body.append(h("p", { class: "muted", text: "Noch keine Daten." }));
-      st.topChannels.forEach((c, i) => body.append(h("div", { class: "row" }, h("div", { class: "label" }, `${i + 1}. ${c.name}`, h("small", { text: `${c.count} Videos` })), h("span", { class: "muted", text: formatDuration(c.sec) }))));
-      body.append(h("h3", { text: "Videos" }));
-      st.topVideos.forEach((v) => body.append(h("div", { class: "row" }, h("div", { class: "label" }, v.title || v.videoId, h("small", { text: `${v.channel}${v.kind === "short" ? " · Short" : ""}` })), h("span", { class: "muted", text: formatDuration(v.sec) }))));
-    };
-    draw().catch((e) => body.replaceChildren(h("p", { class: "err", text: e.message })));
-    root.append(h("h3", { text: "Einstellungen" }), featureCard(app, "watch.time", null, { title: "Schauzeit & Tageslimit" }));
-    root.append(h("h3", { text: "Daten" }), h(
-      "div",
-      { class: "btns" },
-      btn("Als Text kopieren", async () => {
-        const days = Number(app.ui.wtRange);
-        const now = Date.now();
-        const from = startOfDay(now) - (days - 1) * DAY3;
-        const st = watchStats(await ytDb().byIndex("views", "startedAt", IDBKeyRange.lowerBound(from)), { from, to: now + 1, now, days });
-        const text = [`Meine YouTube-Zeit · ${days} Tage`, `${formatDuration(st.total)} gesamt · Ø ${formatDuration(st.avgPerDay)} pro Tag`, "", ...st.byDay.map((d) => `${d.day}: ${formatDuration(d.sec)}`), "", "Top-Kanäle", ...st.topChannels.map((c, i) => `${i + 1}. ${c.name} (${formatDuration(c.sec)})`)].join("\n");
-        app.flash(await app.copyText(text) ? "Kopiert" : "Kopieren fehlgeschlagen");
-      }),
-      btn("Verlauf löschen", (e) => {
-        const box2 = h("div", { class: "btns" }, h("span", { class: "muted", text: "Gesamte Schauzeit löschen?" }), btn("Ja", async () => {
-          await ytDb().clear("views");
-          if (watchTime.instance) watchTime.instance.state.todayBase = 0;
-          app.flash("Schauzeit gelöscht");
-          app.rerender();
-        }, "tiny danger"), btn("Nein", () => box2.remove(), "tiny"));
-        e.currentTarget.parentElement.after(box2);
-      }, "danger")
-    ));
-    return root;
-  }
   function downloadsTab(app) {
     const root = h("div");
     const list = downloadList();
@@ -18550,9 +18302,31 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
   }
 
   // src/panel/statsTab.js
-  function statsTab() {
+  function page(opts) {
     const root = h("div");
-    renderStats(root, { onFull: openFull });
+    const view = h("div");
+    root.append(view);
+    root.goBack = renderStats(view, opts).goBack;
+    return root;
+  }
+  var statsTab = (app) => page({ onSrc: (k) => app.openTab(k === "yt" ? "watchStats" : "musicStats") });
+  var musicStatsTab = (app) => page({
+    src: "music",
+    actions: site2.id === "music" ? [["Wochenrückblick", async () => await showRecap() || app.flash("Letzte Woche wurde nichts gehört")]] : []
+  });
+  function watchStatsTab(app) {
+    const root = page({ src: "yt" });
+    if (site2.id === "music") return root;
+    root.append(h("h3", { text: "Einstellungen" }), featureCard(app, "watch.time", null, { title: "Schauzeit messen" }));
+    root.append(h("div", { class: "btns" }, btn("Schauzeit löschen", (e) => {
+      const box2 = h("div", { class: "btns" }, h("span", { class: "muted", text: "Die gesamte Schauzeit auf diesem Gerät löschen?" }), btn("Löschen", async () => {
+        await ytDb().clear("views");
+        if (watchTime.instance) watchTime.instance.state.todayBase = 0;
+        app.flash("Schauzeit gelöscht");
+        app.rerender();
+      }, "tiny danger"), btn("Abbrechen", () => box2.remove(), "tiny"));
+      e.currentTarget.parentElement.after(box2);
+    }, "danger")));
     return root;
   }
 
@@ -18564,17 +18338,17 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const width = Math.max(Math.min(MIN_W, vw - 2 * GAP), Math.min(r.width, vw - 2 * GAP));
     const height = Math.max(Math.min(MIN_H, vh - 2 * GAP), Math.min(r.height, vh - 2 * GAP));
     const left = Math.min(Math.max(GAP, r.left), Math.max(GAP, vw - width - GAP));
-    const top2 = Math.min(Math.max(GAP, r.top), Math.max(GAP, vh - height - GAP));
-    return { left: Math.round(left), top: Math.round(top2), width: Math.round(width), height: Math.round(height) };
+    const top = Math.min(Math.max(GAP, r.top), Math.max(GAP, vh - height - GAP));
+    return { left: Math.round(left), top: Math.round(top), width: Math.round(width), height: Math.round(height) };
   }
   function defaultRect(vw, vh) {
     if (vw < 600) {
-      const top3 = Math.round(vh * 0.18);
-      return { left: GAP, top: top3, width: vw - 2 * GAP, height: vh - top3 - GAP };
+      const top2 = Math.round(vh * 0.18);
+      return { left: GAP, top: top2, width: vw - 2 * GAP, height: vh - top2 - GAP };
     }
     const width = Math.min(440, vw - 24);
-    const top2 = Math.min(64, Math.max(GAP, vh - MIN_H - GAP));
-    return { left: vw - width - 12, top: top2, width, height: vh - top2 - 12 };
+    const top = Math.min(64, Math.max(GAP, vh - MIN_H - GAP));
+    return { left: vw - width - 12, top, width, height: vh - top - 12 };
   }
   function makeMovable(panel, handle, { load: load5, save: save3 }) {
     const vp = () => [document.documentElement.clientWidth || innerWidth, innerHeight];
@@ -18654,14 +18428,14 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const rectKey = `panelRect.${site2.id}`;
     const geo = makeMovable(panel, head, {
       load: () => app.store.settings[rectKey] || null,
-      save: (r) => app.store.updateSettings((s2) => r ? s2[rectKey] = r : delete s2[rectKey])
+      save: (r) => app.store.updateSettings((s) => r ? s[rectKey] = r : delete s[rectKey])
     });
     let tab = null;
     let content = null;
     let flashTimer = null;
     let countTimer = null;
     closeBtn.addEventListener("click", () => close());
-    backBtn.addEventListener("click", () => select2(null));
+    backBtn.addEventListener("click", () => content?.goBack?.() || select2(null));
     function select2(id) {
       tab = pageOf(id) ? id : null;
       render3();
@@ -18679,10 +18453,10 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       }
       return root;
     }
-    function partBar(page) {
+    function partBar(page2) {
       ;
-      (app.ui.parts ||= {})[page.id] = tab;
-      return page.parts.length > 1 ? h("div", { class: "parts" }, segmented(page.parts.map(([id, d]) => [id, d[0]]), tab, select2)) : null;
+      (app.ui.parts ||= {})[page2.id] = tab;
+      return page2.parts.length > 1 ? h("div", { class: "parts" }, segmented(page2.parts.map(([id, d]) => [id, d[0]]), tab, select2)) : null;
     }
     function fold(root, id) {
       const opened = (app.ui.folds ||= {})[id] ||= /* @__PURE__ */ new Set([FOLD[id]]);
@@ -18706,13 +18480,13 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       if (panel.hidden) return;
       paint();
       const scroll = main.scrollTop;
-      const page = pageOf(tab);
-      backBtn.hidden = !page;
-      heading.textContent = page ? page.label : "ytx";
+      const page2 = pageOf(tab);
+      backBtn.hidden = !page2;
+      heading.textContent = page2 ? page2.label : "ytx";
       let bar = null;
       try {
-        bar = page && partBar(page);
-        content = page ? page.parts.find(([id]) => id === tab)[1][1](app) : homePage();
+        bar = page2 && partBar(page2);
+        content = page2 ? page2.parts.find(([id]) => id === tab)[1][1](app) : homePage();
         if (tab in FOLD) fold(content, tab);
       } catch (e) {
         app.log.error(`panel ${tab}`, e);
@@ -18722,6 +18496,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       main.scrollTop = scroll;
     }
     app.rerender = render3;
+    app.openTab = select2;
     app.flash = (text) => {
       status.textContent = text;
       status.hidden = false;
@@ -18734,6 +18509,8 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         if (e.key !== "Escape" || panel.hidden) return;
         e.stopImmediatePropagation();
         e.preventDefault();
+        if (closeMenu()) return;
+        if (tab && content?.goBack?.()) return;
         tab ? select2(null) : close();
       }, true);
     function open2() {
@@ -18749,6 +18526,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       }, 3e3);
     }
     function close() {
+      closeMenu();
       panel.hidden = true;
       tab = null;
       tellApp();
@@ -18766,7 +18544,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     listen(shadow, "keydown", (e) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        close();
+        if (!closeMenu()) close();
       }
       if (!e.altKey && !e.ctrlKey && !e.metaKey && e.key !== "Escape") e.stopPropagation();
     });

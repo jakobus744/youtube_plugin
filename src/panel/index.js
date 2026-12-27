@@ -5,12 +5,12 @@ import { PANEL_CSS } from './styles.js'
 import { displayTab, lookTab, currentDesign, layoutTab, behaviorTab, filterTab, featuresTab, profilesTab, diagnoseTab } from './tabs.js'
 import { segmented } from './controls.js'
 import { lookColors } from '../appliers/vars.js'
-import { button } from '../features/ui.js'
+import { button, closeMenu } from '../features/ui.js'
 import { downloadList } from '../features/youtube/downloads.js'
 import { summarize, runChecks } from '../core/diagnose.js'
-import { musicTab, musicDataTab, musicStatsTab } from './musicTabs.js'
-import { subGroupsTab, watchStatsTab, downloadsTab } from './youtubeTabs.js'
-import { statsTab } from './statsTab.js'
+import { musicTab, musicDataTab } from './musicTabs.js'
+import { subGroupsTab, downloadsTab } from './youtubeTabs.js'
+import { statsTab, watchStatsTab, musicStatsTab } from './statsTab.js'
 import { site } from '../sites/index.js'
 import { makeMovable } from './geometry.js'
 
@@ -59,7 +59,7 @@ export function createPanel(app) {
   let countTimer = null
 
   closeBtn.addEventListener('click', () => close())
-  backBtn.addEventListener('click', () => select(null))
+  backBtn.addEventListener('click', () => content?.goBack?.() || select(null))
 
   function select(id) {
     tab = pageOf(id) ? id : null
@@ -129,6 +129,7 @@ export function createPanel(app) {
   }
 
   app.rerender = render
+  app.openTab = select
   app.flash = (text) => {
     status.textContent = text
     status.hidden = false
@@ -143,6 +144,8 @@ export function createPanel(app) {
       if (e.key !== 'Escape' || panel.hidden) return
       e.stopImmediatePropagation()
       e.preventDefault()
+      if (closeMenu()) return
+      if (tab && content?.goBack?.()) return
       tab ? select(null) : close()
     }, true)
 
@@ -160,6 +163,7 @@ export function createPanel(app) {
     }, 3000)
   }
   function close() {
+    closeMenu()
     panel.hidden = true
     tab = null
     tellApp()
@@ -179,7 +183,7 @@ export function createPanel(app) {
   listen(shadow, 'keydown', (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation()
-      close()
+      if (!closeMenu()) close()
     }
     // youtube tastenkuerzel nicht ausloesen waehrend im panel getippt wird
     if (!e.altKey && !e.ctrlKey && !e.metaKey && e.key !== 'Escape') e.stopPropagation()

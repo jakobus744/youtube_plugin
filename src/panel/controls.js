@@ -1,6 +1,7 @@
 import { h } from '../core/dom.js'
 import { debounce } from '../core/scheduler.js'
 import { icon } from '../core/icons.js'
+import { menuSelect } from '../features/ui.js'
 
 // erklaerungen stehen hinter einem kleinen i, die zeile selbst bleibt kurz
 export function row(label, control, { note, badges = [], stack = false } = {}) {
@@ -49,9 +50,8 @@ export function toggle(checked, onChange) {
 }
 
 export function select(options, value, onChange) {
-  const s = h('select', null, options.map(([v, l]) => h('option', { value: v, text: l, selected: v === value })))
-  s.addEventListener('change', () => onChange(s.value))
-  return s
+  // die zeile gibt der liste ihre ueberschrift
+  return menuSelect(options, value, onChange, { title: (b) => b.closest('.row')?.querySelector('.label')?.firstChild?.textContent?.trim() })
 }
 
 export function range({ min, max, step = 1, unit = '', placeholder }, value, onChange) {

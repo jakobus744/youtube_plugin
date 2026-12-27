@@ -1,10 +1,18 @@
 # Aktueller Stand
 
-Stand: 26.12.2026.
+Stand: 27.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (26.12.2026)
+## Zuletzt (27.12.2026)
+
+- Medienzeit neu gestaltet: eine gemeinsame Ansicht für Alles, YouTube und Music (`src/features/stats/`).
+- Auswahlfelder öffnen ein eigenes Blatt von unten (`menuSelect` in `src/features/ui.js`) statt des grauen Android-Menüs.
+- Equalizer entfernt. Tageslimit und Pausen-Erinnerung sind aus und müssen bewusst eingeschaltet werden.
+- Behoben: Display aus im Vollbild stoppte Video und Ton (`MainActivity.FullBox`). Im Emulator nachgestellt und behoben, am Handy noch nicht geprüft.
+- Das Display selbst ging laut Android-Protokoll zweimal durch die Ein/Aus-Taste aus, ältere Fälle sind nicht mehr belegbar. Solange ein Video läuft, hält die App das Display an.
+
+## Am 26.12.2026
 
 - Die Android-App nutzt nur noch die Chrome-Engine von Android. Firefox-Fassung, uBlock, Werbe-Countdown und die Einstellung zum Ton anderer Apps sind entfernt. Letzter Stand mit beiden Fassungen: `ab57230`.
 - App-ID bleibt `io.github.jakobus744.ytx.probe`, damit Anmeldung und Daten erhalten bleiben. Name jetzt „ytx“ und „ytx Music“.
@@ -32,7 +40,7 @@ Version 0.4.x, in Benutzung am PC und Handy.
 ## Offen
 
 - Knistern mit Kopfhörern in Music: Jakob prüft nach Gehör, ob es mit der Chrome-Engine weg ist.
-- Noch ungeprüft in der App: Nextcloud-Abgleich mit dem echten Server, Dateiauswahl, lange gedrückte Vorschau, neue Google-Anmeldung.
+- Noch ungeprüft in der App: Nextcloud-Abgleich mit dem echten Server (meldet am 27.12. „401“, das App-Passwort in der App muss neu eingetragen werden), Dateiauswahl, lange gedrückte Vorschau, neue Google-Anmeldung.
 - Die iOS-App (`ios/`, ungetestet) legt die GM-Funktionen noch offen auf `window`, vor einer Nutzung wie in `shim.js` der Android-App schließen.
 - Entscheidung: welche selten genutzten Funktionen wegfallen.
 - 71 noch nicht eingeordnete YouTube-Bausteine aus `npm run check:phone`.

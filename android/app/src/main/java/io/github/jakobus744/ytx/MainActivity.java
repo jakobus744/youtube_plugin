@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
     private String lastBrowse;
     private String freshUrl;
     private ValueCallback<Uri[]> pendingFile;
-    private View full;
+    private FullBox full;
     private WebChromeClient.CustomViewCallback fullDone;
     // nach einem Screenshot kein kleines Fenster, sonst liegt es vor dem Bild, wenn man es ansieht oder speichert
     private long pipSuppressUntil;
@@ -277,6 +277,7 @@ public class MainActivity extends Activity {
                 p.media = m.optString("s");
                 if ("play".equals(p.media)) lastPlayed = p;
                 p.web.sync();
+                if (full != null) full.sync();
                 updateService();
                 break;
             case "meta":
@@ -649,6 +650,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    // im vollbild zeigt die engine das video in einer eigenen ansicht, an Page.Web vorbei
+    // ohne diesen schutz haelt sie es bei ausgeschaltetem bildschirm an und youtube entlaedt es
+    private final class FullBox extends FrameLayout {
+        private int real = View.VISIBLE;
+
+        FullBox() {
+            super(MainActivity.this);
+        }
+
+        @Override
+        public void dispatchWindowVisibilityChanged(int v) {
+            real = v;
+            sync();
+        }
+
+        void sync() {
+            super.dispatchWindowVisibilityChanged("play".equals(page.media) ? View.VISIBLE : real);
+        }
+    }
+
     private final class Chrome extends WebChromeClient {
         @Override
         public boolean onConsoleMessage(ConsoleMessage m) {
@@ -666,11 +687,12 @@ public class MainActivity extends Activity {
         @Override
         public void onShowCustomView(View v, CustomViewCallback cb) {
             if (full != null) root.removeView(full);
-            full = v;
+            full = new FullBox();
             fullDone = cb;
             v.setBackgroundColor(Color.BLACK);
-            v.setElevation(100);
-            root.addView(v, new FrameLayout.LayoutParams(-1, -1));
+            full.setElevation(100);
+            full.addView(v, new FrameLayout.LayoutParams(-1, -1));
+            root.addView(full, new FrameLayout.LayoutParams(-1, -1));
             setFullscreen(true);
         }
 

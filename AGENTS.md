@@ -13,6 +13,8 @@ Userscript und Android-App für YouTube und YouTube Music. **Dieses Repo ist öf
 
 Nutzer installieren `dist/ytx.user.js` direkt aus `main`. Neue Version: `version` in `package.json` erhöhen und `dist` mit committen. Ein reiner Build ändert den Versionsstempel in `dist`: nicht versehentlich mit committen.
 
+Agenten dürfen hier selbst committen und nach `main` pushen, wenn Tests und Build grün sind (Jakob, 27.12.2026). Nur eigene Dateien stagen, nie force-pushen.
+
 ## Stolperfallen
 
 - Neue Features sind in bestehenden Profilen aus. Dafür eine Migration in `store.js` anlegen.

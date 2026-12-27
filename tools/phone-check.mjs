@@ -1,7 +1,7 @@
 // pruefskript fuer die ytx-app am handy: steuert das handy per adb, liest den pruefmodus der seite aus und macht screenshots
 // aufruf: node tools/phone-check.mjs [--only youtube|music]
 // voraussetzung: handy per usb verbunden, usb-debugging an, aktuelle ytx-apk installiert, handy entsperrt und frei
-// achtung: beendet die ytx-app einmal (force-stop) und spielt kurz videos und musik ab, am ende wird pausiert
+// achtung: beendet die ytx-app (force-stop) und spielt kurz videos und musik ab, am ende wird pausiert
 // adb: umgebungsvariable ADB, sonst das android sdk unter %LOCALAPPDATA%, sonst adb aus dem PATH
 // ergebnis: check-out/<zeit>/report.md mit screenshots daneben
 import { execFileSync } from 'node:child_process'
@@ -48,6 +48,17 @@ function lastReport() {
 // unbekannte bausteine aus allen meldungen, je seite (youtube mobil, music)
 const newTypes = { mobile: new Set(), music: new Set() }
 
+// wartet auf eine meldung, die passt, sonst nach maxMs die letzte
+async function waitReport(fits, maxMs) {
+  const end = Date.now() + maxMs
+  let r = null
+  while (Date.now() < end) {
+    r = (await freshReport(2000)) || r
+    if (r && fits(r)) break
+  }
+  return r
+}
+
 async function freshReport(waitMs) {
   sh('logcat -c')
   const end = Date.now() + waitMs
@@ -87,8 +98,11 @@ const note = (text) => {
 
 async function youtube() {
   scenario('YouTube: Startseite')
+  // auf der schon offenen startseite laedt der link nicht neu und der pruefmodus bleibt aus
+  sh(`am force-stop ${PKG}`)
+  sh('sleep 0.8')
   open(YT, 'https://m.youtube.com/#ytxcheck')
-  let r = await freshReport(12000)
+  let r = await waitReport((x) => x.path === '/' && x.feed > 0, 30000)
   current.shots.push(shot('yt-home'))
   expect('Prüfmodus meldet sich', !!r, r ? '' : 'keine YTXCHECK-Zeile, ist die aktuelle APK installiert?')
   if (r) {
@@ -102,15 +116,18 @@ async function youtube() {
 
   scenario('YouTube: Video')
   open(YT, 'https://m.youtube.com/watch?v=kJQP7kiw5Fk#ytxcheck')
-  r = await freshReport(12000)
+  // meldungen der startseite und ihrer vorschau nicht mitzaehlen
+  const onWatch = (x) => x.path?.startsWith('/watch') && x.player?.shown && x.media?.ready >= 2
+  r = await waitReport(onWatch, 30000)
   if (r?.media?.paused) {
     sh('input keyevent 126')
-    r = await freshReport(4000)
+    r = await waitReport((x) => onWatch(x) && !x.media.paused, 8000)
   }
+  if (!r?.path?.startsWith('/watch')) r = null
   current.shots.push(shot('yt-watch'))
   expect('Player sichtbar', !!r?.player?.shown, r?.player ? `y ${r.player.y}, Höhe ${r.player.h}` : 'kein #movie_player')
   const t1 = r?.media?.t ?? null
-  const r2 = await freshReport(4000)
+  const r2 = await waitReport((x) => onWatch(x) && x.media.t > (t1 ?? Infinity), 12000)
   const t2 = r2?.media?.t ?? null
   expect('Video läuft', t1 != null && t2 != null && t2 > t1, `${t1} s → ${t2} s`)
   expect('Keine Werbe-Kacheln sichtbar', !r2?.promo?.shown?.length, r2?.promo?.shown?.join(', ') || '')

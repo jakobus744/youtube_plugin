@@ -276,8 +276,7 @@ public class MainActivity extends Activity {
             case "media":
                 p.media = m.optString("s");
                 if ("play".equals(p.media)) lastPlayed = p;
-                p.web.sync();
-                if (full != null) full.sync();
+                syncVisible(p);
                 updateService();
                 break;
             case "meta":
@@ -358,9 +357,15 @@ public class MainActivity extends Activity {
         if (PlaybackService.art == null && p.art.startsWith("https://")) loadArt(p, p.art);
     }
 
+    void syncVisible(Page p) {
+        p.web.sync();
+        if (full != null) full.sync();
+    }
+
     private void mediaKey(Page p, String what) {
         try {
-            p.web.onResume();
+            if (!"play".equals(p.media)) p.web.wake();
+            else p.web.onResume();
             p.send(new JSONObject().put("t", "media").put("a", what));
         } catch (JSONException ignored) {
         }
@@ -666,7 +671,7 @@ public class MainActivity extends Activity {
         }
 
         void sync() {
-            super.dispatchWindowVisibilityChanged("play".equals(page.media) ? View.VISIBLE : real);
+            super.dispatchWindowVisibilityChanged(page.web.playing() ? View.VISIBLE : real);
         }
     }
 

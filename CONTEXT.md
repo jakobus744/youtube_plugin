@@ -1,10 +1,16 @@
 # Aktueller Stand
 
-Stand: 27.12.2026.
+Stand: 28.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (27.12.2026)
+## Zuletzt (28.12.2026, Version 0.4.3)
+
+- Behoben: Nach Pause im Hintergrund ging Play in der Benachrichtigung nicht mehr. YouTube entlud das pausierte Video, sobald die Seite unsichtbar war, danach beendete die App ihre Steuerung. `pipKeepPlaying` hält jetzt auch pausierte Videos (kommt mit dem Script).
+- Zusätzlich in der App: Play weckt die Seite zuerst (`Page.Web.wake`), sonst kann die Engine das Video gleich wieder anhalten. Braucht eine neue APK, die nur am Laptop gebaut werden kann (Signatur).
+- Im Emulator nachgestellt und geprüft (Display aus, App verlassen, in Music 12 Minuten Pause). Der Fehler trat dort nur bei YouTube auf, bei Music nicht. Am Handy noch nicht geprüft.
+
+## Am 27.12.2026
 
 - Medienzeit neu gestaltet: eine gemeinsame Ansicht für Alles, YouTube und Music (`src/features/stats/`).
 - Auswahlfelder öffnen ein eigenes Blatt von unten (`menuSelect` in `src/features/ui.js`) statt des grauen Android-Menüs.
@@ -45,6 +51,7 @@ Version 0.4.x, in Benutzung am PC und Handy.
 
 ## Offen
 
+- APK 0.4.3 am Laptop bauen (`npm run apk`), per Kabel installieren. Danach Play aus der Benachrichtigung am Handy prüfen, vor allem in Music.
 - Noch ungeprüft in der App: Dateiauswahl (Sicherung der Musikdaten importieren).
 - Die iOS-App (`ios/`, ungetestet) legt die GM-Funktionen noch offen auf `window`, vor einer Nutzung wie in `shim.js` der Android-App schließen.
 - Entscheidung: welche selten genutzten Funktionen wegfallen.

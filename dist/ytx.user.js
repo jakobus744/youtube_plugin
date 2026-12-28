@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.2.20261227.1405
+// @version      0.4.3.20261228.2315
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -39,7 +39,7 @@
   // package.json
   var package_default = {
     name: "ytx",
-    version: "0.4.2",
+    version: "0.4.3",
     description: "YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen",
     private: true,
     type: "module",
@@ -15865,7 +15865,8 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
         }
       }
       const d = w.document;
-      const playingNow = () => [...document.querySelectorAll("video")].some((v) => !v.paused && !v.ended);
+      const resumable = (v) => v.readyState > 0 && v.currentTime > 0 && !v.muted;
+      const inUse = () => [...document.querySelectorAll("video")].some((v) => !v.ended && (!v.paused || resumable(v)));
       const vis = { hidden: false, webkitHidden: false, visibilityState: "visible", webkitVisibilityState: "visible" };
       for (const key2 in vis) {
         try {
@@ -15875,14 +15876,14 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
             get: () => {
               if (!real) return vis[key2];
               const r = real.call(d);
-              return r === vis[key2] || !playingNow() ? r : vis[key2];
+              return r === vis[key2] || !inUse() ? r : vis[key2];
             }
           });
         } catch {
         }
       }
       const block = (e) => {
-        if (playingNow()) e.stopImmediatePropagation();
+        if (inUse()) e.stopImmediatePropagation();
       };
       w.addEventListener("visibilitychange", block, true);
       return () => {

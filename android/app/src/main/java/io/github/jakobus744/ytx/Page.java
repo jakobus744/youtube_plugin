@@ -47,6 +47,12 @@ final class Page extends FrameLayout {
     // ton laeuft weiter, wenn die app nicht zu sehen ist, darum bleibt eine spielende seite sichtbar gemeldet
     final class Web extends WebView {
         private int real = View.VISIBLE;
+        // play aus der benachrichtigung: sichtbar melden, bis die seite spielt, sonst haelt die engine das video gleich wieder an
+        private boolean waking;
+        private final Runnable wakeEnd = () -> {
+            waking = false;
+            if (isAttachedToWindow()) app.syncVisible(Page.this);
+        };
 
         Web() {
             super(app);
@@ -58,12 +64,20 @@ final class Page extends FrameLayout {
             super.onWindowVisibilityChanged(playing() ? View.VISIBLE : v);
         }
 
+        void wake() {
+            waking = true;
+            removeCallbacks(wakeEnd);
+            postDelayed(wakeEnd, 10000);
+            onResume();
+            app.syncVisible(Page.this);
+        }
+
         void sync() {
             super.onWindowVisibilityChanged(playing() ? View.VISIBLE : real);
         }
 
-        private boolean playing() {
-            return "play".equals(media);
+        boolean playing() {
+            return waking || "play".equals(media);
         }
     }
 

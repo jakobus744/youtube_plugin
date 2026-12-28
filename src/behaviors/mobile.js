@@ -582,9 +582,11 @@ const pipKeepPlaying = {
         Object.defineProperty(w, key, { configurable: true, get: () => w.screen[dim] })
       } catch {}
     }
-    // solange etwas spielt, erfaehrt die seite nicht, dass sie unsichtbar ist, sonst entlaedt youtube das video bei bildschirm aus
+    // solange etwas spielt oder nur pausiert ist, erfaehrt die seite nicht, dass sie unsichtbar ist
+    // sonst entlaedt youtube das video, und play in der benachrichtigung findet nichts mehr zum abspielen
     const d = w.document
-    const playingNow = () => [...document.querySelectorAll('video')].some((v) => !v.paused && !v.ended)
+    const resumable = (v) => v.readyState > 0 && v.currentTime > 0 && !v.muted
+    const inUse = () => [...document.querySelectorAll('video')].some((v) => !v.ended && (!v.paused || resumable(v)))
     const vis = { hidden: false, webkitHidden: false, visibilityState: 'visible', webkitVisibilityState: 'visible' }
     for (const key in vis) {
       try {
@@ -595,13 +597,13 @@ const pipKeepPlaying = {
           get: () => {
             if (!real) return vis[key]
             const r = real.call(d)
-            return r === vis[key] || !playingNow() ? r : vis[key]
+            return r === vis[key] || !inUse() ? r : vis[key]
           }
         })
       } catch {}
     }
     const block = (e) => {
-      if (playingNow()) e.stopImmediatePropagation()
+      if (inUse()) e.stopImmediatePropagation()
     }
     w.addEventListener('visibilitychange', block, true)
     return () => {

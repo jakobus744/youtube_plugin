@@ -48,6 +48,9 @@ Version 0.4.x, in Benutzung am PC und Handy.
 - Noch ungeprüft in der App: Dateiauswahl (Sicherung der Musikdaten importieren).
 - Die iOS-App (`ios/`, ungetestet) legt die GM-Funktionen noch offen auf `window`, vor einer Nutzung wie in `shim.js` der Android-App schließen.
 - Entscheidung: welche selten genutzten Funktionen wegfallen.
+- Genre-Vorschläge in „Für dich“ passen noch nicht ganz (Abnahme mit Einschränkung, 03.12.2026). Idee: Genre-Titel nur von Künstlern, die schon gehört werden oder ähnlich sind.
+- Wöchentlicher Selbsttest (`tools/canary.mjs`) meldet seit 12.10.2026 `mb.infoPanel` und `player.watermark`. Vermutlich fehlen die Elemente nur auf den Testseiten. Passende Testseiten suchen oder aus der Vergleichsbasis nehmen.
+- Kein lokaler Jahresrückblick für Music (Entscheidung Jakob, 01.12.2026).
 - 71 noch nicht eingeordnete YouTube-Bausteine aus `npm run check:phone`.
 
 - Handy: Player scrollt nach Vollbild oder Kinomodus weg. Nicht nachstellbar, Wächter in `src/behaviors/mobile.js` gebaut. Bei neuen Fehlerberichten zuerst die Log-Zeilen lesen.

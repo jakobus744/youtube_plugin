@@ -4,7 +4,11 @@ Stand: 30.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (30.12.2026, Version 0.4.8)
+## Zuletzt (30.12.2026, Version 0.4.9)
+
+- Die Android-App prüft beim Öffnen und Zurückkommen frühestens fünf Minuten nach der letzten Prüfung auf Script-Updates. Das kürzere Intervall braucht einmalig eine neue APK.
+
+## Am 30.12.2026 (Version 0.4.8)
 
 - Im Querformat zeigt Antippen jetzt oben links Titel und Kanal, wie in der YouTube-App (`ensureTitle` in `appFullscreen`). Die Handy-Webseite versteckt ihren eigenen Titel dort. Im Headless-Chrome geprüft, am Handy noch nicht.
 - Entfernen aus einer Playlist wurde am Handy abgelehnt („nur eigene Playlists“). Zwei Fehler behoben: Aufrufe gingen immer an das erste Konto statt an das gewählte Konto oder den gewählten Kanal (`accountHeaders`), und `LL` braucht `like/removelike` statt `edit_playlist`. Welcher davon es am Handy war, ist offen. Die Meldung nennt jetzt den Grund.
@@ -62,7 +66,7 @@ Version 0.4.x, in Benutzung am PC und Handy.
 
 ## Offen
 
-- APK 0.4.6 am Laptop bauen (`npm run apk`), per Kabel installieren. Enthält auch die Suche nach Updates alle 20 Minuten. Danach Play aus der Benachrichtigung am Handy prüfen, vor allem in Music.
+- APK 0.4.9 am Laptop mit der bisherigen Signatur bauen, per Kabel installieren. Enthält auch das kürzere Intervall für Script-Updates. Danach Play aus der Benachrichtigung am Handy prüfen, vor allem in Music.
 - Noch ungeprüft in der App: Dateiauswahl (Sicherung der Musikdaten importieren).
 - Die iOS-App (`ios/`, ungetestet) legt die GM-Funktionen noch offen auf `window`, vor einer Nutzung wie in `shim.js` der Android-App schließen.
 - Entscheidung: welche selten genutzten Funktionen wegfallen.

@@ -89,6 +89,6 @@ Bis 25.12.2026 steckte GeckoView (Firefox) in der App, letzter Stand mit beiden 
 
 ## 7. Versionen und Veröffentlichen
 
-- **Userscript**: `version` in `package.json` erhöhen, `npm run build`, `dist/` committen und pushen. Die App schaut beim Öffnen und Zurückkommen nach, höchstens alle 20 Minuten (bis APK 0.4.5: alle 6 Stunden).
+- **Userscript**: `version` in `package.json` erhöhen, `npm run build`, `dist/` committen und pushen. Die App schaut beim Öffnen und Zurückkommen nach, frühestens fünf Minuten nach der letzten Prüfung (APK 0.4.6 bis 0.4.8: 20 Minuten, bis APK 0.4.5: 6 Stunden).
 - **App**: Wenn der Android-Teil geändert wurde, `npm run apk`, dann ein GitHub-Release `v<version>` mit `ytx-<version>.apk`. Die Version muss höher sein als die installierte, sonst erkennt das Handy kein Update. Immer auf demselben Rechner bauen (Signaturschlüssel).
 - **Node** kommt über nvm und ist im Terminal oft nicht im Pfad, siehe README.

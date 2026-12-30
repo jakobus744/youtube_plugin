@@ -36,7 +36,7 @@ import okhttp3.Response;
 final class Script {
     private static final String RAW = "https://raw.githubusercontent.com/jakobus744/youtube_plugin/main/dist/ytx.user.js";
     // geprueft wird beim oeffnen und zurueckkommen, hoechstens so oft
-    private static final long EVERY = 20L * 60 * 1000;
+    private static final long EVERY = 5L * 60 * 1000;
     // nur ytx selbst kennt den schluessel, fremde rahmen in der seite bekommen keine werte
     static final String TOKEN = UUID.randomUUID().toString();
 

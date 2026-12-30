@@ -6,8 +6,10 @@ import { toast } from '../features/ui.js'
 // ein eintrag nach links wischen oder das menue antippen entfernt das video aus der playlist, mit dem gleichen aufruf, den auch youtube dafuer nutzt
 const PANEL_ITEM = 'ytm-playlist-panel-video-renderer'
 // auf der Playlist Seite selbst hat YouTube das Menue schon, dort kommt nur das Wischen dazu
-const PAGE_ITEM = 'ytm-playlist-video-renderer'
+// stand dezember 2026 besteht die seite aus yt-lockup-view-model, der alte baustein bleibt als rueckfall
+const PAGE_ITEM = ':is(ytm-playlist-video-renderer, ytm-browse yt-lockup-view-model)'
 const ITEM = `${PANEL_ITEM}, ${PAGE_ITEM}`
+const GONE = 'data-ytx-plgone'
 
 const post = innertubePost
 
@@ -17,7 +19,14 @@ export async function removeFromPlaylist(listId, videoId) {
 }
 
 const listId = () => new URL(location.href).searchParams.get('list')
-const videoOf = (el) => el.querySelector('a[href*="/watch?"]')?.getAttribute('href')?.match(/[?&]v=([\w-]{11})/)?.[1]
+
+// nur eintraege der offenen playlist: vorschlaege darunter nutzen denselben baustein, aber ohne passendes list=
+export function entryVideo(href, list) {
+  if (!href || !list) return null
+  const q = new URL(href, 'https://m.youtube.com').searchParams
+  return q.get('list') === list ? q.get('v') : null
+}
+const videoOf = (el) => entryVideo(el.querySelector('a[href*="/watch?"]')?.getAttribute('href'), listId())
 
 async function remove(el) {
   const id = videoOf(el)
@@ -30,7 +39,8 @@ async function remove(el) {
     ok = await removeFromPlaylist(list, id)
   } catch {}
   if (ok) {
-    el.style.display = 'none'
+    el.style.opacity = ''
+    el.setAttribute(GONE, id)
     toast('Aus Playlist entfernt')
   } else {
     el.style.opacity = ''
@@ -94,12 +104,13 @@ ${PANEL_ITEM} .YtmCompactMediaItemMetadata { padding-right: 36px; box-sizing: bo
 .ytx-plmenu { position: fixed; right: 14px; z-index: 2147483000; background: var(--ytx-menu, #2a2a2a); border-radius: 12px; box-shadow: 0 4px 18px #0008; }
 .ytx-plmenu { display: flex; flex-direction: column; }
 .ytx-plmenu button { text-align: left; border: 0; background: none; color: var(--ytx-accent, #fff); font-size: 16px; padding: 14px 18px; }
+[${GONE}] { display: none !important; }
 ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: transform; }`
 
 export const playlistRemove = {
   id: 'playlistRemove',
   label: 'Playlist: Eintrag wischen oder Menü zum Entfernen',
-  description: 'In der Liste unter dem Video: Eintrag nach links wischen oder ⋮ antippen entfernt das Video aus der Playlist (eigene Playlists)',
+  description: 'Auf der Playlist-Seite und in der Liste unter dem Video: Eintrag nach links wischen entfernt das Video aus der Playlist, unter dem Video auch über ⋮ (eigene Playlists)',
   type: 'toggle',
   default: true,
   start() {
@@ -111,6 +122,8 @@ export const playlistRemove = {
     // blockierender touchmove nur an den eintraegen, auf der ganzen seite wuerde jedes scrollen auf die seite warten
     const bound = new WeakSet()
     const off = onSweep('playlistRemove', () => {
+      // youtube verwendet bausteine fuer andere videos wieder, dann wieder zeigen
+      for (const el of document.querySelectorAll(`[${GONE}]`)) if (videoOf(el) !== el.getAttribute(GONE)) el.removeAttribute(GONE)
       if (!listId()) return
       for (const el of document.querySelectorAll(ITEM)) {
         if (bound.has(el)) continue
@@ -137,7 +150,7 @@ export const playlistRemove = {
     let t = null
     const onStart = (e) => {
       const el = e.target?.closest?.(ITEM)
-      if (!el || e.target.closest('.ytx-plmore') || e.touches.length !== 1) return
+      if (!el || e.target.closest('.ytx-plmore') || e.touches.length !== 1 || !videoOf(el)) return
       t = { el, x: e.touches[0].clientX, y: e.touches[0].clientY, mode: null, w: el.getBoundingClientRect().width }
     }
     const onMove = (e) => {

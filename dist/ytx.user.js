@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.3.20261228.2315
+// @version      0.4.4.20261230.0227
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -39,7 +39,7 @@
   // package.json
   var package_default = {
     name: "ytx",
-    version: "0.4.3",
+    version: "0.4.4",
     description: "YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen",
     private: true,
     type: "module",
@@ -14991,15 +14991,21 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
 
   // src/behaviors/playlistRemove.js
   var PANEL_ITEM = "ytm-playlist-panel-video-renderer";
-  var PAGE_ITEM = "ytm-playlist-video-renderer";
+  var PAGE_ITEM = ":is(ytm-playlist-video-renderer, ytm-browse yt-lockup-view-model)";
   var ITEM = `${PANEL_ITEM}, ${PAGE_ITEM}`;
+  var GONE = "data-ytx-plgone";
   var post = innertubePost;
   async function removeFromPlaylist(listId2, videoId) {
     const j = await post("browse/edit_playlist", { playlistId: listId2, actions: [{ action: "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", removedVideoId: videoId }] });
     return j?.status === "STATUS_SUCCEEDED";
   }
   var listId = () => new URL(location.href).searchParams.get("list");
-  var videoOf = (el) => el.querySelector('a[href*="/watch?"]')?.getAttribute("href")?.match(/[?&]v=([\w-]{11})/)?.[1];
+  function entryVideo(href, list) {
+    if (!href || !list) return null;
+    const q2 = new URL(href, "https://m.youtube.com").searchParams;
+    return q2.get("list") === list ? q2.get("v") : null;
+  }
+  var videoOf = (el) => entryVideo(el.querySelector('a[href*="/watch?"]')?.getAttribute("href"), listId());
   async function remove(el) {
     const id = videoOf(el);
     const list = listId();
@@ -15012,7 +15018,8 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
     } catch {
     }
     if (ok) {
-      el.style.display = "none";
+      el.style.opacity = "";
+      el.setAttribute(GONE, id);
       toast("Aus Playlist entfernt");
     } else {
       el.style.opacity = "";
@@ -15073,11 +15080,12 @@ ${PANEL_ITEM} .YtmCompactMediaItemMetadata { padding-right: 36px; box-sizing: bo
 .ytx-plmenu { position: fixed; right: 14px; z-index: 2147483000; background: var(--ytx-menu, #2a2a2a); border-radius: 12px; box-shadow: 0 4px 18px #0008; }
 .ytx-plmenu { display: flex; flex-direction: column; }
 .ytx-plmenu button { text-align: left; border: 0; background: none; color: var(--ytx-accent, #fff); font-size: 16px; padding: 14px 18px; }
+[${GONE}] { display: none !important; }
 ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: transform; }`;
   var playlistRemove = {
     id: "playlistRemove",
     label: "Playlist: Eintrag wischen oder Menü zum Entfernen",
-    description: "In der Liste unter dem Video: Eintrag nach links wischen oder ⋮ antippen entfernt das Video aus der Playlist (eigene Playlists)",
+    description: "Auf der Playlist-Seite und in der Liste unter dem Video: Eintrag nach links wischen entfernt das Video aus der Playlist, unter dem Video auch über ⋮ (eigene Playlists)",
     type: "toggle",
     default: true,
     start() {
@@ -15087,6 +15095,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       (document.head || document.documentElement).append(style);
       const bound = /* @__PURE__ */ new WeakSet();
       const off = onSweep("playlistRemove", () => {
+        for (const el of document.querySelectorAll(`[${GONE}]`)) if (videoOf(el) !== el.getAttribute(GONE)) el.removeAttribute(GONE);
         if (!listId()) return;
         for (const el of document.querySelectorAll(ITEM)) {
           if (bound.has(el)) continue;
@@ -15111,7 +15120,7 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       let t = null;
       const onStart = (e) => {
         const el = e.target?.closest?.(ITEM);
-        if (!el || e.target.closest(".ytx-plmore") || e.touches.length !== 1) return;
+        if (!el || e.target.closest(".ytx-plmore") || e.touches.length !== 1 || !videoOf(el)) return;
         t = { el, x: e.touches[0].clientX, y: e.touches[0].clientY, mode: null, w: el.getBoundingClientRect().width };
       };
       const onMove = (e) => {

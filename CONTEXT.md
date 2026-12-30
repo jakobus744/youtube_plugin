@@ -1,10 +1,15 @@
 # Aktueller Stand
 
-Stand: 28.12.2026.
+Stand: 30.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (28.12.2026, Version 0.4.3)
+## Zuletzt (30.12.2026, Version 0.4.4)
+
+- Behoben: Auf der mobilen Playlist-Seite ließ sich kein Video mehr nach links wegwischen. YouTube baut die Einträge jetzt aus `yt-lockup-view-model`, ytx suchte nur den alten Baustein. Kommt mit dem Script, keine neue APK nötig.
+- Im Headless-Chrome auf der echten Seite mit abgefangenem Aufruf geprüft (Seite und Liste unter dem Video). Mit Konto am Handy noch nicht geprüft.
+
+## Am 28.12.2026 (Version 0.4.3)
 
 - Behoben: Nach Pause im Hintergrund ging Play in der Benachrichtigung nicht mehr. YouTube entlud das pausierte Video, sobald die Seite unsichtbar war, danach beendete die App ihre Steuerung. `pipKeepPlaying` hält jetzt auch pausierte Videos (kommt mit dem Script).
 - Zusätzlich in der App: Play weckt die Seite zuerst (`Page.Web.wake`), sonst kann die Engine das Video gleich wieder anhalten. Braucht eine neue APK, die nur am Laptop gebaut werden kann (Signatur).

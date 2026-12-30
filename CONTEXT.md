@@ -4,8 +4,9 @@ Stand: 30.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (30.12.2026, Version 0.4.7)
+## Zuletzt (30.12.2026, Version 0.4.8)
 
+- Im Querformat zeigt Antippen jetzt oben links Titel und Kanal, wie in der YouTube-App (`ensureTitle` in `appFullscreen`). Die Handy-Webseite versteckt ihren eigenen Titel dort. Im Headless-Chrome geprüft, am Handy noch nicht.
 - Entfernen aus einer Playlist wurde am Handy abgelehnt („nur eigene Playlists“). Zwei Fehler behoben: Aufrufe gingen immer an das erste Konto statt an das gewählte Konto oder den gewählten Kanal (`accountHeaders`), und `LL` braucht `like/removelike` statt `edit_playlist`. Welcher davon es am Handy war, ist offen. Die Meldung nennt jetzt den Grund.
 - Rückgängig nach dem Wegwischen aus einer Playlist: Der Eintrag verschwindet sofort, YouTube erfährt es erst nach 5 Sekunden (oder beim Verlassen der Seite). So bleibt beim Rückgängig der Platz erhalten. Im Headless-Chrome geprüft, mit Konto noch nicht.
 - Kurze Meldungen (`toast`) sind im hellen Design wieder lesbar.

@@ -646,7 +646,7 @@ const appSound = {
 const appFullscreen = {
   id: 'appFullscreen',
   label: 'Echtes Vollbild beim Kippen (App)',
-  description: 'In der ytx-App blendet das Vollbild von YouTube auch Status- und Navigationsleiste aus, wie in der YouTube-App',
+  description: 'In der ytx-App blendet das Vollbild von YouTube auch Status- und Navigationsleiste aus, wie in der YouTube-App. Antippen zeigt dort auch Titel und Kanal',
   type: 'toggle',
   default: true,
   start() {
@@ -764,6 +764,27 @@ const appFullscreen = {
         })
       }
       if (fillBtn.parentElement !== host) host.append(fillBtn)
+    }
+    // titel und kanal oben links wie in der youtube app, die webseite versteckt ihren titel im vollbild
+    // in der leiste von YouTube blendet er mit ihr ein und aus
+    let titleBox = null
+    const ensureTitle = (p) => {
+      const host = document.querySelector('#player-control-overlay .player-controls-content')
+      const d = p?.getVideoData?.()
+      if (!host || !d?.title) return titleBox?.remove()
+      if (!titleBox) {
+        titleBox = document.createElement('div')
+        titleBox.id = 'ytx-fs-title'
+        titleBox.setAttribute('data-ytx-own', '')
+        titleBox.append(document.createElement('div'), document.createElement('div'))
+      }
+      const [title, author] = titleBox.children
+      if (title.textContent !== d.title) title.textContent = d.title
+      if (author.textContent !== (d.author || '')) author.textContent = d.author || ''
+      // beim hochwischen zu den vorschlaegen zeigt YouTube den eigenen titel an derselben stelle
+      const own = host.querySelector('.ytwPlayerFullscreenTopControlsHost')
+      titleBox.hidden = !!own && getComputedStyle(own).visibility === 'visible'
+      if (titleBox.parentElement !== host) host.append(titleBox)
     }
     // YouTube blendet seine Symbole einzeln aus, der Knopf uebernimmt die Sichtbarkeit des Vollbild Knopfs daneben
     const mirror = setInterval(() => {
@@ -899,6 +920,7 @@ const appFullscreen = {
         if (pinned && (!watching || land || isFull())) unpinPlayer()
       }
       if (isFull()) ensureBtn()
+      if (isFull() && land) ensureTitle(p)
       if (fillOn && (!isFull() || !land)) setFill(false)
       else if (fillOn) fillScale()
       const on = isFull() && land
@@ -914,6 +936,7 @@ const appFullscreen = {
       offUpgrade()
       offClick()
       fillBtn?.remove()
+      titleBox?.remove()
       setFill(false)
       if (origRequest) Element.prototype.requestFullscreen = origRequest
       if (last) window.__ytxNative({ a: 'fsOff' })

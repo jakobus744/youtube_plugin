@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.7.20261230.1046
+// @version      0.4.8.20261230.1405
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -39,7 +39,7 @@
   // package.json
   var package_default = {
     name: "ytx",
-    version: "0.4.7",
+    version: "0.4.8",
     description: "YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen",
     private: true,
     type: "module",
@@ -16002,7 +16002,7 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
   var appFullscreen = {
     id: "appFullscreen",
     label: "Echtes Vollbild beim Kippen (App)",
-    description: "In der ytx-App blendet das Vollbild von YouTube auch Status- und Navigationsleiste aus, wie in der YouTube-App",
+    description: "In der ytx-App blendet das Vollbild von YouTube auch Status- und Navigationsleiste aus, wie in der YouTube-App. Antippen zeigt dort auch Titel und Kanal",
     type: "toggle",
     default: true,
     start() {
@@ -16113,6 +16113,24 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
           });
         }
         if (fillBtn.parentElement !== host2) host2.append(fillBtn);
+      };
+      let titleBox = null;
+      const ensureTitle = (p) => {
+        const host2 = document.querySelector("#player-control-overlay .player-controls-content");
+        const d = p?.getVideoData?.();
+        if (!host2 || !d?.title) return titleBox?.remove();
+        if (!titleBox) {
+          titleBox = document.createElement("div");
+          titleBox.id = "ytx-fs-title";
+          titleBox.setAttribute("data-ytx-own", "");
+          titleBox.append(document.createElement("div"), document.createElement("div"));
+        }
+        const [title, author] = titleBox.children;
+        if (title.textContent !== d.title) title.textContent = d.title;
+        if (author.textContent !== (d.author || "")) author.textContent = d.author || "";
+        const own = host2.querySelector(".ytwPlayerFullscreenTopControlsHost");
+        titleBox.hidden = !!own && getComputedStyle(own).visibility === "visible";
+        if (titleBox.parentElement !== host2) host2.append(titleBox);
       };
       const mirror = setInterval(() => {
         if (!fillBtn || !fillBtn.parentElement) return;
@@ -16232,6 +16250,7 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
           if (pinned && (!watching || land || isFull())) unpinPlayer();
         }
         if (isFull()) ensureBtn();
+        if (isFull() && land) ensureTitle(p);
         if (fillOn && (!isFull() || !land)) setFill(false);
         else if (fillOn) fillScale();
         const on = isFull() && land;
@@ -16247,6 +16266,7 @@ ytm-pivot-bar-renderer, .frosted-glass { background-color: var(--yt-sys-color-ba
         offUpgrade();
         offClick();
         fillBtn?.remove();
+        titleBox?.remove();
         setFill(false);
         if (origRequest) Element.prototype.requestFullscreen = origRequest;
         if (last3) window.__ytxNative({ a: "fsOff" });
@@ -16379,6 +16399,11 @@ html[data-ytx-acc] ytm-custom-control, html[data-ytx-acc] .player-controls-conte
 .player-controls-bottom-right #ytx-fill-btn { display: flex; }
 #ytx-fill-btn.on { background: rgba(255,255,255,.25); }
 #ytx-fill-btn svg { width: 24px; height: 24px; fill: currentColor; }
+/* Titel und Kanal im Vollbild, immer hell, der Akzent waere im hellen Look auf dem Video nicht lesbar */
+#ytx-fs-title { display: none; }
+html[data-ytx-fs] #ytx-fs-title:not([hidden]) { display: block; position: absolute; top: 12px; left: 16px; right: 200px; z-index: 5; pointer-events: none; text-align: left; font-family: Roboto, Arial, sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+html[data-ytx-fs] .player-controls-content #ytx-fs-title > div { color: #fff !important; font-size: 16px; line-height: 21px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-ytx-fs] .player-controls-content #ytx-fs-title > div + div { font-size: 13px; line-height: 18px; font-weight: 400; opacity: .8; }
 /* Player wieder oben festgesetzt, wenn YouTube ihn nach dem Vollbild mitscrollen laesst */
 html[data-ytx-pinned] [data-ytx-pin] { position: fixed !important; top: var(--ytx-pin-top, 48px) !important; left: 0 !important; width: 100% !important; z-index: 4 !important; }
 /* kein echtes Vollbild erlaubt: der player fuellt die ganze Seite selbst */

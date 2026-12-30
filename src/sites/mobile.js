@@ -68,6 +68,11 @@ html[data-ytx-acc] ytm-custom-control, html[data-ytx-acc] .player-controls-conte
 .player-controls-bottom-right #ytx-fill-btn { display: flex; }
 #ytx-fill-btn.on { background: rgba(255,255,255,.25); }
 #ytx-fill-btn svg { width: 24px; height: 24px; fill: currentColor; }
+/* Titel und Kanal im Vollbild, immer hell, der Akzent waere im hellen Look auf dem Video nicht lesbar */
+#ytx-fs-title { display: none; }
+html[data-ytx-fs] #ytx-fs-title:not([hidden]) { display: block; position: absolute; top: 12px; left: 16px; right: 200px; z-index: 5; pointer-events: none; text-align: left; font-family: Roboto, Arial, sans-serif; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+html[data-ytx-fs] .player-controls-content #ytx-fs-title > div { color: #fff !important; font-size: 16px; line-height: 21px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-ytx-fs] .player-controls-content #ytx-fs-title > div + div { font-size: 13px; line-height: 18px; font-weight: 400; opacity: .8; }
 /* Player wieder oben festgesetzt, wenn YouTube ihn nach dem Vollbild mitscrollen laesst */
 html[data-ytx-pinned] [data-ytx-pin] { position: fixed !important; top: var(--ytx-pin-top, 48px) !important; left: 0 !important; width: 100% !important; z-index: 4 !important; }
 /* kein echtes Vollbild erlaubt: der player fuellt die ganze Seite selbst */

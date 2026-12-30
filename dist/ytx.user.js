@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.4.20261230.0227
+// @version      0.4.5.20261230.0312
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -39,7 +39,7 @@
   // package.json
   var package_default = {
     name: "ytx",
-    version: "0.4.4",
+    version: "0.4.5",
     description: "YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen",
     private: true,
     type: "module",
@@ -8156,7 +8156,7 @@ ${MENU_CSS}`);
     id: "playlist.dimWatched",
     label: "Gesehene Videos in Playlists markieren",
     group: "Playlist",
-    description: "Räumt „Später ansehen“ optisch auf ohne etwas zu löschen",
+    description: "Räumt „Später ansehen“ optisch auf ohne etwas zu löschen. „Videos, die ich mag“ bleibt unverändert",
     pages: ["playlist", "watch"],
     stability: "mittel",
     settings: {
@@ -8175,6 +8175,7 @@ ${MENU_CSS}`);
       };
       const run2 = () => {
         marked = 0;
+        if (ctx.nav.playlistId === LIKED_LIST) return clearAll();
         if (ctx.nav.page === "playlist") {
           for (const it of readPlaylist().items) {
             const on = it.percent != null && it.percent >= s.threshold;
@@ -16436,6 +16437,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       return () => handlers2[type].delete(fn);
     }
   };
+  var LIKED_LIST = "LL";
   function emit3(type, ...args) {
     for (const fn of handlers2[type]) {
       try {
@@ -16913,7 +16915,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
     const keywords = f.title.caseSensitive ? f.title.keywords : f.title.keywords.map(norm2);
     return { f, regex, keywords, errors };
   }
-  function evaluate(meta, rules2) {
+  function evaluate(meta, rules2, { keepWatched = false } = {}) {
     const { f } = rules2;
     if (!meta) return null;
     const isVideo = meta.kind === "video";
@@ -16934,7 +16936,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       if (f.duration.maxSec != null && meta.durationSec > f.duration.maxSec) return REASONS.tooLong;
     }
     if (f.age.maxDays != null && meta.ageDays != null && meta.ageDays > f.age.maxDays) return REASONS.old;
-    if (f.watched.hide && meta.percent != null && meta.percent >= f.watched.minPercent) return REASONS.watched;
+    if (!keepWatched && f.watched.hide && meta.percent != null && meta.percent >= f.watched.minPercent) return REASONS.watched;
     return null;
   }
 
@@ -16983,9 +16985,10 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       for (const el of qsa(`[${ATTR4}]`)) clearCard(el);
       return;
     }
+    const keepWatched = nav.page === "playlist" && nav.playlistId === LIKED_LIST;
     for (const el of outermostCards()) {
       const a = el.querySelector("a[href]");
-      const sig = `${version}|${a?.getAttribute("href") || ""}|${el.querySelector("h3, #video-title")?.textContent || ""}`;
+      const sig = `${version}|${keepWatched}|${a?.getAttribute("href") || ""}|${el.querySelector("h3, #video-title")?.textContent || ""}`;
       if (seen2.get(el) === sig) continue;
       seen2.set(el, sig);
       let meta = null;
@@ -17000,7 +17003,7 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
         if (el.hasAttribute(ATTR4)) clearCard(el);
         continue;
       }
-      const reason = evaluate(meta, rules);
+      const reason = evaluate(meta, rules, { keepWatched });
       if (!reason) {
         if (el.hasAttribute(ATTR4)) clearCard(el);
         continue;

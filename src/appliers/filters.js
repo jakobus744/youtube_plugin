@@ -7,7 +7,7 @@ import { h, qsa } from '../core/dom.js'
 import { onSweep } from '../core/observer.js'
 import { onDispose } from '../core/lifecycle.js'
 import { registerCheck } from '../core/diagnose.js'
-import { nav } from '../core/nav.js'
+import { nav, LIKED_LIST } from '../core/nav.js'
 import { log } from '../core/log.js'
 
 const ATTR = 'data-ytx-f'
@@ -57,10 +57,11 @@ function sweep() {
     for (const el of qsa(`[${ATTR}]`)) clearCard(el)
     return
   }
+  const keepWatched = nav.page === 'playlist' && nav.playlistId === LIKED_LIST
   for (const el of outermostCards()) {
     // youtube recycelt elemente daher signatur aus href und titel
     const a = el.querySelector('a[href]')
-    const sig = `${version}|${a?.getAttribute('href') || ''}|${el.querySelector('h3, #video-title')?.textContent || ''}`
+    const sig = `${version}|${keepWatched}|${a?.getAttribute('href') || ''}|${el.querySelector('h3, #video-title')?.textContent || ''}`
     if (seen.get(el) === sig) continue
     seen.set(el, sig)
     let meta = null
@@ -75,7 +76,7 @@ function sweep() {
       if (el.hasAttribute(ATTR)) clearCard(el)
       continue
     }
-    const reason = evaluate(meta, rules)
+    const reason = evaluate(meta, rules, { keepWatched })
     if (!reason) {
       if (el.hasAttribute(ATTR)) clearCard(el)
       continue

@@ -39,7 +39,7 @@ export function compileRules(f) {
   return { f, regex, keywords, errors }
 }
 
-export function evaluate(meta, rules) {
+export function evaluate(meta, rules, { keepWatched = false } = {}) {
   const { f } = rules
   if (!meta) return null
   const isVideo = meta.kind === 'video'
@@ -60,6 +60,6 @@ export function evaluate(meta, rules) {
     if (f.duration.maxSec != null && meta.durationSec > f.duration.maxSec) return REASONS.tooLong
   }
   if (f.age.maxDays != null && meta.ageDays != null && meta.ageDays > f.age.maxDays) return REASONS.old
-  if (f.watched.hide && meta.percent != null && meta.percent >= f.watched.minPercent) return REASONS.watched
+  if (!keepWatched && f.watched.hide && meta.percent != null && meta.percent >= f.watched.minPercent) return REASONS.watched
   return null
 }

@@ -17,6 +17,9 @@ export const nav = {
   }
 }
 
+// feste kennung der playlist „Videos, die ich mag“, dort ist fast alles gesehen
+export const LIKED_LIST = 'LL'
+
 export const pageFromUrl = (href) => site.pageFromUrl(href)
 
 function emit(type, ...args) {

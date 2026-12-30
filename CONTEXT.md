@@ -4,8 +4,9 @@ Stand: 30.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (30.12.2026, Version 0.4.4)
+## Zuletzt (30.12.2026, Version 0.4.5)
 
+- In „Videos, die ich mag“ (`LL`) wird Gesehenes nicht mehr ausgegraut, weder durch die Playlist-Markierung noch durch den Filter. Andere Playlists unverändert. Im Headless-Chrome mit eingesetztem Fortschritt geprüft, mit Konto noch nicht.
 - Behoben: Auf der mobilen Playlist-Seite ließ sich kein Video mehr nach links wegwischen. YouTube baut die Einträge jetzt aus `yt-lockup-view-model`, ytx suchte nur den alten Baustein. Kommt mit dem Script, keine neue APK nötig.
 - Im Headless-Chrome auf der echten Seite mit abgefangenem Aufruf geprüft (Seite und Liste unter dem Video). Mit Konto am Handy noch nicht geprüft.
 

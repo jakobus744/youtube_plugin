@@ -151,3 +151,11 @@ test('music normalize kennt eigene registry', () => {
   assert.deepEqual(cfg.layout.presets, { watch: 'lyricsFocus' })
   assert.equal(cfg.behavior['m.stillThere'], true)
 })
+
+test('Filter: gesehene Videos bleiben in „Videos, die ich mag“ stehen, andere Regeln gelten weiter', () => {
+  const seen = video({ percent: 100 })
+  const r = rules({ watched: { hide: true, minPercent: 90 } })
+  assert.equal(evaluate(seen, r), REASONS.watched)
+  assert.equal(evaluate(seen, r, { keepWatched: true }), null)
+  assert.equal(evaluate({ ...seen, isShort: true }, rules({ shorts: true, watched: { hide: true, minPercent: 90 } }), { keepWatched: true }), REASONS.short)
+})

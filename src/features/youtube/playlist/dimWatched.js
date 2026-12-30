@@ -1,6 +1,7 @@
 import { readPlaylist } from './common.js'
 import { playlistPanel } from '../sitePaths.js'
 import { qsa } from '../../../core/dom.js'
+import { LIKED_LIST } from '../../../core/nav.js'
 
 const ATTR = 'data-ytx-watched'
 
@@ -8,7 +9,7 @@ export default {
   id: 'playlist.dimWatched',
   label: 'Gesehene Videos in Playlists markieren',
   group: 'Playlist',
-  description: 'Räumt „Später ansehen“ optisch auf ohne etwas zu löschen',
+  description: 'Räumt „Später ansehen“ optisch auf ohne etwas zu löschen. „Videos, die ich mag“ bleibt unverändert',
   pages: ['playlist', 'watch'],
   stability: 'mittel',
   settings: {
@@ -29,6 +30,7 @@ export default {
 
     const run = () => {
       marked = 0
+      if (ctx.nav.playlistId === LIKED_LIST) return clearAll()
       if (ctx.nav.page === 'playlist') {
         for (const it of readPlaylist().items) {
           const on = it.percent != null && it.percent >= s.threshold

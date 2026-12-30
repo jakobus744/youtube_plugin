@@ -1,7 +1,7 @@
 import { readPlaylist } from './common.js'
 import { playlistPanel } from '../sitePaths.js'
 import { qsa } from '../../../core/dom.js'
-import { LIKED_LIST } from '../../../core/nav.js'
+import { LIKED_LIST } from '../../../core/ids.js'
 
 const ATTR = 'data-ytx-watched'
 

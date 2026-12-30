@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.6.20261230.0318
+// @version      0.4.7.20261230.1046
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -39,7 +39,7 @@
   // package.json
   var package_default = {
     name: "ytx",
-    version: "0.4.6",
+    version: "0.4.7",
     description: "YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen",
     private: true,
     type: "module",
@@ -8165,6 +8165,9 @@ ${MENU_CSS}`);
     }
   };
 
+  // src/core/ids.js
+  var LIKED_LIST = "LL";
+
   // src/features/youtube/playlist/dimWatched.js
   var ATTR2 = "data-ytx-watched";
   var dimWatched_default = {
@@ -14991,6 +14994,10 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
     const h2 = hex(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(`${ts} ${sid} ${location.origin}`)));
     return `SAPISIDHASH ${ts}_${h2}`;
   }
+  function accountHeaders(cfg = ytcfg) {
+    const page2 = cfg("DELEGATED_SESSION_ID");
+    return { "x-goog-authuser": String(Number(cfg("SESSION_INDEX")) || 0), ...page2 ? { "x-goog-pageid": String(page2) } : {} };
+  }
   async function innertubePrepare(path, body) {
     const auth = await authHeader();
     const key2 = ytcfg("INNERTUBE_API_KEY");
@@ -15000,17 +15007,18 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
     const init2 = {
       method: "POST",
       credentials: "include",
-      headers: { "content-type": "application/json", authorization: auth, "x-origin": location.origin, "x-goog-authuser": "0" },
+      headers: { "content-type": "application/json", authorization: auth, "x-origin": location.origin, ...accountHeaders() },
       body: JSON.stringify({ context, ...body })
     };
     return async (opts) => {
       const r = await fetch(url, { ...init2, ...opts });
-      return r.ok ? r.json().catch(() => null) : false;
+      return { ok: r.ok, code: r.status, json: r.ok ? await r.json().catch(() => null) : null };
     };
   }
   async function innertubePost(path, body) {
     const send2 = await innertubePrepare(path, body);
-    return send2 ? send2() : false;
+    const r = await send2?.();
+    return r?.ok ? r.json : false;
   }
 
   // src/behaviors/playlistRemove.js
@@ -15019,7 +15027,16 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
   var ITEM = `${PANEL_ITEM}, ${PAGE_ITEM}`;
   var GONE = "data-ytx-plgone";
   var post = innertubePost;
-  var removal = (list, videoId) => innertubePrepare("browse/edit_playlist", { playlistId: list, actions: [{ action: "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", removedVideoId: videoId }] });
+  function removalRequest(list, videoId) {
+    if (list === LIKED_LIST) return ["like/removelike", { target: { videoId } }];
+    return ["browse/edit_playlist", { playlistId: list, actions: [{ action: "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", removedVideoId: videoId }] }];
+  }
+  function failReason(list, r) {
+    if (!r) return "nicht angemeldet";
+    if (!r.ok) return `YouTube-Fehler ${r.code}`;
+    if (list === LIKED_LIST || r.json?.status === "STATUS_SUCCEEDED") return null;
+    return r.json?.status === "STATUS_FAILED" ? "von YouTube abgelehnt" : "unklare Antwort von YouTube";
+  }
   var listId = () => new URL(location.href).searchParams.get("list");
   function entryVideo(href, list) {
     if (!href || !list) return null;
@@ -15036,24 +15053,23 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
     pending2 = null;
     clearTimeout(p.timer);
     p.closeToast();
-    let ok = false;
+    let why = "keine Verbindung";
     try {
       const send2 = p.send === void 0 ? await p.ready : p.send;
-      const j = await send2?.({ keepalive: leaving });
-      ok = j?.status === "STATUS_SUCCEEDED";
+      why = failReason(p.list, send2 ? await send2({ keepalive: leaving }) : null);
     } catch {
     }
-    if (ok) return;
+    if (!why) return;
     reshow(p.id);
-    toast("Entfernen nicht möglich (nur eigene Playlists)", "warn");
+    toast(`Entfernen nicht möglich: ${why}`, "warn", 6e3);
   }
   function remove(el) {
     const id = videoOf(el);
     const list = listId();
     if (!id || !list) return;
     commitRemoval();
-    const p = { id, send: void 0 };
-    p.ready = removal(list, id).catch(() => null).then((send2) => p.send = send2);
+    const p = { id, list, send: void 0 };
+    p.ready = innertubePrepare(...removalRequest(list, id)).catch(() => null).then((send2) => p.send = send2);
     el.setAttribute(GONE, id);
     p.closeToast = toast("Aus Playlist entfernt", "info", UNDO_MS + 500, {
       label: "Rückgängig",
@@ -16486,7 +16502,6 @@ ytm-mobile-topbar-renderer:has(yt-searchbox) [data-ytx-mount="top.ytx"] { margin
       return () => handlers2[type].delete(fn);
     }
   };
-  var LIKED_LIST = "LL";
   function emit3(type, ...args) {
     for (const fn of handlers2[type]) {
       try {

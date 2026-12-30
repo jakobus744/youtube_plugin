@@ -12,6 +12,12 @@ async function authHeader() {
   return `SAPISIDHASH ${ts}_${h}`
 }
 
+// das gewaehlte konto und der gewaehlte kanal, sonst landet der aufruf beim ersten konto und fremde playlists werden abgelehnt
+export function accountHeaders(cfg = ytcfg) {
+  const page = cfg('DELEGATED_SESSION_ID')
+  return { 'x-goog-authuser': String(Number(cfg('SESSION_INDEX')) || 0), ...(page ? { 'x-goog-pageid': String(page) } : {}) }
+}
+
 // fertige anfrage zum spaeteren abschicken, geht damit auch noch beim verlassen der seite
 export async function innertubePrepare(path, body) {
   const auth = await authHeader()
@@ -22,16 +28,17 @@ export async function innertubePrepare(path, body) {
   const init = {
     method: 'POST',
     credentials: 'include',
-    headers: { 'content-type': 'application/json', authorization: auth, 'x-origin': location.origin, 'x-goog-authuser': '0' },
+    headers: { 'content-type': 'application/json', authorization: auth, 'x-origin': location.origin, ...accountHeaders() },
     body: JSON.stringify({ context, ...body })
   }
   return async (opts) => {
     const r = await fetch(url, { ...init, ...opts })
-    return r.ok ? r.json().catch(() => null) : false
+    return { ok: r.ok, code: r.status, json: r.ok ? await r.json().catch(() => null) : null }
   }
 }
 
 export async function innertubePost(path, body) {
   const send = await innertubePrepare(path, body)
-  return send ? send() : false
+  const r = await send?.()
+  return r?.ok ? r.json : false
 }

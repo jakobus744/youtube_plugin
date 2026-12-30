@@ -1,4 +1,5 @@
 import { innertubePost, innertubePrepare } from '../core/innertube.js'
+import { LIKED_LIST } from '../core/ids.js'
 import { onSweep } from '../core/observer.js'
 import { toast } from '../features/ui.js'
 
@@ -13,7 +14,19 @@ const GONE = 'data-ytx-plgone'
 
 const post = innertubePost
 
-const removal = (list, videoId) => innertubePrepare('browse/edit_playlist', { playlistId: list, actions: [{ action: 'ACTION_REMOVE_VIDEO_BY_VIDEO_ID', removedVideoId: videoId }] })
+// „Videos, die ich mag“ laesst sich nicht bearbeiten, dort verschwindet ein video nur, wenn das „mag ich“ zurueckgenommen wird
+export function removalRequest(list, videoId) {
+  if (list === LIKED_LIST) return ['like/removelike', { target: { videoId } }]
+  return ['browse/edit_playlist', { playlistId: list, actions: [{ action: 'ACTION_REMOVE_VIDEO_BY_VIDEO_ID', removedVideoId: videoId }] }]
+}
+
+// null heisst entfernt, sonst der grund fuer die meldung
+export function failReason(list, r) {
+  if (!r) return 'nicht angemeldet'
+  if (!r.ok) return `YouTube-Fehler ${r.code}`
+  if (list === LIKED_LIST || r.json?.status === 'STATUS_SUCCEEDED') return null
+  return r.json?.status === 'STATUS_FAILED' ? 'von YouTube abgelehnt' : 'unklare Antwort von YouTube'
+}
 
 const listId = () => new URL(location.href).searchParams.get('list')
 
@@ -39,16 +52,15 @@ export async function commitRemoval(leaving = false) {
   pending = null
   clearTimeout(p.timer)
   p.closeToast()
-  let ok = false
+  let why = 'keine Verbindung'
   try {
     // ohne await, wenn die anfrage schon bereit ist, beim schliessen bleibt keine zeit
     const send = p.send === undefined ? await p.ready : p.send
-    const j = await send?.({ keepalive: leaving })
-    ok = j?.status === 'STATUS_SUCCEEDED'
+    why = failReason(p.list, send ? await send({ keepalive: leaving }) : null)
   } catch {}
-  if (ok) return
+  if (!why) return
   reshow(p.id)
-  toast('Entfernen nicht möglich (nur eigene Playlists)', 'warn')
+  toast(`Entfernen nicht möglich: ${why}`, 'warn', 6000)
 }
 
 function remove(el) {
@@ -57,8 +69,8 @@ function remove(el) {
   if (!id || !list) return
   // nur das letzte laesst sich zurueckholen, ein vorheriges geht jetzt raus
   commitRemoval()
-  const p = { id, send: undefined }
-  p.ready = removal(list, id).catch(() => null).then((send) => (p.send = send))
+  const p = { id, list, send: undefined }
+  p.ready = innertubePrepare(...removalRequest(list, id)).catch(() => null).then((send) => (p.send = send))
   el.setAttribute(GONE, id)
   p.closeToast = toast('Aus Playlist entfernt', 'info', UNDO_MS + 500, {
     label: 'Rückgängig',

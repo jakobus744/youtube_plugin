@@ -55,7 +55,9 @@ const CSS = `
 @keyframes ytx-menu-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .ytx-menu { animation: none; } }
 .ytx-toast { position: fixed; z-index: 2400; left: 50%; bottom: 32px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(480px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 12px;
-  font: 400 14px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary-inverse, #0f0f0f); background: var(--yt-sys-color-baseline--inverted-background, #f1f1f1); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+  font: 400 14px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary-inverse, #0f0f0f); background: var(--yt-sys-color-baseline--inverted-background, var(--yt-sys-color-baseline--text-primary, #f1f1f1)); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+.ytx-toast:has(button) { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 18px; }
+.ytx-toast button { all: initial; cursor: pointer; padding: 12px; font: 500 14px/1.3 Roboto, Arial, sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .ytx-toast[data-kind="error"] { background: #c62828; color: #fff; }
 .ytx-badge { position: absolute; right: 4px; top: 4px; padding: 1px 5px; border-radius: 4px; pointer-events: none; font: 500 11px/16px Roboto, Arial, sans-serif; color: #fff; background: rgba(0,0,0,.75); }
 `
@@ -162,15 +164,29 @@ export function menuSelect(options, value, onChange, { title, hint } = {}) {
 let toastEl = null
 let toastTimer = null
 
-export function toast(text, kind = 'info', ms = 2600) {
+// action: { label, run } haengt einen knopf an. gibt eine funktion zum schliessen zurueck
+export function toast(text, kind = 'info', ms = 2600, action = null) {
   toastEl?.remove()
   clearTimeout(toastTimer)
   toastEl = h('div', { class: 'ytx-toast', 'data-kind': kind, 'data-ytx-own': '', role: 'status', text })
+  const el = toastEl
+  const close = () => {
+    el.remove()
+    if (toastEl === el) toastEl = null
+  }
+  if (action) {
+    const b = h('button', { type: 'button', text: action.label })
+    b.addEventListener('click', (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+      action.run()
+    })
+    el.append(b)
+  }
   document.body.append(toastEl)
-  toastTimer = setTimeout(() => {
-    toastEl?.remove()
-    toastEl = null
-  }, ms)
+  toastTimer = setTimeout(close, ms)
+  return close
 }
 
 // fallback wenn die zwischenablage blockiert ist

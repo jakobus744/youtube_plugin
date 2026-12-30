@@ -76,7 +76,7 @@ Eine richtige App mit zwei Icons, **ytx** (YouTube) und **ytx Music**, ohne Brow
 - **Music unten**: Navigationsleiste mit Startseite, Entdecken, Suchen und Mediathek wie in der YouTube-Music-App, der Player sitzt darüber.
 
 **Updates**
-- **ytx selbst** aktualisiert sich wie bei Violentmonkey: Die App schaut alle 6 Stunden nach einer neueren `dist/ytx.user.js` auf GitHub und lädt sie. Sie gilt ab dem nächsten Seitenwechsel.
+- **ytx selbst** aktualisiert sich wie bei Violentmonkey: Die App schaut beim Öffnen und Zurückkommen, höchstens alle 20 Minuten, nach einer neueren `dist/ytx.user.js` auf GitHub und lädt sie. Sie gilt ab dem nächsten Seitenwechsel.
 - **Die App** (Icons, Mini-Player, Benachrichtigung) braucht nur bei Änderungen am `android`-Ordner eine neue APK. Die App schaut alle 12 Stunden unter GitHub **Releases** nach. Liegt dort ein neueres Release mit `ytx-<version>.apk`, fragt sie „Installieren?“. Beim ersten Mal will Android die Freigabe „Apps aus dieser Quelle zulassen“. Ein Release anlegen: GitHub › Releases › Draft a new release › Tag `v0.4.1` › APK aus `android/apk` hineinziehen › Publish.
 - Ohne Release geht es per Kabel: USB-Debugging an, dann `adb install -r android\apk\ytx-<version>.apk` (adb liegt in `%LOCALAPPDATA%\Android\Sdk\platform-tools`). Immer auf demselben Rechner bauen, denn die App ist mit dessen Schlüssel signiert.
 

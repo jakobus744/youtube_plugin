@@ -4,8 +4,11 @@ Stand: 30.12.2026.
 
 Version 0.4.x, in Benutzung am PC und Handy.
 
-## Zuletzt (30.12.2026, Version 0.4.5)
+## Zuletzt (30.12.2026, Version 0.4.6)
 
+- Rückgängig nach dem Wegwischen aus einer Playlist: Der Eintrag verschwindet sofort, YouTube erfährt es erst nach 5 Sekunden (oder beim Verlassen der Seite). So bleibt beim Rückgängig der Platz erhalten. Im Headless-Chrome geprüft, mit Konto noch nicht.
+- Kurze Meldungen (`toast`) sind im hellen Design wieder lesbar.
+- App sucht beim Öffnen und Zurückkommen höchstens alle 20 Minuten nach einem neuen Script statt alle 6 Stunden, unverändert nur per 304 (`Script.java`). Mit Android-Attrappen gegen GitHub geprüft, wirkt erst mit neuer APK.
 - In „Videos, die ich mag“ (`LL`) wird Gesehenes nicht mehr ausgegraut, weder durch die Playlist-Markierung noch durch den Filter. Andere Playlists unverändert. Im Headless-Chrome mit eingesetztem Fortschritt geprüft, mit Konto noch nicht.
 - Behoben: Auf der mobilen Playlist-Seite ließ sich kein Video mehr nach links wegwischen. YouTube baut die Einträge jetzt aus `yt-lockup-view-model`, ytx suchte nur den alten Baustein. Kommt mit dem Script, keine neue APK nötig.
 - Im Headless-Chrome auf der echten Seite mit abgefangenem Aufruf geprüft (Seite und Liste unter dem Video). Mit Konto am Handy noch nicht geprüft.
@@ -57,7 +60,7 @@ Version 0.4.x, in Benutzung am PC und Handy.
 
 ## Offen
 
-- APK 0.4.3 am Laptop bauen (`npm run apk`), per Kabel installieren. Danach Play aus der Benachrichtigung am Handy prüfen, vor allem in Music.
+- APK 0.4.6 am Laptop bauen (`npm run apk`), per Kabel installieren. Enthält auch die Suche nach Updates alle 20 Minuten. Danach Play aus der Benachrichtigung am Handy prüfen, vor allem in Music.
 - Noch ungeprüft in der App: Dateiauswahl (Sicherung der Musikdaten importieren).
 - Die iOS-App (`ios/`, ungetestet) legt die GM-Funktionen noch offen auf `window`, vor einer Nutzung wie in `shim.js` der Android-App schließen.
 - Entscheidung: welche selten genutzten Funktionen wegfallen.

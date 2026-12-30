@@ -1,4 +1,4 @@
-import { innertubePost } from '../core/innertube.js'
+import { innertubePost, innertubePrepare } from '../core/innertube.js'
 import { onSweep } from '../core/observer.js'
 import { toast } from '../features/ui.js'
 
@@ -13,10 +13,7 @@ const GONE = 'data-ytx-plgone'
 
 const post = innertubePost
 
-export async function removeFromPlaylist(listId, videoId) {
-  const j = await post('browse/edit_playlist', { playlistId: listId, actions: [{ action: 'ACTION_REMOVE_VIDEO_BY_VIDEO_ID', removedVideoId: videoId }] })
-  return j?.status === 'STATUS_SUCCEEDED'
-}
+const removal = (list, videoId) => innertubePrepare('browse/edit_playlist', { playlistId: list, actions: [{ action: 'ACTION_REMOVE_VIDEO_BY_VIDEO_ID', removedVideoId: videoId }] })
 
 const listId = () => new URL(location.href).searchParams.get('list')
 
@@ -28,24 +25,52 @@ export function entryVideo(href, list) {
 }
 const videoOf = (el) => entryVideo(el.querySelector('a[href*="/watch?"]')?.getAttribute('href'), listId())
 
-async function remove(el) {
+// der eintrag verschwindet sofort, youtube erfaehrt es erst nach der bedenkzeit
+// so bleibt beim rueckgaengig auch der platz in der playlist erhalten
+const UNDO_MS = 5000
+let pending = null
+
+const reshow = (id) => document.querySelectorAll(`[${GONE}="${id}"]`).forEach((el) => el.removeAttribute(GONE))
+
+// leaving: die seite geht gerade zu, keepalive laesst die anfrage trotzdem durch
+export async function commitRemoval(leaving = false) {
+  const p = pending
+  if (!p) return
+  pending = null
+  clearTimeout(p.timer)
+  p.closeToast()
+  let ok = false
+  try {
+    // ohne await, wenn die anfrage schon bereit ist, beim schliessen bleibt keine zeit
+    const send = p.send === undefined ? await p.ready : p.send
+    const j = await send?.({ keepalive: leaving })
+    ok = j?.status === 'STATUS_SUCCEEDED'
+  } catch {}
+  if (ok) return
+  reshow(p.id)
+  toast('Entfernen nicht möglich (nur eigene Playlists)', 'warn')
+}
+
+function remove(el) {
   const id = videoOf(el)
   const list = listId()
   if (!id || !list) return
-  el.style.transition = 'opacity .2s'
-  el.style.opacity = '0.4'
-  let ok = false
-  try {
-    ok = await removeFromPlaylist(list, id)
-  } catch {}
-  if (ok) {
-    el.style.opacity = ''
-    el.setAttribute(GONE, id)
-    toast('Aus Playlist entfernt')
-  } else {
-    el.style.opacity = ''
-    toast('Entfernen nicht möglich (nur eigene Playlists)', 'warn')
-  }
+  // nur das letzte laesst sich zurueckholen, ein vorheriges geht jetzt raus
+  commitRemoval()
+  const p = { id, send: undefined }
+  p.ready = removal(list, id).catch(() => null).then((send) => (p.send = send))
+  el.setAttribute(GONE, id)
+  p.closeToast = toast('Aus Playlist entfernt', 'info', UNDO_MS + 500, {
+    label: 'Rückgängig',
+    run() {
+      if (pending !== p) return
+      pending = null
+      clearTimeout(p.timer)
+      reshow(id)
+    }
+  })
+  p.timer = setTimeout(() => pending === p && commitRemoval(), UNDO_MS)
+  pending = p
 }
 
 // kleines menue mit dem einen eintrag, den youtube in seinem menue bei eigenen playlists hat
@@ -110,10 +135,10 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
 export const playlistRemove = {
   id: 'playlistRemove',
   label: 'Playlist: Eintrag wischen oder Menü zum Entfernen',
-  description: 'Auf der Playlist-Seite und in der Liste unter dem Video: Eintrag nach links wischen entfernt das Video aus der Playlist, unter dem Video auch über ⋮ (eigene Playlists)',
+  description: 'Auf der Playlist-Seite und in der Liste unter dem Video: Eintrag nach links wischen entfernt das Video aus der Playlist, unter dem Video auch über ⋮. 5 Sekunden lang geht „Rückgängig“ (eigene Playlists)',
   type: 'toggle',
   default: true,
-  start() {
+  start(ctx) {
     const style = document.createElement('style')
     style.setAttribute('data-ytx-own', '')
     style.textContent = CSS
@@ -183,7 +208,18 @@ export const playlistRemove = {
     document.addEventListener('touchend', onEnd, { capture: true, passive: true })
     document.addEventListener('touchcancel', onEnd, { capture: true, passive: true })
 
+    // seitenwechsel, app in den hintergrund oder schliessen: nicht mehr warten
+    const onHide = () => document.visibilityState === 'hidden' && commitRemoval(true)
+    const onLeave = () => commitRemoval(true)
+    const offPage = ctx.nav.on('page', () => commitRemoval())
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', onLeave)
+
     return () => {
+      commitRemoval()
+      offPage()
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', onLeave)
       off()
       style.remove()
       document.removeEventListener('touchstart', onStart, true)

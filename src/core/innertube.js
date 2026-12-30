@@ -12,16 +12,26 @@ async function authHeader() {
   return `SAPISIDHASH ${ts}_${h}`
 }
 
-export async function innertubePost(path, body) {
+// fertige anfrage zum spaeteren abschicken, geht damit auch noch beim verlassen der seite
+export async function innertubePrepare(path, body) {
   const auth = await authHeader()
   const key = ytcfg('INNERTUBE_API_KEY')
   const context = ytcfg('INNERTUBE_CONTEXT')
-  if (!auth || !key || !context) return false
-  const r = await fetch(`/youtubei/v1/${path}?key=${key}&prettyPrint=false`, {
+  if (!auth || !key || !context) return null
+  const url = `/youtubei/v1/${path}?key=${key}&prettyPrint=false`
+  const init = {
     method: 'POST',
     credentials: 'include',
     headers: { 'content-type': 'application/json', authorization: auth, 'x-origin': location.origin, 'x-goog-authuser': '0' },
     body: JSON.stringify({ context, ...body })
-  })
-  return r.ok ? r.json().catch(() => null) : false
+  }
+  return async (opts) => {
+    const r = await fetch(url, { ...init, ...opts })
+    return r.ok ? r.json().catch(() => null) : false
+  }
+}
+
+export async function innertubePost(path, body) {
+  const send = await innertubePrepare(path, body)
+  return send ? send() : false
 }

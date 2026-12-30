@@ -22,6 +22,8 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import okhttp3.Cache;
+import okhttp3.CacheControl;
 import okhttp3.Call;
 import okhttp3.Callback;
 import okhttp3.HttpUrl;
@@ -33,11 +35,13 @@ import okhttp3.Response;
 // ytx code, updates von github und anfragen fuer gm_xmlhttpRequest
 final class Script {
     private static final String RAW = "https://raw.githubusercontent.com/jakobus744/youtube_plugin/main/dist/ytx.user.js";
-    private static final long EVERY = 6L * 3600 * 1000;
+    // geprueft wird beim oeffnen und zurueckkommen, hoechstens so oft
+    private static final long EVERY = 20L * 60 * 1000;
     // nur ytx selbst kennt den schluessel, fremde rahmen in der seite bekommen keine werte
     static final String TOKEN = UUID.randomUUID().toString();
 
     private static final OkHttpClient http = new OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).build();
+    private static OkHttpClient updates;
     private static String code;
     private static String version = "0";
     private static final Set<String> hosts = new HashSet<>();
@@ -96,7 +100,10 @@ final class Script {
         if (now - checkedAt < EVERY) return;
         checkedAt = now;
         Context c = ctx.getApplicationContext();
-        http.newCall(new Request.Builder().url(RAW).header("Cache-Control", "no-cache").build()).enqueue(new Callback() {
+        if (updates == null) updates = http.newBuilder().cache(new Cache(new File(c.getCacheDir(), "script"), 4L << 20)).build();
+        // immer nachfragen, unveraendert antwortet github nur mit 304 statt der ganzen datei
+        Request ask = new Request.Builder().url(RAW).cacheControl(new CacheControl.Builder().maxAge(0, TimeUnit.SECONDS).build()).build();
+        updates.newCall(ask).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
                 checkedAt = 0;

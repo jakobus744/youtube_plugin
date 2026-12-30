@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ytx
 // @namespace    ytx.local
-// @version      0.4.5.20261230.0312
+// @version      0.4.6.20261230.0318
 // @description  YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen
 // @match        https://www.youtube.com/*
 // @match        https://music.youtube.com/*
@@ -39,7 +39,7 @@
   // package.json
   var package_default = {
     name: "ytx",
-    version: "0.4.5",
+    version: "0.4.6",
     description: "YouTube, YouTube mobil und YouTube Music anpassen: Anzeige, Look, Filter, Abo-Gruppen, Schauzeit, lokale Musik-Empfehlungen",
     private: true,
     type: "module",
@@ -5114,7 +5114,9 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
 @keyframes ytx-menu-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { .ytx-menu { animation: none; } }
 .ytx-toast { position: fixed; z-index: 2400; left: 50%; bottom: 32px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(480px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 12px;
-  font: 400 14px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary-inverse, #0f0f0f); background: var(--yt-sys-color-baseline--inverted-background, #f1f1f1); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+  font: 400 14px/1.3 Roboto, Arial, sans-serif; color: var(--yt-sys-color-baseline--text-primary-inverse, #0f0f0f); background: var(--yt-sys-color-baseline--inverted-background, var(--yt-sys-color-baseline--text-primary, #f1f1f1)); box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+.ytx-toast:has(button) { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 18px; }
+.ytx-toast button { all: initial; cursor: pointer; padding: 12px; font: 500 14px/1.3 Roboto, Arial, sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .ytx-toast[data-kind="error"] { background: #c62828; color: #fff; }
 .ytx-badge { position: absolute; right: 4px; top: 4px; padding: 1px 5px; border-radius: 4px; pointer-events: none; font: 500 11px/16px Roboto, Arial, sans-serif; color: #fff; background: rgba(0,0,0,.75); }
 `;
@@ -5208,15 +5210,28 @@ ytd-watch-metadata #actions ytd-menu-renderer [data-ytx-btn] + [data-ytx-btn] { 
   }
   var toastEl = null;
   var toastTimer = null;
-  function toast(text, kind = "info", ms = 2600) {
+  function toast(text, kind = "info", ms = 2600, action = null) {
     toastEl?.remove();
     clearTimeout(toastTimer);
     toastEl = h("div", { class: "ytx-toast", "data-kind": kind, "data-ytx-own": "", role: "status", text });
+    const el = toastEl;
+    const close = () => {
+      el.remove();
+      if (toastEl === el) toastEl = null;
+    };
+    if (action) {
+      const b = h("button", { type: "button", text: action.label });
+      b.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+        action.run();
+      });
+      el.append(b);
+    }
     document.body.append(toastEl);
-    toastTimer = setTimeout(() => {
-      toastEl?.remove();
-      toastEl = null;
-    }, ms);
+    toastTimer = setTimeout(close, ms);
+    return close;
   }
   function textDialog(title, text) {
     document.querySelector(".ytx-modal")?.remove();
@@ -7786,7 +7801,7 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
         }
       };
       let menuFor = null;
-      let pending2 = readPending();
+      let pending3 = readPending();
       async function fromMenu() {
         const target = menuFor;
         await videoMenu3.close();
@@ -7795,22 +7810,22 @@ html[data-ytx-site="mobile"] .ytx-yt-item { min-height: 48px; gap: 12px; padding
           refreshTracks();
           return copy();
         }
-        pending2 = { videoId: target.videoId, at: Date.now() };
-        savePending(pending2);
+        pending3 = { videoId: target.videoId, at: Date.now() };
+        savePending(pending3);
         toast("Video wird geöffnet, das Transkript wird danach kopiert");
         const link = target.card?.isConnected && qs('a[href*="/watch?"]', target.card);
         if (link) link.click();
         else location.assign(`/watch?v=${target.videoId}`);
       }
       function checkPending() {
-        if (!pending2 || busy || ctx.nav.videoId !== pending2.videoId) return;
+        if (!pending3 || busy || ctx.nav.videoId !== pending3.videoId) return;
         refreshTracks();
         if (tracks.length) {
-          pending2 = null;
+          pending3 = null;
           savePending(null);
           copy();
-        } else if (Date.now() - pending2.at > 2e4) {
-          pending2 = null;
+        } else if (Date.now() - pending3.at > 2e4) {
+          pending3 = null;
           savePending(null);
           toast("Für dieses Video gibt es kein Transkript", "error");
         }
@@ -14976,18 +14991,26 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
     const h2 = hex(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(`${ts} ${sid} ${location.origin}`)));
     return `SAPISIDHASH ${ts}_${h2}`;
   }
-  async function innertubePost(path, body) {
+  async function innertubePrepare(path, body) {
     const auth = await authHeader();
     const key2 = ytcfg("INNERTUBE_API_KEY");
     const context = ytcfg("INNERTUBE_CONTEXT");
-    if (!auth || !key2 || !context) return false;
-    const r = await fetch(`/youtubei/v1/${path}?key=${key2}&prettyPrint=false`, {
+    if (!auth || !key2 || !context) return null;
+    const url = `/youtubei/v1/${path}?key=${key2}&prettyPrint=false`;
+    const init2 = {
       method: "POST",
       credentials: "include",
       headers: { "content-type": "application/json", authorization: auth, "x-origin": location.origin, "x-goog-authuser": "0" },
       body: JSON.stringify({ context, ...body })
-    });
-    return r.ok ? r.json().catch(() => null) : false;
+    };
+    return async (opts) => {
+      const r = await fetch(url, { ...init2, ...opts });
+      return r.ok ? r.json().catch(() => null) : false;
+    };
+  }
+  async function innertubePost(path, body) {
+    const send2 = await innertubePrepare(path, body);
+    return send2 ? send2() : false;
   }
 
   // src/behaviors/playlistRemove.js
@@ -14996,10 +15019,7 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
   var ITEM = `${PANEL_ITEM}, ${PAGE_ITEM}`;
   var GONE = "data-ytx-plgone";
   var post = innertubePost;
-  async function removeFromPlaylist(listId2, videoId) {
-    const j = await post("browse/edit_playlist", { playlistId: listId2, actions: [{ action: "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", removedVideoId: videoId }] });
-    return j?.status === "STATUS_SUCCEEDED";
-  }
+  var removal = (list, videoId) => innertubePrepare("browse/edit_playlist", { playlistId: list, actions: [{ action: "ACTION_REMOVE_VIDEO_BY_VIDEO_ID", removedVideoId: videoId }] });
   var listId = () => new URL(location.href).searchParams.get("list");
   function entryVideo(href, list) {
     if (!href || !list) return null;
@@ -15007,25 +15027,45 @@ ytm-video-with-context-renderer .media-channel { display: none !important; }`
     return q2.get("list") === list ? q2.get("v") : null;
   }
   var videoOf = (el) => entryVideo(el.querySelector('a[href*="/watch?"]')?.getAttribute("href"), listId());
-  async function remove(el) {
+  var UNDO_MS = 5e3;
+  var pending2 = null;
+  var reshow = (id) => document.querySelectorAll(`[${GONE}="${id}"]`).forEach((el) => el.removeAttribute(GONE));
+  async function commitRemoval(leaving = false) {
+    const p = pending2;
+    if (!p) return;
+    pending2 = null;
+    clearTimeout(p.timer);
+    p.closeToast();
+    let ok = false;
+    try {
+      const send2 = p.send === void 0 ? await p.ready : p.send;
+      const j = await send2?.({ keepalive: leaving });
+      ok = j?.status === "STATUS_SUCCEEDED";
+    } catch {
+    }
+    if (ok) return;
+    reshow(p.id);
+    toast("Entfernen nicht möglich (nur eigene Playlists)", "warn");
+  }
+  function remove(el) {
     const id = videoOf(el);
     const list = listId();
     if (!id || !list) return;
-    el.style.transition = "opacity .2s";
-    el.style.opacity = "0.4";
-    let ok = false;
-    try {
-      ok = await removeFromPlaylist(list, id);
-    } catch {
-    }
-    if (ok) {
-      el.style.opacity = "";
-      el.setAttribute(GONE, id);
-      toast("Aus Playlist entfernt");
-    } else {
-      el.style.opacity = "";
-      toast("Entfernen nicht möglich (nur eigene Playlists)", "warn");
-    }
+    commitRemoval();
+    const p = { id, send: void 0 };
+    p.ready = removal(list, id).catch(() => null).then((send2) => p.send = send2);
+    el.setAttribute(GONE, id);
+    p.closeToast = toast("Aus Playlist entfernt", "info", UNDO_MS + 500, {
+      label: "Rückgängig",
+      run() {
+        if (pending2 !== p) return;
+        pending2 = null;
+        clearTimeout(p.timer);
+        reshow(id);
+      }
+    });
+    p.timer = setTimeout(() => pending2 === p && commitRemoval(), UNDO_MS);
+    pending2 = p;
   }
   function openMenu2(btn2, el) {
     document.querySelector(".ytx-plmenu")?.remove();
@@ -15086,10 +15126,10 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
   var playlistRemove = {
     id: "playlistRemove",
     label: "Playlist: Eintrag wischen oder Menü zum Entfernen",
-    description: "Auf der Playlist-Seite und in der Liste unter dem Video: Eintrag nach links wischen entfernt das Video aus der Playlist, unter dem Video auch über ⋮ (eigene Playlists)",
+    description: "Auf der Playlist-Seite und in der Liste unter dem Video: Eintrag nach links wischen entfernt das Video aus der Playlist, unter dem Video auch über ⋮. 5 Sekunden lang geht „Rückgängig“ (eigene Playlists)",
     type: "toggle",
     default: true,
-    start() {
+    start(ctx) {
       const style = document.createElement("style");
       style.setAttribute("data-ytx-own", "");
       style.textContent = CSS5;
@@ -15153,7 +15193,16 @@ ${PANEL_ITEM}[data-ytx-swipe], ${PAGE_ITEM}[data-ytx-swipe] { will-change: trans
       document.addEventListener("touchstart", onStart, { capture: true, passive: true });
       document.addEventListener("touchend", onEnd, { capture: true, passive: true });
       document.addEventListener("touchcancel", onEnd, { capture: true, passive: true });
+      const onHide = () => document.visibilityState === "hidden" && commitRemoval(true);
+      const onLeave = () => commitRemoval(true);
+      const offPage = ctx.nav.on("page", () => commitRemoval());
+      document.addEventListener("visibilitychange", onHide);
+      window.addEventListener("pagehide", onLeave);
       return () => {
+        commitRemoval();
+        offPage();
+        document.removeEventListener("visibilitychange", onHide);
+        window.removeEventListener("pagehide", onLeave);
         off();
         style.remove();
         document.removeEventListener("touchstart", onStart, true);
